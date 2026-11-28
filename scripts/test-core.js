@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -2089,6 +2089,63 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
       assert.ok(src.includes("covers/") ? sw.includes(`"iki"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
   });
   console.log(`iki: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+{
+  // Splendor Duel: the Russian rules of «Стиль Жизни», pages as printed (docs/rules-check.md)
+  const G = BH.game("splendorduel"), before = passed;
+  const sess = () => ({ gameId: "splendorduel", players: ["a", "b"], exp: [], opts: {}, rounds: [], setupDone: {} });
+  const turn = () => BH.stagesOf(G, BH.ctxOf(sess()), 1, 1).map(p => p.title + ": " + p.steps.join(" ")).join(" | ");
+  t("splendor duel p.1–2: two players, a race won at once by one of three conditions; the first player at random", () => {
+    assert.strictEqual(G.players.min, 2); assert.strictEqual(G.players.max, 2);
+    assert.ok(BH.isRace(G)); assert.deepStrictEqual([...BH.raceGoals(G, sess()).map(x => x.how)], ["prestige", "crowns", "color"]);
+    assert.match(G.first.hint, /случайно/); assert.match(G.first.hint, /1 свиток привилегии/);
+  });
+  t("splendor duel p.2: setup — 3 decks, the pyramid of 3, 4 and 5 cards, 25 tokens by the spiral, 3 scrolls, 4 Royal cards", () => {
+    const st = BH.setupSteps(sess()), txt = st.map(x => x.text).join(" ");
+    assert.match(txt, /\*3\* карты третьего уровня, \*4\* второго и \*5\* первого/);
+    assert.match(txt, /\*25\* жетонов/); assert.match(txt, /по спирали/); assert.match(txt, /\*3\* свитка привилегий/);
+    assert.match(txt, /\*4\* карты королевских особ/); assert.match(txt, /Второй игрок сразу берёт \*1\* свиток/);
+    assert.match(G.rules.find(r => r.id === "components").body, /по 4 драгоценных камня каждого из 5 цветов.*2 жемчужины и 3 золота/);
+  });
+  t("splendor duel p.4–6: the turn — optional scrolls and refill, one mandatory action, tokens in a line without gold", () => {
+    const r = turn();
+    assert.strictEqual(BH.stagesOf(G, BH.ctxOf(sess()), 1, 1).length, 4);
+    assert.match(r, /за каждый возьми с поля 1 жетон камня или жемчужины/); assert.match(r, /\*восполнить\* поле.*соперник берёт свиток/);
+    assert.match(r, /Мешочек пуст — восполнять нельзя/); assert.match(r, /сначала \*восполни\* поле/);
+    assert.match(r, /\*1–3\* соседних жетона подряд по горизонтали, вертикали или диагонали; золото не бери/);
+    assert.match(r, /\*3\* жетона одного цвета или \*2\* жемчужины соперник берёт свиток/);
+    assert.match(r, /всего не больше \*3\*/); assert.match(r, /колода пуста — место пустует/); assert.match(r, /цена минус твои \*бонусы\*/); assert.match(r, /Золото заменяет любой жетон/);
+  });
+  t("splendor duel p.8–9: crowns 3 and 6 bring a Royal card; 10 tokens at the end of a turn; the three conditions", () => {
+    const r = turn();
+    assert.match(r, /\*3-я\* и \*6-я\* корона/); assert.match(r, /Больше \*10\* жетонов/);
+    assert.match(r, /\*20\* очков престижа, \*10\* корон или \*10\* очков на картах одного цвета/);
+    const end = G.scoring.end().join(" "); assert.match(end, /включая королевских особ/);
+    assert.match(G.rules.find(r => r.id === "victory").body, /разного цвета.*всех ваших картах вместе.*королевских особ/, "the Russian wording explained");
+  });
+  t("splendor duel p.8: five abilities on the tab «Эффекты»; the copy of a bonus needs a card with a bonus", () => {
+    assert.deepStrictEqual([...G.cards.map(k => k.id)], ["again", "copy", "token", "scroll", "steal"]);
+    assert.strictEqual(G.cardsTab, "Эффекты");
+    assert.match(G.cards.find(k => k.id === "copy").does, /\*купить нельзя\*/);
+    assert.match(G.cards.find(k => k.id === "steal").does, /Золото брать нельзя/);
+  });
+  t("splendor duel: rules, groups, questions refer to real sections; pages 2–12", () => {
+    const ids = new Set(G.rules.map(r => r.id));
+    for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(ids.has(id), "group " + id);
+    for (const gr of G.faqGroups) for (const id of gr.refs) assert.ok(ids.has(id), "faq group " + id);
+    for (const f of G.faq) assert.ok(ids.has(f.ref), "faq ref " + f.ref);
+    assert.ok(G.rules.every(r => r.page >= 2 && r.page <= 12));
+    const grouped = new Set(G.ruleGroups.flatMap(gr => gr.ids)); for (const id of ids) assert.ok(grouped.has(id), "rule in a group: " + id);
+  });
+  t("splendor duel: every picture is in the repository and in the offline cache", () => {
+    const html = [G.cover, G.rounds.art, ...BH.setupSteps(sess()).map(s => s.art), ...BH.stagesOf(G, BH.ctxOf(sess()), 1, 1).map(p => p.art), ...G.cards.map(k => k.art), ...G.rules.map(r => r.art || "")].join("");
+    const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+    assert.strictEqual(srcs.length, 14);
+    const list = (sw.match(/const SPLENDORDUEL_ART = \[([^\]]*)\]/) || [])[1] || "";
+    for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
+      assert.ok(src.includes("covers/") ? sw.includes(`"splendorduel"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
+  });
+  console.log(`splendorduel: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   // the statistics charts (js/charts.js): the numbers behind the pictures
