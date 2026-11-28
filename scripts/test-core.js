@@ -1887,7 +1887,7 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
   t("taco: every picture is in the repository and in the offline cache", () => {
     const html = [G.cover, G.rounds.art, ...BH.setupSteps(sess(4)).map(s => s.art), ...G.rules.map(r => r.art || ""), ...G.cards.map(k => k.art)].join("");
     const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
-    assert.strictEqual(srcs.length, 10);
+    assert.strictEqual(srcs.length, 13);
     // the name in the game's own list of sw.js (names like «deal» or «end» are used by other games too)
     const list = (sw.match(/const TACO_ART = \[([^\]]*)\]/) || [])[1] || "";
     for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);

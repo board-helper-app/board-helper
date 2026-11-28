@@ -1,0 +1,212 @@
+{
+  "version": "0.47.2",
+  "approved": "2026-11-28",
+  "sourceDirectory": "sources/taco-approved-v2",
+  "outputDirectory": "app/games/taco-art",
+  "quality": 92,
+  "references": [
+    "https://hobbyworld.ru/tako-kot-koza-sir-picca",
+    "https://hobbyworld.ru/download/rules/Tako_kot_koza_syr_pizza_rules.pdf",
+    "https://blueorangegames.eu/wp-content/uploads/2023/05/TacoCat-Rules-EN.pdf"
+  ],
+  "sheets": [
+    {
+      "file": "sheet-setup.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "413672237ead6eab397d59703f6853fceaf1ea2cebc13e649fba1422c17c9953"
+    },
+    {
+      "file": "sheet-play.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "00cdcdc3d897674cd44c489457b97f7d243074349e716bf14c29cf07c7b9964d"
+    },
+    {
+      "file": "sheet-specials.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "53e982c6ff2a4b5361189db5eb4d9d3945932efb4dfa279779d48dc0e1d17082"
+    }
+  ],
+  "scenes": [
+    {
+      "key": "shuffle",
+      "sheet": "sheet-setup.png",
+      "box": [
+        0,
+        0,
+        768,
+        528
+      ],
+      "width": 768,
+      "height": 528,
+      "sha256": "fa2fd41ac23dc39c68bbdf85c8ca23d0250ce0f3d83355c9dcde82db96df83da",
+      "bytes": 71210
+    },
+    {
+      "key": "deal",
+      "sheet": "sheet-setup.png",
+      "box": [
+        768,
+        0,
+        768,
+        528
+      ],
+      "width": 768,
+      "height": 528,
+      "sha256": "0049651fe2ae707f3827e037c70720ac6f07f8e73cc2ffbfff619752a2fb5ae3",
+      "bytes": 87666
+    },
+    {
+      "key": "words",
+      "sheet": "sheet-setup.png",
+      "box": [
+        0,
+        528,
+        768,
+        496
+      ],
+      "width": 768,
+      "height": 496,
+      "sha256": "af1f81c4dc7f2f5c20a9461b917cd21811174ddaaf28ec0235b1114238f8e6d5",
+      "bytes": 52320
+    },
+    {
+      "key": "turn",
+      "sheet": "sheet-setup.png",
+      "box": [
+        768,
+        528,
+        768,
+        496
+      ],
+      "width": 768,
+      "height": 496,
+      "sha256": "4bca9ad2d2e9305183c4021f46442f3e5ea01e9c520786976b3e23421414eccd",
+      "bytes": 66536
+    },
+    {
+      "key": "match",
+      "sheet": "sheet-play.png",
+      "box": [
+        0,
+        0,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "6525b563e1bee7e1fb5aabb7390cf57735a202183b73763a98385f75b33037a2",
+      "bytes": 65548
+    },
+    {
+      "key": "slap",
+      "sheet": "sheet-play.png",
+      "box": [
+        768,
+        0,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "d92c682883e461132a73c9866dc2b93c4f4d953805571f5d1d559b421e0f6060",
+      "bytes": 72568
+    },
+    {
+      "key": "empty",
+      "sheet": "sheet-play.png",
+      "box": [
+        0,
+        512,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "ab0d679cc553095e0e08c9ffce81b31f423bebc11cb3026ab7b2b3fff0ac8b36",
+      "bytes": 63204
+    },
+    {
+      "key": "end",
+      "sheet": "sheet-play.png",
+      "box": [
+        768,
+        512,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "363a2765970c05cc38dc020ddd169790068cde1555e0162b0727f7f9bdb45ba8",
+      "bytes": 75062
+    },
+    {
+      "key": "specials",
+      "sheet": "sheet-specials.png",
+      "box": [
+        0,
+        0,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "bcca0fc2d49ff6cdc40575c9f234f7461dcf8f817c2bef0f7bbfd2d03fd4701e",
+      "bytes": 56704
+    },
+    {
+      "key": "tile-gorilla",
+      "sheet": "sheet-specials.png",
+      "box": [
+        768,
+        0,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "aff057e6fd99d64cbbeb7e1ed1a94d6255155ed28871aa7382a54815aed4370f",
+      "bytes": 49418
+    },
+    {
+      "key": "tile-groundhog",
+      "sheet": "sheet-specials.png",
+      "box": [
+        0,
+        512,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "f1757617481bdf8847dccf723103c6d8232c338a6178be6a2ab62d26c201e2ea",
+      "bytes": 49570
+    },
+    {
+      "key": "tile-narwhal",
+      "sheet": "sheet-specials.png",
+      "box": [
+        768,
+        512,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "7fc6b35869dec56f1642b0b0f7da2ad63bab638b27ed4d6e622f24454fb5d7fb",
+      "bytes": 49998
+    }
+  ],
+  "cover": {
+    "file": "cover-official-square.png",
+    "output": "app/games/covers/taco.webp",
+    "width": 512,
+    "height": 512,
+    "quality": 95,
+    "method": "Official flat front, natural proportions and original artwork preserved. Square framing extends only the blank yellow left edge.",
+    "sourceSha256": "e47cbbd4143a08d8f256f5b871470156907ec6778856821b5420fbbe6e1fab25",
+    "sha256": "5eac57746f6598b8ef595b15ef1e3b57ee8ae9bbc4897bbab6310fa3035fa663"
+  }
+}
