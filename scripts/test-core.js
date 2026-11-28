@@ -1937,7 +1937,7 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
   t("fastrack: every picture is in the repository and in the offline cache", () => {
     const html = [G.cover, G.rounds.art, ...BH.setupSteps(sess([])).map(s => s.art), ...G.rules.map(r => r.art || "")].join("");
     const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
-    assert.strictEqual(srcs.length, 6);
+    assert.strictEqual(srcs.length, 9);
     const list = (sw.match(/const FASTRACK_ART = \[([^\]]*)\]/) || [])[1] || "";
     for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
       assert.ok(src.includes("covers/") ? sw.includes(`"fastrack"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }

@@ -4,8 +4,8 @@
    The family's box is the Russian edition (sold as «Fastrack (Чапаев)»); its Russian rules sheet is not online, so the
    rules are summarised in our own words from Blue Orange's English rules (2 pages: 1 — the box and contents, 2 — the
    rules). The words are ours: «сторона» (the book's camp — the whole half of the track), «клетчатые полосы» (the
-   checkerboard pattern along the long sides of each half), «щель», «резинка», «перегородка». Our top-down diagrams are
-   drawn by scripts/assets/fastrack-compose.mjs; the cover is the publisher's photo of the box.
+   checkerboard pattern along the long sides of each half), «щель», «резинка», «перегородка». The eight approved illustrated scenes, source sheets and hashes are recorded in
+   docs/fastrack-illustrations.json; the square cover is cropped from the official box photograph supplied by Outset Media.
    A game of rounds where a round has one winner and nothing to count: a tap on the winner gives a point; 2 points end
    the game (the best of three). Every rule the app enforces is listed in docs/rules-check.md with its source and its test. */
 (function () {
@@ -16,14 +16,19 @@
   const plates = {
     "board": [768, 512, "Поле сверху: по 5 дисков на клетчатых полосах каждой стороны, посередине перегородка со щелью."],
     "shoot": [768, 512, "Резинку оттягивают одним пальцем и стреляют диском через щель на сторону соперника."],
+    "simultaneous": [768, 512, "Оба игрока стреляют одновременно, каждый оттягивает резинку одним пальцем. Ходов и очереди нет."],
     "slot": [768, 512, "Диск застрял в щели: толкать его пальцем нельзя, выбить его можно только другим диском."],
-    "over": [768, 512, "Диск перелетел через перегородку — считается. Диск вылетел за поле — он вне игры до конца раунда."],
-    "round": [768, 512, "Все 10 дисков на стороне соперника — раунд выигран. Кто выиграл 2 раунда из 3, побеждает."],
+    "over": [768, 512, "Диск перелетел через перегородку и приземлился на стороне соперника — считается."],
+    "out": [768, 512, "Диск вылетел за поле — он вне игры до конца раунда."],
+    "round": [768, 512, "Своя половина пуста: все оставшиеся диски у соперника. На примере все 10 дисков на другой стороне."],
+    "win": [768, 512, "Первым выиграйте 2 раунда: партия заканчивается со счётом 2:0 или 2:1."],
   };
   const picture = (key, fit = false) => {
     const [width, height, caption] = plates[key];
     return `<img class="a-wide flip7-plate fastrack-plate" style="display:block;width:100%;height:${fit ? "100%" : "auto"};min-height:0;object-fit:contain" src="games/fastrack-art/${key}.webp" alt="${caption}" width="${width}" height="${height}" decoding="async">`;
   };
+
+  const stagePicture = key => `<div class="rule-img" style="margin-bottom:16px">${picture(key)}</div>`;
 
   BH.registerGame({
     id: "fastrack",
@@ -43,7 +48,11 @@
       { id: "board", title: "Поле и диски", art: picture("board", true),
         text: "Положите *поле* между собой: у каждого своя *сторона* с резинкой у торца.\nКаждый ставит по *5* дисков на *клетчатые полосы* своей стороны." },
       { id: "rules", title: "Как стрелять", art: picture("shoot", true),
-        text: "Диски можно отправлять только *резинкой*, оттягивая её *одним пальцем*.\nИграют *одновременно*, ходов нет.\nПобеждает тот, кто выиграет *2 раунда из 3*." },
+        text: "Диски можно отправлять только *резинкой*, оттягивая её *одним пальцем*.\nЦельтесь в *щель* посередине перегородки." },
+      { id: "simultaneous", title: "Играйте одновременно", art: picture("simultaneous", true),
+        text: "Играйте *одновременно*, ходов нет.\nОтправьте все свои диски на сторону *соперника*." },
+      { id: "win", title: "Две победы", art: picture("win", true),
+        text: "Побеждает тот, кто первым выиграет *2 раунда*.\nПри счёте *2:0* третий раунд не нужен." },
     ],
 
     // two players at once: nobody starts
@@ -55,16 +64,16 @@
         boldLegend: "1 — победа в раунде", rec: "Итог раунда", pts: "побед", byScore: "по выигранным раундам", wonIn: "в раундах" },
       // the round by topic, at most 4 lines a stage (docs/ui.md «Ход или раунд — по этапам»)
       stages: [
-        { title: "Стрельба", steps: [
+        { title: "Стрельба", art: stagePicture("shoot"), steps: [
           "Стреляй *одновременно* с соперником, ходов нет: отправляй диски со своей стороны.",
           "Стреляй только *резинкой*: оттягивай её *одним пальцем*.",
           "Цель — отправить все диски на сторону *соперника*."] },
-        { title: "Щель и поле", short: "Щель", steps: [
+        { title: "Щель и поле", short: "Щель", art: stagePicture("slot"), steps: [
           "Диск прошёл через *щель* — он уже на стороне соперника.",
           "Диск застрял в щели — выбить его можно только *другим диском*.",
           "Диск перелетел через перегородку к сопернику — тоже *считается*.",
           "Диск вылетел за поле — он *вне игры* до конца раунда."] },
-        { title: "Победа в раунде", short: "Победа", steps: [
+        { title: "Победа в раунде", short: "Победа", art: stagePicture("round"), steps: [
           "Раунд выигрывает тот, у кого на своей стороне *не осталось* дисков.",
           "Все *10* дисков должны быть на стороне соперника, кроме вылетевших за поле."] },
       ],
@@ -84,11 +93,11 @@
         body: "<ul><li>Деревянное поле.</li><li>10 деревянных дисков.</li><li>Правила с картинками.</li></ul><p>Для 2 игроков, от 5 лет, партия около 10 минут.</p>" },
       { id: "rounds", art: picture("board"), page: 2, title: "Раунды и подготовка", keys: "три раунда подготовка пять дисков сторона клетчатые полосы лагерь",
         body: "<p>Игра идёт до 3 раундов. В начале каждого раунда каждый ставит по 5 дисков на клетчатые полосы своей стороны поля.</p>" },
-      { id: "shoot", art: picture("shoot"), page: 2, title: "Как стрелять", keys: "одновременно резинка один палец стрелять толкать рукой",
+      { id: "shoot", art: picture("shoot") + picture("simultaneous"), page: 2, title: "Как стрелять", keys: "одновременно резинка один палец стрелять толкать рукой",
         body: "<p>Оба игрока играют <b>одновременно</b>. Отправлять диски на сторону соперника можно только резинкой, оттягивая её одним пальцем.</p><p>Раунд выигрывает тот, кто первым переправит все 10 дисков на сторону соперника.</p>" },
-      { id: "win", art: picture("round"), page: 2, title: "Победа в игре", keys: "победа два из трёх лучший из трёх раундов",
+      { id: "win", art: picture("win"), page: 2, title: "Победа в игре", keys: "победа два из трёх лучший из трёх раундов",
         body: "<p>Игру выигрывает тот, кто выиграл больше раундов из трёх, то есть два.</p>" },
-      { id: "notes", art: picture("slot") + picture("over"), page: 2, title: "Особые случаи", keys: "щель застрял перегородка перелетел за поле вылетел вне игры",
+      { id: "notes", art: picture("slot") + picture("over") + picture("out"), page: 2, title: "Особые случаи", keys: "щель застрял перегородка перелетел за поле вылетел вне игры",
         body: "<ul><li>Диск, прошедший через щель, уже на стороне соперника.</li><li>Диск, застрявший в щели, можно сдвинуть только другим диском, который его вытолкнет.</li><li>Диск, перелетевший через центральную перегородку на сторону соперника, считается.</li><li>Диск, вылетевший за поле, выбывает до конца раунда. Тогда для победы в раунде достаточно переправить сопернику все оставшиеся диски.</li></ul>" },
     ],
 

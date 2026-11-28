@@ -1,0 +1,182 @@
+{
+  "version": "0.47.3",
+  "approved": "2026-11-28",
+  "sourceDirectory": "sources/fastrack-approved-v2",
+  "outputDirectory": "app/games/fastrack-art",
+  "quality": 92,
+  "references": [
+    "https://www.blueorangegames.com/webroot/img/games/rules/fastrack_rules-1.pdf",
+    "https://www.blueorangegames.com/games/fastrack",
+    "https://outsetmedia.com/products/fastrack"
+  ],
+  "sheets": [
+    {
+      "file": "sheet-setup.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "92cb2bc1790b6f63a73cf16dec9b04485c2f5a124d39786c67eb3a7e675a6d68"
+    },
+    {
+      "file": "sheet-cases.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "5147e424f98fd54608854ff7ae426ae9b19318242280a55b5888223b801313a6"
+    }
+  ],
+  "scenes": [
+    {
+      "key": "board",
+      "sheet": "sheet-setup.png",
+      "box": [
+        0,
+        0,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "f95e9fb2d59d4927d86d476c524049bfb26c8b81be64210b349e4b931b929609",
+      "bytes": 68588
+    },
+    {
+      "key": "shoot",
+      "sheet": "sheet-setup.png",
+      "box": [
+        768,
+        0,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "0e75ba65f780593b8e0d434500f82e35107122e68f91d878e410e7b00c8e38d8",
+      "bytes": 62480
+    },
+    {
+      "key": "simultaneous",
+      "sheet": "sheet-setup.png",
+      "box": [
+        0,
+        512,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "830fe3f8f73b218cd5e97bf77d8d06d4291d57596b500eb861291953f5c55dc7",
+      "bytes": 66154
+    },
+    {
+      "key": "slot",
+      "sheet": "sheet-setup.png",
+      "box": [
+        768,
+        512,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "9618b9729cc0ef29bc69c136f9c44553b7178226849a499f3076d0d3b906285d",
+      "bytes": 73942
+    },
+    {
+      "key": "over",
+      "sheet": "sheet-cases.png",
+      "box": [
+        0,
+        0,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "5e7687eb60ead537724279036513b61e3c51632169aabd65ac9ecc83d430a29d",
+      "bytes": 83318
+    },
+    {
+      "key": "out",
+      "sheet": "sheet-cases.png",
+      "box": [
+        768,
+        0,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "c50bc44f297fd6bc2d260d4bacbf8e277f2719649aaae153e6f5b91f6f6ad7c7",
+      "bytes": 61410
+    },
+    {
+      "key": "round",
+      "sheet": "sheet-cases.png",
+      "box": [
+        0,
+        512,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "9877fe6567a163c52a346addee5cd7348e93183f4cf5e5d532b5264cc35b4192",
+      "bytes": 70046
+    },
+    {
+      "key": "win",
+      "sheet": "sheet-cases.png",
+      "box": [
+        768,
+        512,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "sha256": "004621c2a55b6499dcc437e014a39cb25f603a0d01ad66fca4414ca87d172f8c",
+      "bytes": 48372
+    }
+  ],
+  "cover": {
+    "file": "cover-official-square.png",
+    "output": "app/games/covers/fastrack.webp",
+    "width": 512,
+    "height": 512,
+    "quality": 95,
+    "method": {
+      "source": "https://outsetmedia.com/cdn/shop/files/bl480-fastrack-pkg-rgb_900x626.jpg?v=1712791092",
+      "sourcePage": "https://outsetmedia.com/products/fastrack",
+      "corners": [
+        [
+          70,
+          64
+        ],
+        [
+          857,
+          46
+        ],
+        [
+          846,
+          535
+        ],
+        [
+          76,
+          586
+        ]
+      ],
+      "rectifiedSize": [
+        804,
+        512
+      ],
+      "crop": [
+        48,
+        0,
+        512,
+        512
+      ],
+      "method": "Perspective rectification and square crop only; no generative retouching, no added artwork."
+    },
+    "sourceSha256": "b8b5a0f888f2c7a462c946efa24a79891204200ab9e21e8598206d86b00a5c36",
+    "sha256": "95160da904f4157d7375b5d07b4ba6742379adfb66d7002f9a86bcbda00b8b42"
+  }
+}
