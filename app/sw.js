@@ -1,6 +1,6 @@
 // Offline cache for the phone version: the app's own files only.
 // Service workers run only over HTTPS (or on localhost), so offline mode needs the app hosted on HTTPS.
-const CACHE = "nastolki-v121";
+const CACHE = "nastolki-v122";
 const FONTS = ["onest-cyrillic-400", "onest-latin-400", "onest-cyrillic-500", "onest-latin-500", "onest-cyrillic-600", "onest-latin-600",
   "onest-cyrillic-700", "onest-latin-700", "unbounded-cyrillic-600", "unbounded-latin-600", "unbounded-cyrillic-700", "unbounded-latin-700"]
   .map(f => `fonts/${f}-normal.woff2`);
@@ -18,7 +18,7 @@ const QUORIDOR_ART = ["start2","start4","move","around","fence","open","jump","s
 const TACO_ART = ["shuffle","deal","words","turn","match","slap","empty","end","specials","tile-gorilla","tile-groundhog","tile-narwhal"].map(name => `games/taco-art/${name}.webp`);
 const FASTRACK_ART = ["board","shoot","simultaneous","slot","over","out","round","win"].map(name => `games/fastrack-art/${name}.webp`);
 const IKI_ART = ["board","tokens","player","start","ikizama","hire","move","payday","fire","newyear","scoring","duel","city","boats","bridge","trade","elder"].map(name => `games/iki-art/${name}.webp`);
-const SPLENDORDUEL_ART = ["setup","board","take","reserve","buy","crowns","victory","limit","tile-again","tile-copy","tile-token","tile-scroll","tile-steal"].map(name => `games/splendorduel-art/${name}.webp`);
+const SPLENDORDUEL_ART = ["decks","pyramid","board","scrolls","second","privilege","refill","take","reserve","buy","crowns","victory","tile-again","tile-copy","tile-token","tile-scroll","tile-steal","limit","scroll-gift","mandatory"].map(name => `games/splendorduel-art/${name}.webp`);
 const SHELL = [...SQUARE_COVERS, ...TACO_ART, ...FASTRACK_ART, ...IKI_ART, ...SPLENDORDUEL_ART, ...HOTSTREAK_ART, ...QUORIDOR_ART, ...DRAGONS_ART, ...CHEESE_ART, ...BIGWALK_ART, ...JACKAL_ART, ...THEGANG_ART, ...TOYBATTLE_ART, ...RIBBIT_ART, ...DOBBLE_ART, "./", "index.html", "styles.css", "manifest.webmanifest", "fonts/fonts.css", ...FONTS,
   "js/util.js", "js/sync.js", "js/store.js", "js/cloud.js", "js/voice.js", "js/assets.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "js/speech.js", "js/wheel.js", "js/rules.js", "js/app.js",
   ...["shuffle","deal","advanced","market","sanctuaries","tableau","explore","find","choose-sanctuary","scoring","last-round","wonders","cover","decks","card","biomes","quest","scoring-icons","original-sanctuaries","sanct-biome","phases","example"].map(name => `games/faraway-art/${name}.webp`),

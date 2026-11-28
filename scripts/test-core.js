@@ -2140,7 +2140,7 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
   t("splendor duel: every picture is in the repository and in the offline cache", () => {
     const html = [G.cover, G.rounds.art, ...BH.setupSteps(sess()).map(s => s.art), ...BH.stagesOf(G, BH.ctxOf(sess()), 1, 1).map(p => p.art), ...G.cards.map(k => k.art), ...G.rules.map(r => r.art || "")].join("");
     const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
-    assert.strictEqual(srcs.length, 14);
+    assert.strictEqual(srcs.length, 21);
     const list = (sw.match(/const SPLENDORDUEL_ART = \[([^\]]*)\]/) || [])[1] || "";
     for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
       assert.ok(src.includes("covers/") ? sw.includes(`"splendorduel"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }

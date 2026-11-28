@@ -1,0 +1,389 @@
+{
+  "version": "0.49.1",
+  "approved": "2026-11-29",
+  "sourceDirectory": "sources/splendorduel-approved-v2",
+  "outputDirectory": "app/games/splendorduel-art",
+  "quality": 92,
+  "references": [
+    "https://hobbygames.ru/download/rules/Roskosh_Duel_Rules.pdf",
+    "https://www.spacecowboys-games.com/game/splendor-duel/",
+    "https://rules.dized.com/game/W-CkaRFlR36L6fiDQiWcHQ/HQXxjnt5RxmFbQ1pM3ED0A/2-reveal-cards",
+    "https://hobbygames.ru/roskosh-dujel"
+  ],
+  "sheets": [
+    {
+      "file": "sheet-setup.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "08894ed3593b6c8a6232fd0be041c1f1ba5d039d87a77154dbe1204216d6abad"
+    },
+    {
+      "file": "sheet-turn.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "fd21aa6aaca2c6a3fecf1ea3c67d4a40a17f8f21f4b2ece87d0c4fd7bb03382c"
+    },
+    {
+      "file": "sheet-actions.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "4d2791b0549a6974579b0b6b219e6788c26d5d4d7d582c08196cf89322b2bdaf"
+    },
+    {
+      "file": "sheet-effects.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "636c6a375f20e175d518a42ca0189d311f5a11149d12a37cc7b77b3b1e29bab9"
+    },
+    {
+      "file": "sheet-end.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "3420a7d79becd7c0babff691a94de735b93df61157f20beedf69e2bc74536fc0"
+    }
+  ],
+  "scenes": [
+    {
+      "key": "decks",
+      "sheet": "sheet-setup.png",
+      "box": [
+        0,
+        0,
+        768,
+        510
+      ],
+      "width": 768,
+      "height": 510,
+      "sha256": "22fa894494ceb38c8000002f857ce04bb3b34d31f219d5b6e0b2799f715b7f49",
+      "bytes": 102476,
+      "caption": "Перемешайте отдельно три колоды: первый, второй и третий уровень."
+    },
+    {
+      "key": "pyramid",
+      "sheet": "sheet-setup.png",
+      "box": [
+        768,
+        0,
+        768,
+        510
+      ],
+      "width": 768,
+      "height": 510,
+      "sha256": "6401a8262bbfba8e134aeb1f1cd2a4e5bf0cb4c0216dc7197b71bd7969368e80",
+      "bytes": 108398,
+      "caption": "Откройте пирамиду: 3 карты третьего уровня, 4 второго, 5 первого."
+    },
+    {
+      "key": "board",
+      "sheet": "sheet-setup.png",
+      "box": [
+        0,
+        510,
+        768,
+        514
+      ],
+      "width": 768,
+      "height": 514,
+      "sha256": "2dc0a25dfebcf44eaa2fbb182bde8163298f510b47145d715a57469314f1fd93",
+      "bytes": 129840,
+      "caption": "Все 25 жетонов выложите на поле из мешочка от центра по спирали."
+    },
+    {
+      "key": "scrolls",
+      "sheet": "sheet-setup.png",
+      "box": [
+        768,
+        510,
+        768,
+        514
+      ],
+      "width": 768,
+      "height": 514,
+      "sha256": "ed28e8974ae853f57cdc2b6ae55c64715b28609802940c3c2f13215f315f17f3",
+      "bytes": 101438,
+      "caption": "Над полем 3 свитка привилегий, под полем 4 королевские особы."
+    },
+    {
+      "key": "second",
+      "sheet": "sheet-turn.png",
+      "box": [
+        0,
+        0,
+        768,
+        478
+      ],
+      "width": 768,
+      "height": 478,
+      "sha256": "61e31eae0d5efdb9b23d8acf3b451625bf654a3a7033f6d8bd552e6e19e52b99",
+      "bytes": 79436,
+      "caption": "Первого игрока выберите случайно. Второй получает один свиток."
+    },
+    {
+      "key": "privilege",
+      "sheet": "sheet-turn.png",
+      "box": [
+        768,
+        0,
+        768,
+        478
+      ],
+      "width": 768,
+      "height": 478,
+      "sha256": "3cef3d266e44cd2e1ee4b68badaf2aed9ccbaf2b74031155ab1ace1fe23d3613",
+      "bytes": 95178,
+      "caption": "Верните свиток в центр и возьмите один камень или жемчужину с поля, не золото."
+    },
+    {
+      "key": "refill",
+      "sheet": "sheet-turn.png",
+      "box": [
+        0,
+        478,
+        768,
+        546
+      ],
+      "width": 768,
+      "height": 546,
+      "sha256": "f88752078884871c01b3f893d58584f0852433c7f2a6548131999f8b91d9ede1",
+      "bytes": 99196,
+      "caption": "Заполните пустые клетки по спирали из мешочка; соперник получает свиток."
+    },
+    {
+      "key": "take",
+      "sheet": "sheet-turn.png",
+      "box": [
+        768,
+        478,
+        768,
+        546
+      ],
+      "width": 768,
+      "height": 546,
+      "sha256": "280572cfd5c6a4a7f50d5daea62532000d504ec67a153fa6008f2810d8e58d5e",
+      "bytes": 99098,
+      "caption": "Берите 1–3 соседних жетона в непрерывную линию. Без разрывов и без золота."
+    },
+    {
+      "key": "reserve",
+      "sheet": "sheet-actions.png",
+      "box": [
+        0,
+        0,
+        768,
+        510
+      ],
+      "width": 768,
+      "height": 510,
+      "sha256": "7f2f9c04ae9c6e3ede763a8b911b574bddf74ceeded2fa216c5afede1b1476db",
+      "bytes": 89966,
+      "caption": "Возьмите золото и забронируйте одну карту. В брони не больше трёх карт."
+    },
+    {
+      "key": "buy",
+      "sheet": "sheet-actions.png",
+      "box": [
+        768,
+        0,
+        768,
+        510
+      ],
+      "width": 768,
+      "height": 510,
+      "sha256": "bbc5793f30fe4b46c25989040f2da823227264074f3a0e9ce0455b31c34b21f2",
+      "bytes": 95190,
+      "caption": "Цена минус постоянные бонусы: 3 синих минус 2 бонуса — заплатите 1 синий жетон."
+    },
+    {
+      "key": "crowns",
+      "sheet": "sheet-actions.png",
+      "box": [
+        0,
+        510,
+        768,
+        514
+      ],
+      "width": 768,
+      "height": 514,
+      "sha256": "4aa644b99ea9035d6a4e4764709089b5bb35872b4590e27e889216ce0a648dbc",
+      "bytes": 95694,
+      "caption": "За третью и шестую корону выберите королевскую особу и примените эффект, если есть."
+    },
+    {
+      "key": "victory",
+      "sheet": "sheet-actions.png",
+      "box": [
+        768,
+        510,
+        768,
+        514
+      ],
+      "width": 768,
+      "height": 514,
+      "sha256": "ad13cfec28a5c7d800fef1dbfa92d97c055ca5bb4237640c7cf672363b2fcddb",
+      "bytes": 95716,
+      "caption": "Три пути к победе: 20 очков престижа, 10 корон или 10 очков в одном цвете."
+    },
+    {
+      "key": "tile-again",
+      "sheet": "sheet-effects.png",
+      "box": [
+        0,
+        0,
+        768,
+        510
+      ],
+      "width": 768,
+      "height": 510,
+      "sha256": "410e68d53b11908e073a9d1cc4fca62fe91edb75b0a4231a363fa23661caf054",
+      "bytes": 117240,
+      "caption": "После текущего хода сделайте ещё один ход."
+    },
+    {
+      "key": "tile-copy",
+      "sheet": "sheet-effects.png",
+      "box": [
+        768,
+        0,
+        768,
+        510
+      ],
+      "width": 768,
+      "height": 510,
+      "sha256": "eb20021c1ce930ed213f6f00037a12abf48a39c8151a4579af5247f1295fd974",
+      "bytes": 106554,
+      "caption": "Положите карту внахлёст на свою карту с бонусом — она копирует его цвет."
+    },
+    {
+      "key": "tile-token",
+      "sheet": "sheet-effects.png",
+      "box": [
+        0,
+        510,
+        768,
+        514
+      ],
+      "width": 768,
+      "height": 514,
+      "sha256": "8828614077c50f981cf9c102da69c7998a43750a45df75d8f3755607ec99ce06",
+      "bytes": 117610,
+      "caption": "Возьмите с поля один жетон цвета карты, если он есть."
+    },
+    {
+      "key": "tile-scroll",
+      "sheet": "sheet-effects.png",
+      "box": [
+        768,
+        510,
+        768,
+        514
+      ],
+      "width": 768,
+      "height": 514,
+      "sha256": "c5b2f736148d9dfc1e7cf0826a107aff410efe5f5a6f89900f77798d1237198c",
+      "bytes": 110224,
+      "caption": "Получите свиток из центра; если свободных нет, возьмите у соперника."
+    },
+    {
+      "key": "tile-steal",
+      "sheet": "sheet-end.png",
+      "box": [
+        0,
+        0,
+        768,
+        510
+      ],
+      "width": 768,
+      "height": 510,
+      "sha256": "329d7149f0ba1593505a2c6b0ee2e01734f1af97baf2dec3a246811cddd11ad2",
+      "bytes": 98928,
+      "caption": "Возьмите у соперника один камень или жемчужину, не золото."
+    },
+    {
+      "key": "limit",
+      "sheet": "sheet-end.png",
+      "box": [
+        768,
+        0,
+        768,
+        510
+      ],
+      "width": 768,
+      "height": 510,
+      "sha256": "2a71ec566dca813f58dd888283536cce9b34b2379d051f1ef39fe147213e0710",
+      "bytes": 97650,
+      "caption": "В конце хода оставьте не больше 10 жетонов, лишние верните в мешочек."
+    },
+    {
+      "key": "scroll-gift",
+      "sheet": "sheet-end.png",
+      "box": [
+        0,
+        510,
+        768,
+        514
+      ],
+      "width": 768,
+      "height": 514,
+      "sha256": "a0c572309eada1ffb2e0506cfccce693c5a561c13d1a5db963d53e392ec79009",
+      "bytes": 93320,
+      "caption": "Взяли три одноцветных жетона или две жемчужины — соперник получает свиток."
+    },
+    {
+      "key": "mandatory",
+      "sheet": "sheet-end.png",
+      "box": [
+        768,
+        510,
+        768,
+        514
+      ],
+      "width": 768,
+      "height": 514,
+      "sha256": "15ec638291c1c017dd45281483c23cfc96f2f297a7834a5ffcee1207594a3d1d",
+      "bytes": 95324,
+      "caption": "Одно обязательное действие: взять жетоны, золото с бронью или купить карту."
+    }
+  ],
+  "cover": {
+    "file": "cover-official-square.png",
+    "output": "app/games/covers/splendorduel.webp",
+    "width": 512,
+    "height": 512,
+    "quality": 95,
+    "method": {
+      "sourcePage": "https://hobbygames.ru/roskosh-dujel",
+      "sourceFile": "reference/official-ru-box.jpg",
+      "corners": [
+        [
+          163,
+          82
+        ],
+        [
+          726,
+          149
+        ],
+        [
+          708,
+          964
+        ],
+        [
+          182,
+          878
+        ]
+      ],
+      "rectified": [
+        650,
+        900
+      ],
+      "crop": [
+        0,
+        0,
+        650,
+        650
+      ],
+      "method": "Original Russian box front, perspective rectification and square crop. No invented artwork or retouched title."
+    },
+    "sourceSha256": "860d5fc04e35c14b3a17cd98f9de6e4e7a1cd28f5f7a67e76e037d5c82ec6c45",
+    "sha256": "5881e91d07339c00bbca062bddfd91875d41a1cee5633df5ca0ace4222790e31"
+  }
+}
