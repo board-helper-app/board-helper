@@ -127,7 +127,8 @@
         // the score sheet of a game scored at the end: fame per card (in the order played), extra rows, the tie-breaker
         finalDetail: (() => {
           if (!isObj(x.finalDetail)) return undefined;
-          const n = v => (Number.isInteger(v) && v >= 0 && v <= 9999 ? v : null), f = {};
+          // a row may be negative (Iki: the spring fish of Akebono takes 2 IKI away)
+          const n = v => (Number.isInteger(v) && v >= -999 && v <= 9999 ? v : null), f = {};
           for (const id of pl) {
             const d = x.finalDetail[id]; if (!isObj(d)) continue;
             const o = { cards: arr(d.cards).slice(0, 20).map(n) };

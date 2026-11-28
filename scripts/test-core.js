@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -1943,6 +1943,152 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
       assert.ok(src.includes("covers/") ? sw.includes(`"fastrack"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
   });
   console.log(`fastrack: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+{
+  // Iki with Akebono: the Russian rules of Cosmodrome Games, pages as printed (docs/rules-check.md)
+  const G = BH.game("iki"), before = passed;
+  const sess = (n, exp, opts) => ({ gameId: "iki", players: ["a", "b", "c", "d"].slice(0, n), exp: exp || [], opts: opts || {}, rounds: [], setupDone: {} });
+  const C = (n, exp, opts) => BH.ctxOf(sess(n, exp, opts));
+  const month = (c, r) => BH.stagesOf(G, c, r, 13).map(p => p.title + ": " + p.steps.join(" ")).join(" | ");
+  // the book's example (p. 10): 28 on the track, 4 types, 3 fish with +1 and +7, tobacco 3 + 5 with a pipe, the Restaurant,
+  // 5 mons and 1 Koban — 28 + 16 + 18 + 16 + 18 + 4 = 100
+  const anna = { cards: [], track: "28", types: "4", fish: "3", fishplus: "8", tobacco: "8", pipe: true, buildings: "", restaurant: true, koban: "1", wood: "", mon: "5", persons: "" };
+  t("iki p.1–3: 2–4 players, 14+, 13 rounds (12 months and the New Year), the IKI counted at the end; Akebono is chosen", () => {
+    assert.strictEqual(G.players.min, 2); assert.strictEqual(G.players.max, 4); assert.strictEqual(G.age, "14+");
+    assert.ok(BH.isEndScored(G)); assert.strictEqual(G.rounds.count, 13); assert.ok(!G.first, "the first player is a setup step");
+    assert.deepStrictEqual([...G.expansions.map(e => e.id)], ["akebono"]);
+    assert.strictEqual(BH.gameOptions(G, C(2, ["akebono"])).length, 1, "the Elder: two players with Akebono");
+    assert.strictEqual(BH.gameOptions(G, C(2, [])).length, 0); assert.strictEqual(BH.gameOptions(G, C(3, ["akebono"])).length, 0);
+  });
+  t("iki p.10: the score pad — the book's example is 100 IKI", () => {
+    assert.strictEqual(BH.endTotal(G, anna, C(3)), 100);
+    const row = id => BH.endRowPoints(G, G.endScore.extra.find(x => x.id === id), anna);
+    assert.strictEqual(row("types"), 16); assert.strictEqual(row("fish"), 10); assert.strictEqual(row("pipe"), 8, "the pipe doubles the tobacco");
+    assert.strictEqual(row("restaurant"), 18, "the Restaurant scores as the fish"); assert.strictEqual(row("mon"), 1); assert.strictEqual(row("koban"), 3);
+  });
+  t("iki p.10: types 1, 4, 9, 16, 25; fish 3, 6, 10, 15 — at most 31 with the dear fish; every 4 mons 1; rice and sandals nothing", () => {
+    const pts = d => BH.endTotal(G, Object.assign({ cards: [] }, d), C(4));
+    assert.deepStrictEqual([0, 1, 2, 3, 4, 5].map(v => pts({ types: v })), [0, 1, 4, 9, 16, 25]);
+    assert.deepStrictEqual([0, 1, 2, 3, 4].map(v => pts({ fish: v })), [0, 3, 6, 10, 15]);
+    assert.strictEqual(pts({ fish: 4, fishplus: 16 }), 31, "15 + 1 + 7 + 1 + 7");
+    assert.strictEqual(pts({ fish: 4, fishplus: 16, restaurant: true }), 62);
+    assert.deepStrictEqual([3, 4, 7, 8, 13].map(v => pts({ mon: v })), [0, 1, 1, 2, 3]);
+    assert.strictEqual(pts({ tobacco: 7 }), 7); assert.strictEqual(pts({ tobacco: 7, pipe: true }), 14); assert.strictEqual(pts({ pipe: true }), 0);
+    const ak = d => BH.endTotal(G, Object.assign({ cards: [] }, d), C(4, ["akebono"]));
+    assert.strictEqual(ak({ fish: 1, akefish: true }), 1, "the spring fish of Akebono takes 2 away (p. 12 «Акебоно»)");
+    assert.strictEqual(ak({ fish: 1, akefish: true, restaurant: true }), 2, "…and 2 from the Restaurant");
+    assert.strictEqual(pts({ fish: 1, akefish: true }), 3, "without Akebono the tick does not count");
+    assert.strictEqual(pts({ types: -3 }), 0); assert.ok(Number.isFinite(pts({ fish: 2.5, mon: -4, koban: "x" })), "a wrong number is nothing, not NaN");
+  });
+  t("iki: the Personalities line only with Akebono; ticks are not cells", () => {
+    assert.ok(!BH.endExtra(G, C(3)).some(x => x.id === "persons")); assert.ok(BH.endExtra(G, C(3, ["akebono"])).some(x => x.id === "persons"));
+    assert.strictEqual(BH.endCells(G, C(3)), 9); assert.strictEqual(BH.endCells(G, C(3, ["akebono"])), 10);
+    assert.ok(BH.endExtra(G, C(3, ["akebono"])).some(x => x.id === "akefish") && !BH.endExtra(G, C(3)).some(x => x.id === "akefish"));
+    assert.strictEqual(BH.endTotal(G, Object.assign({}, anna, { persons: "7" }), C(3)), 100, "without Akebono the line does not count");
+    assert.strictEqual(BH.endTotal(G, Object.assign({}, anna, { persons: "7" }), C(3, ["akebono"])), 107);
+    assert.strictEqual(BH.endFilled(G, anna, C(3)), 7, "track, types, fish, plus, tobacco, koban, mon — wood and buildings empty");
+  });
+  t("iki: the sheet's checks — types 0…5, fish 0…4, the fish bonus may be negative, firefighting 0…10", () => {
+    const p = d => BH.endProblems(G, Object.assign({ cards: [] }, d), {}, C(3)).length;
+    assert.strictEqual(p(anna), 0); assert.strictEqual(p({ types: 6 }), 1); assert.strictEqual(p({ fish: 5 }), 1);
+    assert.strictEqual(p({ fishplus: -2 }), 1, "the minus of the spring fish is a tick"); assert.strictEqual(p({ track: -1 }), 1);
+    assert.strictEqual(p({ tie: 0 }), 0); assert.strictEqual(p({ tie: 10 }), 0); assert.strictEqual(p({ tie: 11 }), 1);
+    assert.strictEqual(BH.endProblems(G, { cards: [], tie: 0 }, { partial: true }, C(3)).length, 0, "a game stopped early may stay at 0");
+  });
+  t("iki p.10: equal IKI — the most firefighting power; equal too — the marker on top of the stack", () => {
+    const sh = (track, tie, stack) => ({ cards: [], track: String(track), tie: tie === null ? "" : String(tie), stack: stack ? 1 : 0 });
+    const pl = ["a", "b", "c"];
+    assert.deepStrictEqual([...BH.endWinners(G, pl, { a: sh(90, 3), b: sh(80, 9), c: sh(10, 0) }, C(3)).winners], ["a"]);
+    const open = BH.endWinners(G, pl, { a: sh(90, null), b: sh(90, 4), c: sh(10, 0) }, C(3));
+    assert.deepStrictEqual([...open.tieOpen], ["a"]);
+    const hi = BH.endWinners(G, pl, { a: sh(90, 3), b: sh(90, 7), c: sh(10, 0) }, C(3));
+    assert.deepStrictEqual([...hi.winners], ["b"], "the higher firefighting wins"); assert.ok(hi.byTie && !hi.stackOpen);
+    const stack = BH.endWinners(G, pl, { a: sh(90, 7), b: sh(90, 7), c: sh(10, 0) }, C(3));
+    assert.deepStrictEqual([...stack.stackOpen], ["a", "b"], "the same space — ask whose marker lies on top");
+    const up = BH.endWinners(G, pl, { a: sh(90, 7), b: sh(90, 7, true), c: sh(10, 0) }, C(3));
+    assert.deepStrictEqual([...up.winners], ["b"]); assert.ok(up.byStack);
+    const s = { gameId: "iki", players: pl, exp: [], rounds: [], final: { a: 90, b: 90, c: 10 }, finalDetail: { a: { cards: [], tie: 7 }, b: { cards: [], tie: 7, stack: 1 }, c: { cards: [], tie: 0 } } };
+    assert.strictEqual(BH.standings(s).map(x => x.id + ":" + x.place).join(" "), "b:1 a:2 c:3");
+    s.finalDetail.b.stack = 0; s.finalDetail.a.tie = 8;
+    assert.strictEqual(BH.standings(s).map(x => x.id + ":" + x.place).join(" "), "a:1 b:2 c:3", "the higher firefighting first");
+    s.finalDetail.a.tie = 7;
+    assert.strictEqual(BH.standings(s).map(x => x.place).join(" "), "1 1 3", "nothing marked — a shared place");
+  });
+  t("iki: the sheet survives saving and syncing — a negative fish bonus, the ticks, the stack", () => {
+    const raw = { players: [{ id: "a", name: "А" }, { id: "b", name: "Б" }], places: [], placesTouched: true, sessions: [{ id: "s1", gameId: "iki", players: ["a", "b"], status: "finished", rounds: [], final: { a: 50, b: 50 },
+      finalDetail: { a: { cards: [], fish: 1, fishplus: -2, pipe: 1, tie: 5, stack: 1 }, b: { cards: [], tie: 5 } }, winners: ["a"] }] };
+    BH.replaceFromSync(raw);
+    const fd = BH.state.sessions[0].finalDetail;
+    assert.strictEqual(fd.a.fishplus, -2); assert.strictEqual(fd.a.pipe, 1); assert.strictEqual(fd.a.stack, 1);
+    assert.strictEqual(BH.standings(BH.state.sessions[0])[0].id, "a");
+  });
+  t("iki p.5–9: the calendar — payday after 3, 6, 9, 12; fires after 5, 8, 11 of strength 5, 8, 10 (two players 4, 7, 9)", () => {
+    for (let r = 1; r <= 12; r++) {
+      const m = month(C(3), r);
+      assert.strictEqual(/День платы/.test(m), [3, 6, 9, 12].includes(r), "payday " + r);
+      assert.strictEqual(/Пожар/.test(m), [5, 8, 11].includes(r), "fire " + r);
+    }
+    assert.match(month(C(3), 5), /силы \*5\*/); assert.match(month(C(4), 8), /силы \*8\*/); assert.match(month(C(3), 11), /силы \*10\*/);
+    assert.match(month(C(2), 5), /силы \*4\*/); assert.match(month(C(2), 11), /силы \*9\*/);
+    assert.match(month(C(3), 1), /весны/); assert.match(month(C(3), 4), /лета/); assert.match(month(C(3), 9), /осени/); assert.match(month(C(3), 12), /зимы/);
+    const ny = BH.stagesOf(G, C(3), 13, 13); assert.strictEqual(ny.length, 1); assert.match(ny[0].title, /Нового года/);
+    assert.match(ny[0].steps.join(" "), /\*огнеупорности\*/); assert.match(ny[0].steps.join(" "), /\*любое\* свободное место/);
+  });
+  t("iki p.6: the order — month 1 clockwise, then by firefighting; the Actions: 1–4 first, then from 4 to 1", () => {
+    assert.match(month(C(3), 1), /\*по часовой стрелке\* от первого игрока/); assert.match(month(C(3), 2), /маркер \*огнеупорности\* дальше всех/);
+    assert.match(month(C(2), 1), /жетоном \*Солнца\*/);
+    assert.match(month(C(3), 4), /начинает игрок с деления \*1–4\*, дальше — с 4, 3, 2 и 1/);
+    assert.match(month(C(3), 4), /\*1–4\* — пропусти этот этап: возьми \*1\* мон/);
+    assert.strictEqual(G.faq.find(f => f.ref === "order").src, "disputed", "the books read two ways — said so");
+  });
+  t("iki p.7–9, p.12: after a month — a mon on each card, the season changes, the Oyakata come back before the New Year; two players lay a neutral character", () => {
+    const a = (c, r) => G.rounds.after(c, r).join(" ");
+    assert.match(a(C(3), 1), /по \*1\* мону на каждую оставшуюся карту/); assert.match(a(C(3), 3), /следующего сезона/);
+    assert.match(a(C(3), 12), /забирает своего Ояката/); assert.match(a(C(3), 12), /Нового года/);
+    assert.match(a(C(2), 1), /с Солнцем/); assert.match(a(C(2), 2), /с Луной/); assert.match(a(C(2), 7), /Сбросьте блок/);
+    for (const r of [3, 12]) { const l = G.rounds.after(C(2), r); assert.ok(l.findIndex(x => /нейтральным/.test(x)) < l.findIndex(x => /Уберите/.test(x)), "the neutral character before the row is cleared, month " + r); }
+    const l1 = G.rounds.after(C(2, ["akebono"], { elder: true }), 1); assert.ok(l1.findIndex(x => /нейтральным/.test(x)) < l1.findIndex(x => /крестиками/.test(x)), "…and before the city board shifts");
+    assert.match(l1.join(" "), /\*нового персонажа\* этого месяца/);
+    assert.doesNotMatch(a(C(3), 1), /нейтральн/);
+    assert.match(G.rounds.after(C(3), 13).join(" "), /Год завершён/);
+  });
+  t("iki Akebono p.4–7: the city board shifts, new characters each month, the trade bonuses after a fire, the Elder for two", () => {
+    const a = (c, r) => G.rounds.after(c, r).join(" "), ak = C(3, ["akebono"]);
+    assert.match(month(ak, 1), /\*нового персонажа\* 1-го месяца/); assert.match(a(ak, 1), /под \*крестиками\*/); assert.match(a(ak, 3), /на реке тоже/); assert.match(a(ak, 1), /заполнятся \*2\* ячейки справа/);
+    for (const r of [5, 8, 11]) assert.match(a(ak, r), /шкалы торговли/); assert.doesNotMatch(a(ak, 4), /шкалы торговли/); assert.doesNotMatch(a(C(3), 5), /шкалы торговли/);
+    assert.match(a(ak, 3), /Откройте \*2\* личности/); assert.match(month(ak, 2), /на мосту — \*личность\* и\/или лодка/);
+    assert.match(a(C(2, ["akebono"], { elder: true }), 1), /Старейшина/); assert.doesNotMatch(a(C(2, ["akebono"], { elder: false }), 1), /Старейшина/);
+  });
+  t("iki setup p.2–3: the board side, 30/60 tokens for each player, 8 mons; Akebono's boards, boats, personalities; the duel", () => {
+    const ids = s => BH.setupSteps(s).map(x => x.id);
+    assert.match(BH.setupSteps(sess(3)).find(x => x.id === "board").text, /3 жетона \*«30\/60»\*/);
+    assert.match(BH.setupSteps(sess(2)).find(x => x.id === "board").text, /для 2 игроков/);
+    assert.match(BH.setupSteps(sess(3)).find(x => x.id === "players").text, /\*8\* монов/);
+    assert.ok(!ids(sess(3)).some(id => ["city", "boats", "persons", "newchars", "duel"].includes(id)));
+    for (const id of ["city", "boats", "persons", "newchars", "fire"]) assert.ok(ids(sess(3, ["akebono"])).includes(id), id);
+    assert.ok(ids(sess(2)).includes("duel") && !ids(sess(2)).includes("first"));
+    assert.match(BH.setupSteps(sess(3, ["akebono"])).find(x => x.id === "start").text, /откройте \*4\*/, "players + 1");
+    assert.match(BH.setupSteps(sess(2, ["akebono"], { elder: true })).find(x => x.id === "duel").text, /Старейшину/);
+  });
+  t("iki: rules, groups, questions refer to real sections; pages 1–16 and of Akebono 1–12", () => {
+    const ids = new Set(G.rules.map(r => r.id));
+    for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(ids.has(id), "group " + id);
+    for (const gr of G.faqGroups) for (const id of gr.refs) assert.ok(ids.has(id), "faq group " + id);
+    for (const f of G.faq) { assert.ok(ids.has(f.ref), "faq ref " + f.ref); if (f.src) assert.ok(BH.FAQ_SRC[f.src], "faq src " + f.src); }
+    assert.ok(G.rules.every(r => (r.page >= 1 && r.page <= 16) || /^([1-9]|1[0-2]) «Акебоно»$/.test(r.page)), "the base book 1–16, Akebono 1–12 named");
+    assert.strictEqual(G.rules.filter(r => typeof r.page === "string").length, 9, "every Akebono section points at the Akebono book");
+    const grouped = new Set(G.ruleGroups.flatMap(gr => gr.ids)); for (const id of ids) assert.ok(grouped.has(id), "rule in a group: " + id);
+  });
+  t("iki: every picture is in the repository and in the offline cache", () => {
+    const steps = [sess(2), sess(3), sess(2, ["akebono"], { elder: true }), sess(4, ["akebono"])].flatMap(s => BH.setupSteps(s).map(x => x.art));
+    const stage = [C(2), C(3), C(3, ["akebono"])].flatMap(c => Array.from({ length: 13 }, (_, i) => BH.stagesOf(G, c, i + 1, 13).map(p => p.art || ""))).flat();
+    const html = [G.cover, ...steps, ...stage, ...G.rules.map(r => r.art || "")].join("");
+    const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+    const list = (sw.match(/const IKI_ART = \[([^\]]*)\]/) || [])[1] || "";
+    for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
+      assert.ok(src.includes("covers/") ? sw.includes(`"iki"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
+  });
+  console.log(`iki: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   // the statistics charts (js/charts.js): the numbers behind the pictures

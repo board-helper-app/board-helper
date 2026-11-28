@@ -388,7 +388,9 @@
   BH.standings = s => {
     const g = BH.game(s.gameId), t = BH.totals(s), high = !BH.lowerWinsOf(s);
     const useTb = BH.isEndScored(g) && g.endScore && g.endScore.tie && s.finalDetail;
-    const tbOf = id => { const d = useTb && s.finalDetail[id]; return d && Number.isInteger(d.tie) ? d.tie : null; };
+    // the tie-breaker as one key, smaller first: the lowest value (Faraway), or the highest (Iki), then the marker on top
+    const tie = useTb ? g.endScore.tie : null;
+    const tbOf = id => { const d = useTb && s.finalDetail[id]; return d && Number.isInteger(d.tie) ? (tie.high ? -(d.tie * 2 + (tie.stack && d.stack === 1 ? 1 : 0)) : d.tie) : null; };
     const list = s.players.map((id, seat) => ({ id, seat, total: t[id], tb: tbOf(id) }));
     // one mini-game with equal cards: the duel decided it — its winner comes first and alone in first place
     const duel = id => (s.mini && s.winners.length === 1 && s.winners[0] === id ? 1 : 0);
@@ -422,37 +424,64 @@
   };
 
   /* ---------- scoring at the end (g.endScore): rows (the cards, last to first), extra rows, the tie-breaker ----------
-     a sheet: { cards: [fame of the 1st…Nth card played], <extra id>: fame, tie: the tie-breaker value } — empty is null */
-  const intOrNull = v => (v === "" || v === null || v === undefined ? null : Number(v));
-  BH.endTotal = (g, d) => {
+     a sheet: { cards: [fame of the 1st…Nth card played], <extra id>: fame, tie: the tie-breaker value } — empty is null.
+     An extra row may count by the game's rule (Iki: 4 types of characters bring 16 IKI) — points(value, get), get(id) being
+     another row's value; a row with check is a tick (a pipe doubles the tobacco); a row with when(ctx) needs an expansion
+     (Iki: the Personalities of Akebono); min and max of a row narrow the game's range (a fish bonus may be negative). */
+  const intOrNull = v => (v === "" || v === null || v === undefined || v === false ? null : v === true ? 1 : Number(v));
+  BH.endExtra = (g, ctx) => ((g.endScore && g.endScore.extra) || []).filter(x => !x.when || !ctx || x.when(ctx));
+  // how many cells a player fills in: the cards and the numbers (a tick is not a cell — it may stay empty)
+  BH.endCells = (g, ctx) => (g.endScore ? g.endScore.rows + BH.endExtra(g, ctx).filter(x => !x.check).length : 0);
+  // what a row brings: the number typed, or the game's rule applied to it
+  BH.endRowPoints = (g, x, d) => {
+    const get = id => { const n = intOrNull(d && d[id]); return Number.isFinite(n) ? n : 0; };
+    const v = get(x.id);
+    return x.points ? x.points(v, get) : v;
+  };
+  BH.endTotal = (g, d, ctx) => {
     const e = g.endScore; if (!e || !d) return 0;
-    const cells = (d.cards || []).slice(0, e.rows).concat((e.extra || []).map(x => d[x.id]));
-    return cells.reduce((a, v) => a + (Number.isFinite(intOrNull(v)) ? intOrNull(v) : 0), 0);
+    const cards = (d.cards || []).slice(0, e.rows).reduce((a, v) => a + (Number.isFinite(intOrNull(v)) ? intOrNull(v) : 0), 0);
+    return BH.endExtra(g, ctx).reduce((a, x) => a + BH.endRowPoints(g, x, d), cards);
   };
   // what in a sheet breaks the rules: fame is a whole number from 0; the tie-breaker within its range
-  BH.endProblems = (g, d, o) => {
+  BH.endProblems = (g, d, o, ctx) => {
     const e = g.endScore, out = []; if (!e || !d) return out;
-    const bad = v => { const n = intOrNull(v); return n !== null && (!Number.isInteger(n) || n < 0 || n > e.max); };
-    (d.cards || []).slice(0, e.rows).forEach((v, i) => { if (bad(v)) out.push(`${e.rowLabel(i + 1)} — целое число от 0 до ${e.max}`); });
-    for (const x of e.extra || []) if (bad(d[x.id])) out.push(`${x.label} — целое число от 0 до ${e.max}`);
+    const bad = (v, lo, hi) => { const n = intOrNull(v); return n !== null && (!Number.isInteger(n) || n < lo || n > hi); };
+    (d.cards || []).slice(0, e.rows).forEach((v, i) => { if (bad(v, 0, e.max)) out.push(`${e.rowLabel(i + 1)} — целое число от 0 до ${e.max}`); });
+    for (const x of BH.endExtra(g, ctx)) {
+      const lo = x.min !== undefined ? x.min : 0, hi = x.max !== undefined ? x.max : e.max;
+      if (!x.check && bad(d[x.id], lo, hi)) out.push(`${x.label} — целое число от ${lo} до ${hi}`);
+    }
     const t = intOrNull(d.tie);
-    const tmin = o && o.partial ? 1 : e.tie && e.tie.min, tmax = e.tie && (o && o.partial && e.tie.partialMax ? e.tie.partialMax : e.tie.max);
+    const tmin = o && o.partial ? (e.tie && e.tie.partialMin !== undefined ? e.tie.partialMin : 1) : e.tie && e.tie.min, tmax = e.tie && (o && o.partial && e.tie.partialMax ? e.tie.partialMax : e.tie.max);
     if (e.tie && t !== null && (!Number.isInteger(t) || t < tmin || t > tmax)) out.push(`«${e.tie.label}» — число от ${tmin} до ${tmax}`);
     return out;
   };
-  BH.endFilled = (g, d) => { const e = g.endScore; if (!e || !d) return 0; return (d.cards || []).slice(0, e.rows).concat((e.extra || []).map(x => d[x.id])).filter(v => intOrNull(v) !== null).length; };
-  // who won: the most fame; equal fame — the lowest tie-breaker value (Faraway: the lowest card number).
-  // tieOpen: the players still tied for lack of the value, so the app can ask for it
-  BH.endWinners = (g, players, sheets) => {
-    const tot = Object.fromEntries(players.map(id => [id, BH.endTotal(g, sheets[id])]));
+  BH.endFilled = (g, d, ctx) => {
+    const e = g.endScore; if (!e || !d) return 0;
+    return (d.cards || []).slice(0, e.rows).concat(BH.endExtra(g, ctx).filter(x => !x.check).map(x => d[x.id])).filter(v => intOrNull(v) !== null).length;
+  };
+  // who won: the most fame; equal fame — the tie-breaker: the lowest value (Faraway: the lowest card number), or the highest
+  // with tie.high (Iki: the most firefighting power). tieOpen: the players still tied for lack of the value, so the app can
+  // ask for it. Still equal and the game decides it by a stack (Iki: whose marker lies higher on the shared space) —
+  // stackOpen asks who that is; the answer is kept in the sheet as stack: 1
+  BH.endWinners = (g, players, sheets, ctx) => {
+    const tot = Object.fromEntries(players.map(id => [id, BH.endTotal(g, sheets[id], ctx)]));
     const best = Math.max(...players.map(id => tot[id]));
     let top = players.filter(id => tot[id] === best);
-    if (top.length < 2 || !(g.endScore && g.endScore.tie)) return { winners: top, totals: tot, tieOpen: [] };
+    const tie = g.endScore && g.endScore.tie;
+    if (top.length < 2 || !tie) return { winners: top, totals: tot, tieOpen: [] };
     const tv = id => intOrNull(sheets[id] && sheets[id].tie);
     const missing = top.filter(id => tv(id) === null);
     if (missing.length) return { winners: top, totals: tot, tieOpen: missing };
-    const low = Math.min(...top.map(tv));
-    return { winners: top.filter(id => tv(id) === low), totals: tot, tieOpen: [], byTie: true };
+    const bestTie = (tie.high ? Math.max : Math.min)(...top.map(tv));
+    top = top.filter(id => tv(id) === bestTie);
+    if (top.length > 1 && tie.stack) {
+      const up = top.filter(id => sheets[id] && Number(sheets[id].stack) === 1);
+      if (up.length === 1) return { winners: up, totals: tot, tieOpen: [], byTie: true, byStack: true };
+      return { winners: top, totals: tot, tieOpen: [], byTie: true, stackOpen: top };
+    }
+    return { winners: top, totals: tot, tieOpen: [], byTie: true };
   };
 
   /* ---------- round calculator: generic card picker, the game supplies groups and compute() ---------- */

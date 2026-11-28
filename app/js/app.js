@@ -279,7 +279,7 @@
     const fin = finishedSessions();
     return BH.games.map(g => ({ g, n: fin.filter(s => s.gameId === g.id).length })).sort((a, b) => b.n - a.n || a.g.name.localeCompare(b.g.name, "ru"));
   }
-  const squareCovers = new Set(["taco","fastrack","hotstreak","quoridor","dragons","cheese","bigwalk","jackal","thegang","toybattle","ribbit","dobble","faraway","flip7","flip7v","zoo","goldfever","coconuts","crokinole"]);
+  const squareCovers = new Set(["iki","taco","fastrack","hotstreak","quoridor","dragons","cheese","bigwalk","jackal","thegang","toybattle","ribbit","dobble","faraway","flip7","flip7v","zoo","goldfever","coconuts","crokinole"]);
   const coverOf = (g, cls) => {
     if (g && squareCovers.has(g.id)) {
       return `<span class="cover has-img ${cls || ""}"><img src="games/covers/${esc(g.id)}.webp" alt="" width="512" height="512" decoding="async"></span>`;
@@ -1273,19 +1273,20 @@
 
   // the result of a game scored at the end: the score pad — each card from the last to the first, the extra rows, the total
   function endPadHTML(s, g) {
-    const e = g.endScore, fd = s.finalDetail;
+    const e = g.endScore, fd = s.finalDetail, extra = e ? BH.endExtra(g, BH.ctxOf(s)) : [];
     // one number per player (Hot Streak: the money) — the result tab already shows it
-    if (!e || !fd || (!e.rows && (e.extra || []).length < 2)) return "";
+    if (!e || !fd || (!e.rows && extra.length < 2)) return "";
     const cell = v => (v === null || v === undefined ? "—" : v);
     const tot = BH.totals(s), anyTie = s.players.some(id => fd[id] && fd[id].tie !== null && fd[id].tie !== undefined);
     const head = s.players.map(id => { const p = BH.player(id) || { name: "?", color: "#888" }; return `<th title="${esc(p.name)}">${BH.avatar(p, "sm")}<span class="hist-n">${esc(p.name)}</span></th>`; }).join("");
     const rows = Array.from({ length: e.rows }, (_, j) => e.rows - j).map(k => `<tr><td>${esc(e.rowLabel(k))}</td>${s.players.map(id => `<td>${cell(fd[id] && fd[id].cards ? fd[id].cards[k - 1] : null)}</td>`).join("")}</tr>`).join("")
-      + (e.extra || []).map(x => `<tr><td>${esc(x.label)}</td>${s.players.map(id => `<td>${cell(fd[id] && fd[id][x.id])}</td>`).join("")}</tr>`).join("");
+      // a row counted by the rule shows what it brought (Iki: 4 types — 16); a tick — its points, or a dash
+      + extra.map(x => `<tr><td>${esc(x.label)}</td>${s.players.map(id => `<td>${!fd[id] ? "—" : x.points ? (x.check && !fd[id][x.id] ? "—" : BH.endRowPoints(g, x, fd[id])) : cell(fd[id][x.id])}</td>`).join("")}</tr>`).join("");
     const winTie = s.winners.length === 1 && s.players.filter(id => tot[id] === tot[s.winners[0]]).length > 1;
     return `<section class="panel"><h2 style="margin-bottom:6px">${esc(BH.endW(g).pad)}</h2><div class="scroll-x"><table class="hist pad">
         <thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody>
         <tfoot><tr><th>Итого</th>${s.players.map(id => `<th>${tot[id]}</th>`).join("")}</tr>${anyTie && e.tie ? `<tr><td class="small muted">${esc(e.tie.label)}</td>${s.players.map(id => `<td class="small">${cell(fd[id] && fd[id].tie)}</td>`).join("")}</tr>` : ""}</tfoot>
-      </table></div>${BH.endW(g).padNote ? `<p class="tiny muted" style="margin-top:6px">${esc(BH.endW(g).padNote)}${winTie && e.tie ? ` При равной славе побеждает тот, у кого меньше число в строке «${esc(e.tie.label)}».` : ""}</p>` : ""}</section>`;
+      </table></div>${BH.endW(g).padNote ? `<p class="tiny muted" style="margin-top:6px">${esc(BH.endW(g).padNote)}${winTie && e.tie ? " " + esc(e.tie.padNote || `При равной славе побеждает тот, у кого меньше число в строке «${e.tie.label}».`) : ""}</p>` : ""}</section>`;
   }
 
   function viewDoneCoop(s, g) {
@@ -2092,12 +2093,13 @@
   }
 
   function openEndSheet(s) {
-    const g = BH.game(s.gameId), e = g.endScore, entries = {};
+    const g = BH.game(s.gameId), e = g.endScore, entries = {}, ctx = BH.ctxOf(s);
     const v = x => (x === null || x === undefined ? "" : String(x));
     for (const id of s.players) {
       const d = (s.finalDetail && s.finalDetail[id]) || {};
-      entries[id] = { cards: Array.from({ length: e.rows }, (_, i) => v(d.cards ? d.cards[i] : null)), tie: v(d.tie) };
-      for (const x of e.extra || []) entries[id][x.id] = v(d[x.id]);
+      // the stack is asked again on every save: an old answer must not decide a new tie
+      entries[id] = { cards: Array.from({ length: e.rows }, (_, i) => v(d.cards ? d.cards[i] : null)), tie: v(d.tie), stack: 0 };
+      for (const x of BH.endExtra(g, ctx)) entries[id][x.id] = x.check ? d[x.id] === 1 : v(d[x.id]);
     }
     sheet = { kind: "end", sid: s.id, entries, open: s.players[0] };
     BH.clearToast(); ovOpen(); renderOverlay();
@@ -2105,34 +2107,47 @@
   const pname = id => (BH.player(id) || { name: "?" }).name;
   // a game stopped before its last round: fewer cards, so the checks of a full game do not apply
   const endOpts = (s, g) => ({ partial: s.rounds.length < ((g.rounds && g.rounds.count) || 0) });
+  // a row counted by the game's rule shows what it brings (Iki: «4» types — «+16»); a tick shows it only when ticked
+  const endPtsText = (g, x, d) => {
+    if (!x.points) return "";
+    const p = BH.endRowPoints(g, x, d), filled = x.check ? !!d[x.id] : d[x.id] !== "" && d[x.id] !== undefined;
+    return filled ? (p >= 0 ? "+" : "−") + Math.abs(p) : "";
+  };
+  // the tie-breaker in words: the lowest value wins (Faraway), or the highest (Iki)
+  const tieWord = e => (e.tie.high ? "большее" : "меньшее");
   // the parts of the sheet that change while typing, without redrawing (the cursor stays where it is)
   function endLive() {
-    const s = BH.session(sheet.sid), g = BH.game(s.gameId), e = g.endScore, res = BH.endWinners(g, s.players, sheet.entries);
-    const cells = e.rows + (e.extra || []).length;
+    const s = BH.session(sheet.sid), g = BH.game(s.gameId), e = g.endScore, ctx = BH.ctxOf(s), res = BH.endWinners(g, s.players, sheet.entries, ctx);
+    const cells = BH.endCells(g, ctx);
     for (const id of s.players) {
-      const d = sheet.entries[id], f = BH.endFilled(g, d), probs = BH.endProblems(g, d, endOpts(s, g));
+      const d = sheet.entries[id], f = BH.endFilled(g, d, ctx), probs = BH.endProblems(g, d, endOpts(s, g), ctx);
       const t = overlayRoot.querySelector(`[data-tot="${id}"]`); if (t) { t.textContent = res.totals[id]; t.classList.toggle("lead", res.winners.includes(id) && f > 0); }
       const fl = overlayRoot.querySelector(`[data-fill="${id}"]`); if (fl) fl.textContent = cells < 2 ? "" : f < cells ? `вписано ${f} из ${cells}` : "всё вписано";
       const pr = overlayRoot.querySelector(`[data-probs="${id}"]`); if (pr) { pr.hidden = !probs.length; pr.innerHTML = probs.map(esc).join("<br>"); }
+      for (const x of BH.endExtra(g, ctx)) { const el = overlayRoot.querySelector(`[data-pts="${id}:${x.id}"]`); if (el) el.textContent = endPtsText(g, x, d); }
     }
     const tn = overlayRoot.querySelector("#end-tie");
     if (tn) {
-      const any = s.players.some(id => BH.endFilled(g, sheet.entries[id]));
+      const any = s.players.some(id => BH.endFilled(g, sheet.entries[id], ctx));
       tn.hidden = !any || !(res.tieOpen.length || res.byTie);
-      tn.className = "note " + (res.byTie ? "good" : "");
-      tn.textContent = res.tieOpen.length ? `${BH.endW(g).even} у игроков: ${res.winners.map(pname).join(", ")}. Впишите им «${e.tie.label}» — побеждает меньшее число.`
-        : res.byTie ? `${BH.endW(g).even} — побеждает ${res.winners.map(pname).join(", ")}: в строке «${e.tie.label}» число меньше.` : "";
+      tn.className = "note " + (res.byTie && !res.stackOpen ? "good" : "");
+      tn.textContent = res.tieOpen.length ? `${BH.endW(g).even} у игроков: ${res.winners.map(pname).join(", ")}. Впишите им «${e.tie.label}» — побеждает ${tieWord(e)} число.`
+        : res.stackOpen ? `${BH.endW(g).even}, и «${e.tie.label}» тоже: ${res.winners.map(pname).join(", ")}. ${e.tie.stack.note}`
+        : res.byTie ? `${BH.endW(g).even} — побеждает ${res.winners.map(pname).join(", ")}: ${res.byStack ? e.tie.stack.won : `в строке «${e.tie.label}» число ${e.tie.high ? "больше" : "меньше"}.`}` : "";
     }
   }
   function endSheetHTML() {
-    const s = BH.session(sheet.sid), g = BH.game(s.gameId), e = g.endScore;
-    const res = BH.endWinners(g, s.players, sheet.entries), cells = e.rows + (e.extra || []).length;
+    const s = BH.session(sheet.sid), g = BH.game(s.gameId), e = g.endScore, ctx = BH.ctxOf(s);
+    const res = BH.endWinners(g, s.players, sheet.entries, ctx), cells = BH.endCells(g, ctx), extra = BH.endExtra(g, ctx);
     const body = s.players.map((id, i) => {
       const p = BH.player(id) || { name: "?", color: "#888" }, d = sheet.entries[id], open = sheet.open === id;
-      const f = BH.endFilled(g, d), probs = BH.endProblems(g, d, endOpts(s, g));
-      const row = (label, hint, key, value) => `<label class="end-row"><span class="end-l"><b>${esc(label)}</b>${hint ? `<small>${esc(hint)}</small>` : ""}</span><input class="input score-in" type="number" inputmode="numeric" min="0" step="1" data-act="end-in" data-p="${id}" data-k="${key}" value="${esc(value)}" placeholder="0" aria-label="${esc(p.name + ": " + label)}"></label>`;
+      const f = BH.endFilled(g, d, ctx), probs = BH.endProblems(g, d, endOpts(s, g), ctx);
+      const label = (text, hint, x) => `<span class="end-l"><b>${esc(text)}</b>${hint ? `<small>${esc(hint)}</small>` : ""}</span>${x && x.points ? `<span class="end-pts num" data-pts="${id}:${x.id}">${esc(endPtsText(g, x, d))}</span>` : ""}`;
+      const lo = x => (x && x.min !== undefined ? x.min : 0);
+      const row = (text, hint, key, value, x) => `<label class="end-row${x && x.points ? " pts" : ""}">${label(text, hint, x)}<input class="input score-in" type="number" inputmode="numeric" min="${lo(x)}" step="1" data-act="end-in" data-p="${id}" data-k="${key}" value="${esc(value)}" placeholder="0" aria-label="${esc(p.name + ": " + text)}"></label>`;
+      const tick = x => `<label class="end-row end-tick${x.points ? " pts" : ""}">${label(x.label, x.hint, x)}<input class="end-check" type="checkbox" data-act="end-in" data-p="${id}" data-k="${x.id}" ${d[x.id] ? "checked" : ""} aria-label="${esc(p.name + ": " + x.label)}"></label>`;
       const rows = !open ? "" : Array.from({ length: e.rows }, (_, j) => e.rows - j).map(k => row(e.rowLabel(k), e.rowHint ? e.rowHint(k) : "", "c" + (k - 1), d.cards[k - 1])).join("")
-        + (e.extra || []).map(x => row(x.label, x.hint, x.id, d[x.id])).join("")
+        + extra.map(x => { const hint = typeof x.hint === "function" ? x.hint(ctx) : x.hint; return x.check ? tick(Object.assign({}, x, { hint })) : row(x.label, hint, x.id, d[x.id], x); }).join("")
         + (e.tie ? `<div class="end-tie-row">${row(e.tie.label, e.tie.hint, "tie", d.tie)}</div>` : "");
       return `<div class="entry ${open ? "open" : ""}" data-entry="${id}">
         <button type="button" class="end-head" data-act="end-entry" data-p="${id}" aria-expanded="${open}">${BH.avatar(p, "sm")}<span class="nm">${esc(p.name)}</span><span class="end-tot num${res.winners.includes(id) && f ? " lead" : ""}" data-tot="${id}">${res.totals[id]}</span></button>
@@ -2144,7 +2159,7 @@
     return `<div class="overlay" data-act="overlay-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h">
       <div class="sheet-head"><div class="sheet-t"><h2 id="sheet-h">${esc(BH.endW(g).title)}</h2></div><button class="icon-btn" data-act="close-sheet" aria-label="Закрыть">${I.x}</button></div>
       <div class="sheet-body">
-        <details class="note info small end-how"${s.players.some(id => BH.endFilled(g, sheet.entries[id])) ? "" : " open"}><summary>Как считать</summary><ol>${e.steps.map(t => `<li>${fmtStep(t, g.id)}</li>`).join("")}</ol></details>
+        <details class="note info small end-how"${s.players.some(id => BH.endFilled(g, sheet.entries[id], ctx)) ? "" : " open"}><summary>Как считать</summary><ol>${(typeof e.steps === "function" ? e.steps(ctx) : e.steps).map(t => `<li>${fmtStep(t, g.id)}</li>`).join("")}</ol></details>
         ${body}
         <div class="note" id="end-tie" hidden></div>
       </div>
@@ -2152,33 +2167,42 @@
     </div></div>`;
   }
   function saveEnd() {
-    const s = BH.session(sheet.sid), g = BH.game(s.gameId), e = g.endScore;
-    const probs = s.players.flatMap(id => BH.endProblems(g, sheet.entries[id], endOpts(s, g)).map(t => pname(id) + ": " + t));
+    const s = BH.session(sheet.sid), g = BH.game(s.gameId), e = g.endScore, ctx = BH.ctxOf(s);
+    const probs = s.players.flatMap(id => BH.endProblems(g, sheet.entries[id], endOpts(s, g), ctx).map(t => pname(id) + ": " + t));
     if (probs.length) { BH.toast("Исправьте: " + probs[0]); return; }
-    const cells = e.rows + (e.extra || []).length, scored = s.players.filter(id => BH.endFilled(g, sheet.entries[id]) > 0);
+    const cells = BH.endCells(g, ctx), scored = s.players.filter(id => BH.endFilled(g, sheet.entries[id], ctx) > 0);
     if (!scored.length) { BH.toast(`Впишите ${BH.endW(g).acc} хотя бы одного игрока`); return; }
-    const res = BH.endWinners(g, scored, sheet.entries);
+    let res = BH.endWinners(g, scored, sheet.entries, ctx);
     const commit = winners => {
       const c = fresh(s), n = v => (v === "" || v === null || v === undefined ? null : Number(v));
       c.final = Object.fromEntries(scored.map(id => [id, res.totals[id]]));
       c.finalDetail = Object.fromEntries(scored.map(id => {
         const d = sheet.entries[id], o = { cards: d.cards.map(n) };
-        for (const x of e.extra || []) o[x.id] = n(d[x.id]);
+        for (const x of BH.endExtra(g, ctx)) o[x.id] = x.check ? (d[x.id] ? 1 : 0) : n(d[x.id]);
         if (e.tie) o.tie = n(d.tie);
+        if (e.tie && e.tie.stack && d.stack === 1 && winners.length === 1 && winners[0] === id) o.stack = 1;
         return [id, o];
       }));
       sheet = null; dialog = null;
       finish(c, winners);
     };
+    // equal points and an equal tie-breaker: the book decides by whose marker lies on top (Iki) — one tap on that player
+    const stackStep = () => {
+      for (const id of s.players) sheet.entries[id].stack = 0;
+      openDialog({ title: e.tie.stack.ask, text: `Поровну у: ${res.winners.map(pname).join(", ")}. ${e.tie.stack.note}`,
+        choices: res.winners.map(id => ({ label: pname(id), run: () => { sheet.entries[id].stack = 1; res = BH.endWinners(g, scored, sheet.entries, ctx); commit([id]); } })),
+        buttons: [{ label: "Назад к подсчёту", run: () => { dialog = null; renderOverlay(); } }] });
+    };
     const tieStep = () => {
+      if (res.stackOpen) return stackStep();
       if (!res.tieOpen.length) return commit(res.winners);
       openDialog({ title: BH.endW(g).equal, text: `Поровну у: ${res.winners.map(pname).join(", ")}. ${g.scoring.tieNote || ""}`, buttons: [
         { label: "Вписать: " + e.tie.label.toLowerCase(), primary: true, run: () => { dialog = null; sheet.open = res.tieOpen[0]; renderOverlay(); } },
         { label: "Записать ничью", run: () => commit(res.winners) }] });
     };
-    const empty = s.players.filter(id => BH.endFilled(g, sheet.entries[id]) < cells);
+    const empty = s.players.filter(id => BH.endFilled(g, sheet.entries[id], ctx) < cells);
     if (empty.length) {
-      const none = s.players.filter(id => !BH.endFilled(g, sheet.entries[id]));
+      const none = s.players.filter(id => !BH.endFilled(g, sheet.entries[id], ctx));
       openDialog({ title: "Не всё вписано", text: cells < 2 ? `Ничего не вписано: ${none.map(pname).join(", ")} — в статистике ${none.length > 1 ? "эти игроки останутся" : "этот игрок останется"} без итога.` : `Пустые клетки остались у игроков: ${empty.map(pname).join(", ")}. Пустая клетка считается нулём.${none.length ? ` Ничего не вписано: ${none.map(pname).join(", ")} — в статистике ${none.length > 1 ? "эти игроки останутся" : "этот игрок останется"} без очков.` : ""}`, buttons: [
         { label: "Записать как есть", primary: true, run: () => { dialog = null; tieStep(); } },
         { label: "Дописать", run: () => { dialog = null; sheet.open = empty[0]; renderOverlay(); } }] });
@@ -3155,7 +3179,7 @@
     }
     if (el.dataset.act === "end-in" && sheet && sheet.kind === "end") {
       const d = sheet.entries[el.dataset.p], k = el.dataset.k;
-      if (/^c\d+$/.test(k)) d.cards[Number(k.slice(1))] = el.value; else d[k] = el.value;
+      if (/^c\d+$/.test(k)) d.cards[Number(k.slice(1))] = el.value; else d[k] = el.type === "checkbox" ? el.checked : el.value;
       endLive();
       return;
     }
@@ -3320,7 +3344,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.47.3";
+  BH.version = "0.48.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

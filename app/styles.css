@@ -198,6 +198,7 @@ input[type="datetime-local"].input{min-height:48px}
 .art:has(.hotstreak-plate){background:#F4F1E4}
 .art:has(.taco-plate){background:#FBF8E4}
 .art:has(.fastrack-plate){background:#F6F1E7}
+.art:has(.iki-plate){background:#F6F0E3}
 .art .flip7-plate{height:100%;min-height:0;object-fit:contain}
 .zoomed .art .flip7-plate{height:auto!important}
 .rule-img img.flip7-plate{max-width:754px}
@@ -759,6 +760,10 @@ body:has(.setup-screen.tight) .topbar{display:none}
 .end-l{min-width:0}
 .end-l b{font-weight:600}
 .end-l small{display:block;font-size:12.5px;color:var(--muted)}
+.end-row.pts{grid-template-columns:minmax(0,1fr) auto auto}
+.end-pts{min-width:36px;text-align:right;font-weight:700;color:var(--good)}
+.end-tick{min-height:44px}
+.end-check{width:26px;height:26px;margin:0 33px;accent-color:var(--accent)}
 .end-tie-row{margin-top:6px;padding-top:8px;border-top:1px dashed var(--line)}
 .end-how summary{cursor:pointer;font-weight:600}
 .end-how ol{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
@@ -862,9 +867,9 @@ body:has(.setup-screen.tight) .topbar{display:none}
 .st-strip .hs-chip{padding:2px 4px;font-size:14px}
 .st-strip .hs-chip span{white-space:normal;line-height:1.1;text-align:center;overflow-wrap:anywhere}
 @media(max-width:420px){
-  .st-panel:has(.hotstreak-plate) .st-strip .hs-chip{font-size:clamp(11px,3.6vw,14px);padding-inline:3px}
-  .st-panel:has(.hotstreak-plate) .st-strip .hs-chip span{white-space:nowrap}
-  .st-panel:has(.hotstreak-plate) .st-strip .hs-chip.done svg{display:none}
+  .st-panel:has(.hotstreak-plate) .st-strip .hs-chip,.st-panel:has(.iki-plate) .st-strip .hs-chip{font-size:clamp(11px,3.6vw,14px);padding-inline:3px}
+  .st-panel:has(.hotstreak-plate) .st-strip .hs-chip span,.st-panel:has(.iki-plate) .st-strip .hs-chip span{white-space:nowrap}
+  .st-panel:has(.hotstreak-plate) .st-strip .hs-chip.done svg,.st-panel:has(.iki-plate) .st-strip .hs-chip.done svg{display:none}
 }
 .st-panel{scroll-margin-top:120px}
 .st-panel .rule-img + .hs-title,.st-panel .a-wide + .hs-title,.st-panel img + .hs-title{margin-top:12px}
