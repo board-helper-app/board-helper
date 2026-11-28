@@ -1,6 +1,6 @@
 // Offline cache for the phone version: the app's own files only.
 // Service workers run only over HTTPS (or on localhost), so offline mode needs the app hosted on HTTPS.
-const CACHE = "nastolki-v116";
+const CACHE = "nastolki-v117";
 const FONTS = ["onest-cyrillic-400", "onest-latin-400", "onest-cyrillic-500", "onest-latin-500", "onest-cyrillic-600", "onest-latin-600",
   "onest-cyrillic-700", "onest-latin-700", "unbounded-cyrillic-600", "unbounded-latin-600", "unbounded-cyrillic-700", "unbounded-latin-700"]
   .map(f => `fonts/${f}-normal.woff2`);
@@ -13,7 +13,7 @@ const BIGWALK_ART = ["shuffle","start","coins","dice","portal","gum","finish","m
 const CHEESE_ART = ["shuffle","pantry","discard-space","match","peek","take-discard","refill","third-trap","tile-h1","tile-h2","tile-h3","tile-h4","tile-h5","tile-h6","cover"].map(name => `games/cheese-art/${name}.webp`);
 const DRAGONS_ART = ["board","start","stacks","goals","flip","fly","fly-fwd","finish","end","end-stacks","score","tie","cover"].map(name => `games/dragons-art/${name}.webp`);
 const SQUARE_COVERS = ["taco","fastrack","hotstreak","quoridor","dragons","cheese","bigwalk","jackal","thegang","toybattle","ribbit","dobble","faraway","flip7","flip7v","zoo","goldfever","coconuts","crokinole"].map(id => `games/covers/${id}.webp`);
-const HOTSTREAK_ART = ["roles","track","tickets","deck","hand","draft","ticket","shuffle","go","moves","fall","swerve","collide","green","fold","podium","payout","double","big","next","two"].map(name => `games/hotstreak-art/${name}.webp`);
+const HOTSTREAK_ART = ["roles","track","tickets","deck","hand","shuffle","draft","ticket","go","moves","fall","swerve","collide","green","fold","podium","payout","double","big","two","next","big-deck"].map(name => `games/hotstreak-art/${name}.webp`);
 const QUORIDOR_ART = ["start2","start4","move","around","fence","open","jump","side","side-one","goal","jump4","turn"].map(name => `games/quoridor-art/${name}.webp`);
 const TACO_ART = ["deal","turn","slap","specials","end","empty","tile-gorilla","tile-groundhog","tile-narwhal"].map(name => `games/taco-art/${name}.webp`);
 const FASTRACK_ART = ["board","shoot","slot","over","round"].map(name => `games/fastrack-art/${name}.webp`);

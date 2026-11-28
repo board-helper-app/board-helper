@@ -1,0 +1,349 @@
+{
+  "version": "0.47.1",
+  "approved": "2026-11-28",
+  "generation": "Built-in image_gen; approved explanatory illustrations, not printable game components.",
+  "sourceDirectory": "sources/hotstreak-approved-v2",
+  "outputDirectory": "app/games/hotstreak-art",
+  "quality": 92,
+  "references": [
+    "https://choochoogames.ru/projects/hot-streak",
+    "https://gamers-hq.de/media/pdf/dc/37/cf/Hot_Streak_rulebook_2nd_printing.pdf"
+  ],
+  "cover": "Official Russian cover retained from 0.46.1.",
+  "sheets": [
+    {
+      "file": "sheet-setup.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "07b3790568e7b6888859cc279147a514205121f5a582de72a8477ab10002228b"
+    },
+    {
+      "file": "sheet-race.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "8c72a91379828133b7936f728101617791ed19aeb106da9c03648f7b946e18a0"
+    },
+    {
+      "file": "sheet-finish.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "ddf307a3958dd53ad006722976573e836c81d5c8745ad10a87e31b4b1a34e76b"
+    },
+    {
+      "file": "sheet-variants.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "c272bd30cc63f65cb499959883dfac4d4d914af40370ea49ef09a1a7137f511c"
+    }
+  ],
+  "scenes": [
+    {
+      "key": "roles",
+      "sheet": "sheet-setup.png",
+      "box": [
+        9,
+        11,
+        609,
+        413
+      ],
+      "width": 609,
+      "height": 413,
+      "sha256": "bc95a124993d7ea5b294f83e3ccc14522687d5adaaffcc09a875ee9fb5aab650",
+      "bytes": 72782
+    },
+    {
+      "key": "track",
+      "sheet": "sheet-setup.png",
+      "box": [
+        636,
+        11,
+        609,
+        413
+      ],
+      "width": 609,
+      "height": 413,
+      "sha256": "9032c233b2f92e74a2d2cb193f136d77f769323185ed5e6415535e067f2c5130",
+      "bytes": 49374
+    },
+    {
+      "key": "tickets",
+      "sheet": "sheet-setup.png",
+      "box": [
+        9,
+        438,
+        609,
+        419
+      ],
+      "width": 609,
+      "height": 419,
+      "sha256": "d185c2437288f235ed36c1fe1bca200f3bfd16dc7976b70b5eca2e20ab40f022",
+      "bytes": 76452
+    },
+    {
+      "key": "deck",
+      "sheet": "sheet-setup.png",
+      "box": [
+        636,
+        438,
+        609,
+        419
+      ],
+      "width": 609,
+      "height": 419,
+      "sha256": "2d47fb82c063b03a849a7ba62abd8762300ab1609ea133796baac1cae907a74d",
+      "bytes": 78610
+    },
+    {
+      "key": "hand",
+      "sheet": "sheet-setup.png",
+      "box": [
+        9,
+        870,
+        609,
+        375
+      ],
+      "width": 609,
+      "height": 375,
+      "sha256": "4976fce7d48865e5d85f09ecc03ea9fa94a36ab28c7f382ca5d4ff790b876ec0",
+      "bytes": 70420
+    },
+    {
+      "key": "shuffle",
+      "sheet": "sheet-setup.png",
+      "box": [
+        636,
+        870,
+        609,
+        375
+      ],
+      "width": 609,
+      "height": 375,
+      "sha256": "69b49c288819e46548bde312b6d4fb21f7ad89c71cb9a8980f213d9d78354ac7",
+      "bytes": 67350
+    },
+    {
+      "key": "draft",
+      "sheet": "sheet-race.png",
+      "box": [
+        9,
+        9,
+        609,
+        417
+      ],
+      "width": 609,
+      "height": 417,
+      "sha256": "cbb9104f64c6c779f072438543c73db149ccb96a121d1546479b9192d980b0c8",
+      "bytes": 73124
+    },
+    {
+      "key": "ticket",
+      "sheet": "sheet-race.png",
+      "box": [
+        636,
+        9,
+        610,
+        417
+      ],
+      "width": 610,
+      "height": 417,
+      "sha256": "f35cb4ef898f358c079eaaae2ea60d3e58d16bc5cafef18be1be1673fc0bfea6",
+      "bytes": 66670
+    },
+    {
+      "key": "go",
+      "sheet": "sheet-race.png",
+      "box": [
+        9,
+        438,
+        609,
+        407
+      ],
+      "width": 609,
+      "height": 407,
+      "sha256": "b6a78c364190c5e19c6dea4c34fdc7b5f4c1c1265d2c0ed6fde50f8926875879",
+      "bytes": 78010
+    },
+    {
+      "key": "moves",
+      "sheet": "sheet-race.png",
+      "box": [
+        636,
+        438,
+        610,
+        407
+      ],
+      "width": 610,
+      "height": 407,
+      "sha256": "454a94912bf5aaa667f16c3ed6437950c95b7f7d96f32146a79331687ef471a9",
+      "bytes": 58396
+    },
+    {
+      "key": "fall",
+      "sheet": "sheet-race.png",
+      "box": [
+        9,
+        857,
+        609,
+        388
+      ],
+      "width": 609,
+      "height": 388,
+      "sha256": "7b2e44a3d17ac1fdff2e5d2c6d679fb6f550da6fd3c30a7f92bcd235227734d2",
+      "bytes": 60504
+    },
+    {
+      "key": "swerve",
+      "sheet": "sheet-race.png",
+      "box": [
+        636,
+        857,
+        610,
+        388
+      ],
+      "width": 610,
+      "height": 388,
+      "sha256": "21004869fc517b9e046b44a7b23651d2c287e81f5be5799b3be0c694c20222d8",
+      "bytes": 52570
+    },
+    {
+      "key": "collide",
+      "sheet": "sheet-finish.png",
+      "box": [
+        9,
+        11,
+        609,
+        411
+      ],
+      "width": 609,
+      "height": 411,
+      "sha256": "2910f6b5d224f209c1f2714bf2ae7d94125446081045e61a1d63701857991dda",
+      "bytes": 68426
+    },
+    {
+      "key": "green",
+      "sheet": "sheet-finish.png",
+      "box": [
+        636,
+        11,
+        609,
+        411
+      ],
+      "width": 609,
+      "height": 411,
+      "sha256": "a71ff09466eedae28da34616fb79c41b8e0bb04b390ae6a103e351bf469216a8",
+      "bytes": 74058
+    },
+    {
+      "key": "fold",
+      "sheet": "sheet-finish.png",
+      "box": [
+        9,
+        439,
+        609,
+        385
+      ],
+      "width": 609,
+      "height": 385,
+      "sha256": "b57963a50c49533bdb0a71a85d7bf617096d9f7bdbeed50348716c3dea19b7be",
+      "bytes": 70226
+    },
+    {
+      "key": "podium",
+      "sheet": "sheet-finish.png",
+      "box": [
+        636,
+        439,
+        609,
+        385
+      ],
+      "width": 609,
+      "height": 385,
+      "sha256": "29ae6520f6d1acd39c1b3fddef07d81150bc32b9982188b37052d839c97e6d9b",
+      "bytes": 69354
+    },
+    {
+      "key": "payout",
+      "sheet": "sheet-finish.png",
+      "box": [
+        9,
+        839,
+        609,
+        407
+      ],
+      "width": 609,
+      "height": 407,
+      "sha256": "e3a938a4137105f7330ae7638471b9bd075098bd2a59c8c94631bf8e2bd98c2f",
+      "bytes": 76796
+    },
+    {
+      "key": "double",
+      "sheet": "sheet-finish.png",
+      "box": [
+        636,
+        839,
+        609,
+        407
+      ],
+      "width": 609,
+      "height": 407,
+      "sha256": "0b6e3ddeed3022bed0009d702f964b810ba788963b5f7f096bcdad99d8f2de21",
+      "bytes": 73624
+    },
+    {
+      "key": "big",
+      "sheet": "sheet-variants.png",
+      "box": [
+        10,
+        10,
+        750,
+        502
+      ],
+      "width": 750,
+      "height": 502,
+      "sha256": "22414d352e0cf3352c6a5daa40c79aeb5c1d2d9bc1add76a0faf14d40d91ebe4",
+      "bytes": 104928
+    },
+    {
+      "key": "two",
+      "sheet": "sheet-variants.png",
+      "box": [
+        775,
+        10,
+        751,
+        502
+      ],
+      "width": 751,
+      "height": 502,
+      "sha256": "3c38ee5b8790a62182013cfc3260499bff9ceec0cbc17a9e7a2109d3ef9e0e9a",
+      "bytes": 115442
+    },
+    {
+      "key": "next",
+      "sheet": "sheet-variants.png",
+      "box": [
+        10,
+        524,
+        750,
+        492
+      ],
+      "width": 750,
+      "height": 492,
+      "sha256": "35ee1f6a5b03e61637ee87c9f18df5f59d2eed46d98944f517c4f0159faa1c60",
+      "bytes": 108014
+    },
+    {
+      "key": "big-deck",
+      "sheet": "sheet-variants.png",
+      "box": [
+        775,
+        524,
+        751,
+        492
+      ],
+      "width": 751,
+      "height": 492,
+      "sha256": "3f56f94fdc1a9cfc331a9cf682d3e11771bdaa17077b279c6c03faa52e3c1538",
+      "bytes": 114388
+    }
+  ]
+}

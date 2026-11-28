@@ -1824,7 +1824,7 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
       [1, 2, 3].flatMap(r => BH.stagesOf(G, c, r, 3).map(stage => stage.art)));
     const html = [G.cover, ...stageArt, ...steps(4).map(s => s.art), ...steps(12).map(s => s.art), ...G.rules.map(r => r.art || "")].join("");
     const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
-    assert.strictEqual(srcs.length, 22);
+    assert.strictEqual(srcs.length, 23);
     for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src); assert.ok(sw.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
   });
   t("hotstreak: all texts are neutral — no «-л» forms", () => {
