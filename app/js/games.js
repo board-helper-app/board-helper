@@ -47,6 +47,14 @@
     }));
   };
 
+  /* the setup in two parts (Iki: «Подготовка отдельного игрока»): the steps with part: "players" come after the rest.
+     null for a game whose setup is one list; else the parts that have steps here, each with the indexes of its steps */
+  BH.SETUP_PARTS = [{ id: "table", name: "Общая подготовка", short: "Общая подготовка" }, { id: "players", name: "Подготовка игроков", short: "Игроки" }];
+  BH.setupParts = s => {
+    const steps = BH.setupSteps(s); if (!steps.some(x => x.part)) return null;
+    return BH.SETUP_PARTS.map(p => Object.assign({}, p, { idx: steps.map((x, k) => (x.part || "table") === p.id ? k : -1).filter(k => k >= 0) })).filter(p => p.idx.length);
+  };
+
   /* the first player's wheel of a game, or null when it has none in this setup (Iki's duel: the Sun token decides).
      first.at: the setup step the wheel comes before (Iki: the markers are stacked from the first player); else it
      comes after the whole setup. firstAt: the index of that step in the steps of this setup, -1 when after it */

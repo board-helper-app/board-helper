@@ -2067,8 +2067,17 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.ok(!ids(sess(3)).some(id => ["city", "boats", "persons", "newchars", "duel"].includes(id)));
     for (const id of ["city", "boats", "persons", "newchars", "fire"]) assert.ok(ids(sess(3, ["akebono"])).includes(id), id);
     assert.ok(ids(sess(2)).includes("duel") && !ids(sess(2)).includes("first"));
-    assert.match(BH.setupSteps(sess(3, ["akebono"])).find(x => x.id === "start").text, /откройте \*4\*/, "players + 1");
+    assert.match(BH.setupSteps(sess(3, ["akebono"])).find(x => x.id === "start-open").text, /откройте \*4\*/, "players + 1");
     assert.match(BH.setupSteps(sess(2, ["akebono"], { elder: true })).find(x => x.id === "duel").text, /Старейшину/);
+  });
+  t("iki setup p.2–3: two parts — the board, then «Подготовка отдельного игрока» with the wheel; other games: one list", () => {
+    const parts = s => (BH.setupParts(s) || []).map(p => p.id + ":" + p.idx.map(k => BH.setupSteps(s)[k].id).join(",")).join(" | ");
+    assert.strictEqual(parts(sess(3)), "table:board,tokens,buildings,characters,supply | players:players,markers,start");
+    assert.match(parts(sess(2, ["akebono"])), /\| players:duel,players,markers,start-open,start$/);
+    assert.strictEqual(BH.setupParts(sess(3))[0].name, BH.setupParts(sess(3))[0].short, "one name for the part");
+    assert.strictEqual(BH.setupParts(Object.assign({}, sess(3), { gameId: "coconuts" })), null);
+    assert.strictEqual(BH.setupParts(sess(3))[1].name, "Подготовка игроков");
+    assert.strictEqual(BH.firstOf(G, sess(3)).at, BH.setupSteps(sess(3))[BH.setupParts(sess(3))[1].idx[1]].id, "the wheel inside the players part");
   });
   t("iki setup p.3: the wheel of the first player comes before the markers (stacked from the first); the duel takes the Sun", () => {
     const ids = s => BH.setupSteps(s).map(x => x.id);
@@ -2088,8 +2097,19 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     const cx = (n, first, ex) => { const c = BH.ctxOf(sess(n, ex)); const pl = ["a", "b", "c", "d"].slice(0, n); c.firstName = first ? k => pl[(pl.indexOf(first) + k) % n].toUpperCase() : () => null; return c; };
     assert.match(step("markers").text(cx(3, "b")), /стопкой, сверху вниз: \*B\*, \*C\*, \*A\*\./);
     assert.match(step("markers").text(cx(3, null)), /первый игрок сверху, дальше по часовой стрелке/);
-    assert.match(step("start").text(cx(4, "b", ["akebono"])), /Пару берут по очереди: \*A\*, \*D\*, \*C\*, \*B\*\. Жетон выполняют сразу\./);
-    assert.match(step("start").text(cx(3, null, ["akebono"])), /С последнего игрока против часовой стрелки/);
+    const place = "Карту — сразу в \\*свободную\\* дальнюю комнату Нагайи, Кобун — на \\*первый\\* уровень опыта\\.";
+    assert.match(step("start").text(cx(4, "b", ["akebono"])), new RegExp("^Пары берут по очереди: \\*A\\*, \\*D\\*, \\*C\\*, \\*B\\*\\.\\nЖетон выполняют сразу\\.\\n" + place + "$"));
+    assert.match(step("start").text(cx(3, null, ["akebono"])), /Пары берут с последнего игрока против часовой стрелки/);
+    // Akebono p. 3: the pairs are laid out in the step before — the new starting character shuffled in, players + 1 open
+    assert.match(step("start-open").text(cx(3, null, ["akebono"])), /Перемешайте нового стартового персонажа с базовыми и откройте \*4\*\.\nНад каждым — стартовый жетон\./);
+    // p. 3: the base game names the order too (the last player first, as in Akebono); the card goes on the board at once
+    assert.match(step("start").text(cx(3, "b")), new RegExp("Выбирают по очереди: \\*A\\*, \\*C\\*, \\*B\\*\\.\\n" + place + "\\nОставшиеся — в коробку\\."));
+    assert.match(step("start").text(cx(4, null)), /против часовой стрелки с последнего игрока/); assert.ok(!/Оставшиеся/.test(step("start").text(cx(4, null))));
+    // two: the Sun goes first, so the Moon chooses first (the last of the two)
+    assert.match(step("start").text(cx(2, null)), /Первым выбирает игрок с \*Луной\*, за ним — с \*Солнцем\*/);
+    assert.match(step("start").text(cx(2, null, ["akebono"])), /Первым пару берёт игрок с \*Луной\*/);
+    const fq = G.faq.find(f => /первым выбирает стартового/.test(f.q)); assert.ok(fq && fq.src === "disputed", "the order of the base game is our reading");
+    assert.ok(!ids(sess(3)).includes("start-place"), "the placing is in the same step");
     assert.match(step("markers").text(cx(2, "b")), /первый игрок сверху/, "the duel: no wheel, no names");
   });
   t("iki: rules, groups, questions refer to real sections; pages 1–16 and of Akebono 1–12", () => {

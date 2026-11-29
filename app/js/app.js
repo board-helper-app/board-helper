@@ -817,12 +817,24 @@
     // the wheel comes next: after the last step, or before its own step (Iki) while nobody is chosen yet
     const F = BH.firstOf(g, s), at = BH.firstAt(g, s);
     const toWheel = !!F && (at >= 0 ? !s.first && (i + 1 === at || last) : last);
-    const next = toWheel ? "дальше: " + esc(F.label.toLowerCase()) : last ? "к игре" : "дальше";
+    // a setup in parts (Iki): the part and the step in it on top, the dots in groups, «дальше: игроки» at the end of a part
+    const parts = BH.setupParts(s), part = parts && parts.find(p => p.idx.includes(i)), partNext = part && parts[parts.indexOf(part) + 1];
+    const partEnd = !!partNext && part.idx[part.idx.length - 1] === i;
+    const next = toWheel ? "дальше: " + esc(F.label.toLowerCase()) : last ? "к игре" : partEnd ? "дальше: " + esc(partNext.short.toLowerCase()) : "дальше";
+    // in a part the name is long: no «готово N» (the green dots tell it); the line breaks only before «шаг N из M»
+    const where = part ? `${esc(part.name)}&nbsp;· <span class="nw">шаг ${part.idx.indexOf(i) + 1} из ${part.idx.length}</span>`
+      : `Подготовка · шаг ${i + 1} из ${steps.length}${done ? `, готово ${done}` : ""}`;
+    // a dot names its step as the head does: in a part, «шаг 1 из 3» of that part
+    const dot = k => { const p = parts && parts.find(x => x.idx.includes(k)), n = p ? `${p.idx.indexOf(k) + 1} из ${p.idx.length}` : k + 1;
+      return `<button type="button" class="${s.setupDone[steps[k].id] ? "done" : ""}" data-act="setup-go" data-i="${k}" aria-current="${k === i ? "step" : "false"}" aria-label="Шаг ${n}: ${esc(steps[k].title)}${s.setupDone[steps[k].id] ? ", готово" : ""}"></button>`; };
+    const dots = parts
+      ? `<div class="setup-dots parts">${parts.map(p => `<div class="setup-part${p === part ? " cur" : ""}" role="group" aria-label="${esc(p.name)}" style="flex-grow:${p.idx.length}"><div class="setup-part-dots">${p.idx.map(dot).join("")}</div><span class="setup-part-n" aria-hidden="true">${esc(p.short)}</span></div>`).join("")}</div>`
+      : `<div class="setup-dots" role="group" aria-label="Шаги подготовки">${steps.map((x, k) => dot(k)).join("")}</div>`;
     return `<div class="stack setup-screen">
-      <div class="phead">${backIcon(originOf())}${coverOf(g, "mini")}<div class="phead-t"><h1>${esc(g.name)}</h1><span class="phead-s">Подготовка · шаг ${i + 1} из ${steps.length}${done ? `, готово ${done}` : ""}</span></div>
+      <div class="phead">${backIcon(originOf())}${coverOf(g, "mini")}<div class="phead-t"><h1>${esc(g.name)}</h1><span class="phead-s">${where}</span></div>
         <a class="icon-btn phead-act" href="#/s/${esc(s.id)}/edit" aria-label="Изменить партию" title="Изменить партию">${I.edit}</a>${deleteBtn}</div>
       <div class="setup-head"><span class="small muted">Шаги</span><button class="sec-link" data-act="setup-next">К игре${IC.chev}</button></div>
-      <div class="setup-dots" role="group" aria-label="Шаги подготовки">${steps.map((x, k) => `<button type="button" class="${s.setupDone[x.id] ? "done" : ""}" data-act="setup-go" data-i="${k}" aria-current="${k === i ? "step" : "false"}" aria-label="Шаг ${k + 1}: ${esc(x.title)}${s.setupDone[x.id] ? ", готово" : ""}"></button>`).join("")}</div>
+      ${dots}
       <section class="setup-card${isDone ? " done" : ""}">
         <div class="art" data-act="art-zoom" title="Нажмите, чтобы увеличить"${BH.assets.attr(g.id, ((g.images || {}).steps || {})[st.id])}>${st.art || ""}</div>
         <div class="setup-text">
@@ -3370,7 +3382,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.53.0";
+  BH.version = "0.54.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();
