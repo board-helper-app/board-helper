@@ -2464,11 +2464,11 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
   t("outfoxed p.1–2: a turn — say it first, 3 paws or 3 eyes, up to 3 throws; else the fox 3 steps; paws walk, not diagonally; the decoder; eyes open 2; think", () => {
     const r = turn();
     assert.strictEqual(BH.stagesOf(G, cx(3), 0, 0).length, 4);
-    assert.match(r, /Перед броском скажи/); assert.match(r, /\*3 следа\*/); assert.match(r, /\*3 глаза\*/); assert.match(r, /до \*трёх\* раз, подходящие кубики после каждого броска откладывай/);
+    assert.match(r, /Перед броском скажи/); assert.match(r, /\*следы на всех трёх кубиках\*/); assert.match(r, /\*3 глаза\*/); assert.match(r, /до \*трёх\* раз, подходящие кубики после каждого броска откладывай/);
     assert.match(r, /Лис идёт на \*3 клетки\* по лисьей тропе/);
     assert.match(r, /\*не по диагонали\*/); assert.match(r, /Фишка встала на \*закрытый\* жетон/); assert.match(r, /Фишка не дошла до закрытого жетона/); assert.match(r, /\*Зелёный\* — у Лиса этого нет, \*красный\* — есть/);
     assert.match(r, /любые \*две\* закрытые карты/);
-    assert.match(r, /Все \*зелёные\* жетоны: открытые лисы \*с этими предметами\* невиновны/); assert.match(r, /Все \*красные\* жетоны: открытые лисы, у которых \*нет этих предметов\*, невиновны/);
+    assert.match(r, /Дешифровщик показал \*зелёный\*: открытые лисы \*с этим предметом\* невиновны/); assert.match(r, /Дешифровщик показал \*красный\*: открытые лисы \*без этого предмета\* невиновны/);
     assert.ok(!/(^|[^а-яё])(дошёл|встал|бросил|открыл)([^а-яё]|$)/i.test(r), "neutral, without -л");
     assert.match(r, /соседу \*слева\*/);
     for (const st of BH.stagesOf(G, cx(3), 0, 0)) { assert.ok(st.steps.length <= 4, st.title); for (const l of st.steps) assert.ok(l.replace(/\*/g, "").split(/\s+/).length <= 16, l); }
@@ -2514,7 +2514,7 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
   t("outfoxed: every picture is in the repository and in the offline cache", () => {
     const html = [G.cover, ...BH.setupSteps(sess(3)).map(s => s.art), G.rounds.art, ...BH.stagesOf(G, cx(3), 0, 0).map(p => p.art || ""), ...G.rules.map(r => r.art || "")].join("");
     const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
-    assert.strictEqual(srcs.length, 13);
+    assert.strictEqual(srcs.length, 17);
     const list = (sw.match(/const OUTFOXED_ART = \[([^\]]*)\]/) || [])[1] || "";
     for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
       assert.ok(src.includes("covers/") ? sw.includes(`"outfoxed"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }

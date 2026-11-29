@@ -1,0 +1,306 @@
+{
+  "version": "0.55.1",
+  "approved": "2026-11-30",
+  "sourceDirectory": "sources/outfoxed-approved-v2",
+  "outputDirectory": "app/games/outfoxed-art",
+  "quality": 92,
+  "references": [
+    "https://lifestyleltd.ru/games/outfoxed-rus/",
+    "https://hobbygames.ru/kovarnij-lis"
+  ],
+  "sheets": [
+    {
+      "file": "sheet-setup.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "c3de6474c6b63f412f8da7cd62db564ec5ba1df12a7535a2b0eccdc319f9ef14"
+    },
+    {
+      "file": "sheet-turn.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "c77b0876d0a58538d421677bd6c5e8febe14ac1341dddfb56380b75dc27780e7"
+    },
+    {
+      "file": "sheet-clues.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "d3add8941afb50d377c9a6a0dfff2c81b29c9438d0dd3c085d5f4312e726729a"
+    },
+    {
+      "file": "sheet-end.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "615a2e08d3d1a7b8b51d082f2ef55ce275fbc24c8f4871ef13a5af76d2f456ea"
+    }
+  ],
+  "scenes": [
+    {
+      "key": "board",
+      "sheet": "sheet-setup.png",
+      "box": [
+        0,
+        0,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "caption": "Лис на начальной клетке, фишки-кепки игроков вместе в центре поля.",
+      "sha256": "9cb75bf16cddeab0b3ae6729a7063673e2afe669f904551be1c84f4fd2a57f2b",
+      "bytes": 81348
+    },
+    {
+      "key": "suspects",
+      "sheet": "sheet-setup.png",
+      "box": [
+        768,
+        0,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "caption": "16 подозреваемых: по четыре карты с каждой стороны, две открыты.",
+      "sha256": "d68883faad5ff77161737702cc0075dd5735751ece0e2ccc4d0a9a6ae892ebd4",
+      "bytes": 75780
+    },
+    {
+      "key": "decoder",
+      "sheet": "sheet-setup.png",
+      "box": [
+        0,
+        512,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "caption": "Вставьте одну тайную карту в Дешифровщик окошком вниз; переверните, не открывая задвижку.",
+      "sha256": "38a039af166dcc2e9dc02174fe1cff4970fe430b938a11a76da0dbb5d4354b31",
+      "bytes": 66784
+    },
+    {
+      "key": "tokens",
+      "sheet": "sheet-setup.png",
+      "box": [
+        768,
+        512,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "caption": "12 закрытых жетонов-подсказок и три специальных кубика.",
+      "sha256": "275edd8a0a8237ad0cd2a42089f5035a4219499a4f6b3eb849f1e876b554cdbb",
+      "bytes": 91346
+    },
+    {
+      "key": "dice",
+      "sheet": "sheet-turn.png",
+      "box": [
+        0,
+        0,
+        768,
+        492
+      ],
+      "width": 768,
+      "height": 492,
+      "caption": "Объявите действие до броска: искать подсказки или открывать подозреваемых.",
+      "sha256": "8d96ee7d148759fc96c0cf39b790887c1d48bb252de5955cb0703c02dfca13fd",
+      "bytes": 83410
+    },
+    {
+      "key": "reroll",
+      "sheet": "sheet-turn.png",
+      "box": [
+        768,
+        0,
+        768,
+        492
+      ],
+      "width": 768,
+      "height": 492,
+      "caption": "До трёх попыток: подходящие кубики оставьте, остальные перебросьте.",
+      "sha256": "a7d3c06d24be87f46c7c63cb98e2d513a15e2503bcd60d17944d4de4f68f5c10",
+      "bytes": 89182
+    },
+    {
+      "key": "move",
+      "sheet": "sheet-turn.png",
+      "box": [
+        0,
+        492,
+        768,
+        532
+      ],
+      "width": 768,
+      "height": 532,
+      "caption": "Следы на всех трёх кубиках: один плюс два плюс один — четыре клетки без диагоналей.",
+      "sha256": "1761157cc59751c853f1b6f3dd2889e915a77c9ceffaf989e1b1115abda6220b",
+      "bytes": 100980
+    },
+    {
+      "key": "eyes",
+      "sheet": "sheet-turn.png",
+      "box": [
+        768,
+        492,
+        768,
+        532
+      ],
+      "width": 768,
+      "height": 532,
+      "caption": "Глаза на всех трёх кубиках: откройте две закрытые карты подозреваемых.",
+      "sha256": "799af7b0ee3a8e925ce901244a744d609d4690ad894d6f7d7106762ec223c362",
+      "bytes": 84974
+    },
+    {
+      "key": "clue",
+      "sheet": "sheet-clues.png",
+      "box": [
+        0,
+        0,
+        768,
+        505
+      ],
+      "width": 768,
+      "height": 505,
+      "caption": "Положите жетон лицом вверх в Дешифровщик и откройте задвижку; ответ виден в отверстии.",
+      "sha256": "19b350363135cc734f143871ef6e8a5102d613188d678b735ac2cd5a0592e2a7",
+      "bytes": 83028
+    },
+    {
+      "key": "clue-green",
+      "sheet": "sheet-clues.png",
+      "box": [
+        768,
+        0,
+        768,
+        505
+      ],
+      "width": 768,
+      "height": 505,
+      "caption": "Зелёный ответ: предмета у виновника нет. Открытые лисы с этим предметом невиновны.",
+      "sha256": "1c6b53530906de063cee0cc035778c467b881cc51625e8b8cb9d0ff49df4c756",
+      "bytes": 83788
+    },
+    {
+      "key": "clue-red",
+      "sheet": "sheet-clues.png",
+      "box": [
+        0,
+        505,
+        768,
+        519
+      ],
+      "width": 768,
+      "height": 519,
+      "caption": "Красный ответ: предмет у виновника есть. Открытые лисы без этого предмета невиновны.",
+      "sha256": "e9e281a57da2144c1d34574bb7ef42cef91a48a66e4a8dd5fe03ad208e39fc3c",
+      "bytes": 86154
+    },
+    {
+      "key": "return",
+      "sheet": "sheet-clues.png",
+      "box": [
+        768,
+        505,
+        768,
+        519
+      ],
+      "width": 768,
+      "height": 519,
+      "caption": "Закройте задвижку, верните жетон лицом вверх на прежнюю клетку.",
+      "sha256": "9e630f3dff41c84e8015ba7e41543e377fb71c5c183828a3c9cccc596d1a7a28",
+      "bytes": 82106
+    },
+    {
+      "key": "goal",
+      "sheet": "sheet-end.png",
+      "box": [
+        0,
+        0,
+        768,
+        505
+      ],
+      "width": 768,
+      "height": 505,
+      "caption": "Все игроки одной командой ищут похитителя пирога.",
+      "sha256": "4ea4907581b317597b55da0e3bfa7d6700a2356b8d0fb791cdcae1cdd63fc7c8",
+      "bytes": 103122
+    },
+    {
+      "key": "fail",
+      "sheet": "sheet-end.png",
+      "box": [
+        768,
+        0,
+        768,
+        505
+      ],
+      "width": 768,
+      "height": 505,
+      "caption": "Обычная игра: за три броска нужные символы не выпали — Лис идёт на три клетки.",
+      "sha256": "18bc8abbf2244ca190bf243aa42a832cb877d250e19c595ccc878aa7909b0a7b",
+      "bytes": 83930
+    },
+    {
+      "key": "variant",
+      "sheet": "sheet-end.png",
+      "box": [
+        0,
+        505,
+        768,
+        519
+      ],
+      "width": 768,
+      "height": 519,
+      "caption": "Варианты сложности: после трёх неудачных попыток Лис идёт на четыре или пять клеток.",
+      "sha256": "3126279588a58cf1477828b0bdad468baa2a6be55150a6dda88b635fa36cf72a",
+      "bytes": 82204
+    },
+    {
+      "key": "end",
+      "sheet": "sheet-end.png",
+      "box": [
+        768,
+        505,
+        768,
+        519
+      ],
+      "width": 768,
+      "height": 519,
+      "caption": "Проверьте имя по карте в Дешифровщике: верная догадка — победа, ошибка или Лис в норе — поражение.",
+      "sha256": "6f9583f85460c886520a7fe8c8e44286cce134b9c6a51600633c0fed1d3f545b",
+      "bytes": 91920
+    }
+  ],
+  "cover": {
+    "file": "cover-official-square.png",
+    "output": "app/games/covers/outfoxed.webp",
+    "width": 512,
+    "height": 512,
+    "quality": 95,
+    "method": {
+      "sourcePage": "https://hobbygames.ru/kovarnij-lis",
+      "publisherPage": "https://lifestyleltd.ru/games/outfoxed-rus/",
+      "source": "reference/fox-01.jpg",
+      "sourceSHA256": "b8becd854a4f60fb20fd12ac8fac5f548a37586b1536d6aa4f7cf99afc79a686",
+      "crop": [
+        5,
+        5,
+        990,
+        990
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "method": "Exact front-image crop and proportional downsample only; no redraw or added border",
+      "outputSHA256": "8ad1f3d5947673ad00ad43b978d41857cc1986ce1f34103cd14f8455c27887ff"
+    },
+    "sourceSha256": "8ad1f3d5947673ad00ad43b978d41857cc1986ce1f34103cd14f8455c27887ff",
+    "sha256": "fb70ccf758e9b2bf4977b5c89276b70c1c35e563c901fdd360d01250d1638b65"
+  }
+}
