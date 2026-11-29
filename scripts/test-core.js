@@ -1955,7 +1955,7 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
   const anna = { cards: [], track: "28", types: "4", fish: "3", fishplus: "8", tobacco: "8", pipe: true, buildings: "", restaurant: true, koban: "1", wood: "", mon: "5", persons: "" };
   t("iki p.1–3: 2–4 players, 14+, 13 rounds (12 months and the New Year), the IKI counted at the end; Akebono is chosen", () => {
     assert.strictEqual(G.players.min, 2); assert.strictEqual(G.players.max, 4); assert.strictEqual(G.age, "14+");
-    assert.ok(BH.isEndScored(G)); assert.strictEqual(G.rounds.count, 13); assert.ok(!G.first, "the first player is a setup step");
+    assert.ok(BH.isEndScored(G)); assert.strictEqual(G.rounds.count, 13); assert.ok(G.first && G.first.at, "the wheel in the middle of the setup");
     assert.deepStrictEqual([...G.expansions.map(e => e.id)], ["akebono"]);
     assert.strictEqual(BH.gameOptions(G, C(2, ["akebono"])).length, 1, "the Elder: two players with Akebono");
     assert.strictEqual(BH.gameOptions(G, C(2, [])).length, 0); assert.strictEqual(BH.gameOptions(G, C(3, ["akebono"])).length, 0);
@@ -2069,6 +2069,28 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.ok(ids(sess(2)).includes("duel") && !ids(sess(2)).includes("first"));
     assert.match(BH.setupSteps(sess(3, ["akebono"])).find(x => x.id === "start").text, /откройте \*4\*/, "players + 1");
     assert.match(BH.setupSteps(sess(2, ["akebono"], { elder: true })).find(x => x.id === "duel").text, /Старейшину/);
+  });
+  t("iki setup p.3: the wheel of the first player comes before the markers (stacked from the first); the duel takes the Sun", () => {
+    const ids = s => BH.setupSteps(s).map(x => x.id);
+    assert.ok(!ids(sess(3)).includes("first"), "the wheel, not a step of text");
+    assert.strictEqual(BH.firstOf(G, sess(3)).at, "markers"); assert.match(BH.firstOf(G, sess(3)).hint, /последним был в Японии/);
+    assert.strictEqual(BH.firstAt(G, sess(3)), ids(sess(3)).indexOf("markers")); assert.ok(BH.firstAt(G, sess(3)) < ids(sess(3)).indexOf("start"));
+    assert.strictEqual(BH.firstOf(G, sess(2)), null); assert.strictEqual(BH.firstAt(G, sess(2)), -1);
+    assert.strictEqual(BH.firstAt(BH.game("coconuts"), sess(3)), -1, "other games: the wheel after the setup");
+    // after the wheel: back to the setup while a step from the markers on is left — also after «К игре» (status first)
+    const mid = (status, done) => { const ss = Object.assign(sess(3), { status }); for (const id of done) ss.setupDone[id] = true; return BH.firstMid(ss); };
+    const rest = ids(sess(3)).slice(ids(sess(3)).indexOf("markers"));
+    assert.ok(mid("setup", []) && mid("first", []) && mid("first", rest.slice(1)), "steps left");
+    assert.ok(!mid("first", rest) && !mid("playing", []), "all done, or the game is on");
+    assert.ok(!BH.firstMid(Object.assign(sess(2), { status: "setup" })) && !BH.firstMid(Object.assign({}, sess(3), { gameId: "coconuts", status: "setup" })), "the duel, other games");
+    // named once the wheel has chosen: p.3 the markers from the first clockwise; Akebono p.3 the pairs from the last counterclockwise
+    const step = id => G.setup.find(x => x.id === id);
+    const cx = (n, first, ex) => { const c = BH.ctxOf(sess(n, ex)); const pl = ["a", "b", "c", "d"].slice(0, n); c.firstName = first ? k => pl[(pl.indexOf(first) + k) % n].toUpperCase() : () => null; return c; };
+    assert.match(step("markers").text(cx(3, "b")), /стопкой, сверху вниз: \*B\*, \*C\*, \*A\*\./);
+    assert.match(step("markers").text(cx(3, null)), /первый игрок сверху, дальше по часовой стрелке/);
+    assert.match(step("start").text(cx(4, "b", ["akebono"])), /Пару берут по очереди: \*A\*, \*D\*, \*C\*, \*B\*\. Жетон выполняют сразу\./);
+    assert.match(step("start").text(cx(3, null, ["akebono"])), /С последнего игрока против часовой стрелки/);
+    assert.match(step("markers").text(cx(2, "b")), /первый игрок сверху/, "the duel: no wheel, no names");
   });
   t("iki: rules, groups, questions refer to real sections; pages 1–16 and of Akebono 1–12", () => {
     const ids = new Set(G.rules.map(r => r.id));

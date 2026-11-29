@@ -46,6 +46,12 @@
   const duel = c => c.players === 2;
   const ake = c => c.has("akebono");
   const elder = c => duel(c) && ake(c) && c.opt("elder");
+  // the names around the table once the wheel has chosen the first player: 1 — clockwise from them (the firefighting
+  // stack), -1 — counterclockwise from the last (Akebono's starting pairs); "" before the wheel and in the duel
+  const order = (c, dir) => {
+    if (duel(c) || !c.firstName || !c.firstName(0)) return "";
+    return Array.from({ length: c.players }, (_, k) => "*" + c.firstName(dir > 0 ? k : c.players - 1 - k) + "*").join(", ");
+  };
   // the seasons of the calendar: months 1–3 spring, 4–6 summer, 7–9 autumn, 10–12 winter (p. 3)
   const SEASON_GEN = ["весны", "лета", "осени", "зимы"];
   const seasonOf = r => Math.floor((r - 1) / 3);
@@ -185,22 +191,26 @@
       { id: "duel", title: "Дуэль", art: picture("duel", true), when: duel,
         text: c => "Планшеты — стороной для *2* игроков.\nПеретасуйте *12* блоков стопкой рубашкой вверх.\nСлучайно раздайте жетоны *Солнца* и *Луны*: Солнце ходит первым."
           + (elder(c) ? "\n*Старейшину* — в стартовую область." : "") },
-      { id: "first", title: "Первый игрок", art: picture("player", true), when: c => !duel(c),
-        text: "Первым будет тот, кто *последним* был в Японии.\nНикто не был — выберите первого случайно." },
       { id: "players", title: "Свой цвет", art: picture("player", true),
         text: "Каждый берёт планшет, Икизаму, Ояката, *4* Кобун и *2* маркера своего цвета.\nКаждому — *1* жетон сандалий, *1* мешок риса и *8* монов.\nНа планшет — сандалии, Икизаму и Кобун." },
       { id: "markers", title: "Ояката и маркеры", art: picture("board", true),
-        text: "Ояката — в стартовую область поля.\nМаркеры огнеупорности — на *0* стопкой: первый игрок сверху, дальше по часовой стрелке.\nМаркеры Ики — на *0* шкалы Ики." },
+        text: c => "Ояката — в стартовую область поля.\n" + (order(c, 1)
+          ? `Маркеры огнеупорности — на *0* стопкой, сверху вниз: ${order(c, 1)}.`
+          : "Маркеры огнеупорности — на *0* стопкой: первый игрок сверху, дальше по часовой стрелке.") + "\nМаркеры Ики — на *0* шкалы Ики." },
       { id: "start", title: "Стартовые персонажи", art: picture("start", true),
         text: c => ake(c)
-          ? `Перемешайте стартовых персонажей и откройте *${c.players + 1}*, над каждым — стартовый жетон.\nС последнего игрока против часовой стрелки каждый берёт пару и сразу выполняет жетон.`
+          ? `Перемешайте стартовых персонажей и откройте *${c.players + 1}*, над каждым — стартовый жетон.\n${order(c, -1) ? `Пару берут по очереди: ${order(c, -1)}. Жетон выполняют сразу.` : "С последнего игрока против часовой стрелки каждый берёт пару и сразу выполняет жетон."}`
           : `Выложите *4* стартовых персонажа.\nПо очереди *против часовой стрелки* каждый берёт одного.${c.players < 4 ? "\nОставшиеся уберите в коробку." : ""}` },
       { id: "start-place", title: "Персонаж на поле", art: picture("start", true),
         text: "Положите стартового персонажа в *дальнюю* комнату Нагайи у края поля.\nПоставьте на него своего Кобун на *первый* уровень опыта." },
     ],
 
-    // the first player is chosen in the setup (the last to have been in Japan, or the Sun token for two); from month 2 on
-    // the order follows the firefighting track — nobody «leads» a month
+    // the first player (p. 3): the wheel comes in the middle of the setup, before the markers — they are stacked from the
+    // first player, and Akebono's starting pairs are taken from the last one. Two players take the Sun token instead (p. 12)
+    first: { label: "Первый игрок", at: "markers", when: c => !duel(c),
+      hint: "По книге первым будет тот, кто последним был в Японии: выберите его сами. Никто не был — крутите колесо." },
+
+    // from month 2 on the order follows the firefighting track — nobody «leads» a month
     rounds: {
       count: LAST, leader: false,
       word: { one: "Месяц", lc: "месяц", acc: "месяц", last: "последний месяц", another: "ещё месяц", many: "Месяцы", tab: "Месяцы", gen: "месяцев",

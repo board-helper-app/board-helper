@@ -692,6 +692,8 @@
       if (!s) { draft = null; go("#/"); return; }
       Object.assign(s, { gameId: g.id, exp: draft.exp.slice(), placeId: draft.placeId || null, players: draft.players.slice(), opts, created: draft.date });
       if (s.first && !s.players.includes(s.first)) s.first = null;
+      // a setup without a wheel now (Iki for two: the Sun token): nobody waits for the wheel
+      if (!BH.firstOf(g, s)) { s.first = null; if (s.status === "first") s.status = "setup"; }
       BH.saveNow(); draft = null;
       // came here from the setup screen: step back to it, so the history does not grow setup → edit → setup
       goReplace("#/s/" + s.id + "/setup");   // steps back to the setup screen when that is where we came from
@@ -740,7 +742,7 @@
       BH.toast("Партия записана в историю");
       return;
     }
-    if (!BH.setupSteps(s).length) { if (g.first) s.status = "first"; else { s.status = "playing"; s.startedAt = Date.now(); } }
+    if (!BH.setupSteps(s).length) { if (BH.firstOf(g, s)) s.status = "first"; else { s.status = "playing"; s.startedAt = Date.now(); } }
     S().sessions.unshift(s);
     BH.saveNow();
     draft = null;
@@ -751,9 +753,10 @@
   function viewSession(s, sub) {
     const g = BH.game(s.gameId);
     if (!g) return { html: notFound("Игра этой партии больше не в каталоге.") };
-    const home = s.status === "setup" ? "setup" : s.status === "first" ? (g.first ? "first" : "play") : s.status === "playing" ? "play" : "done";
+    const F = BH.firstOf(g, s);
+    const home = s.status === "setup" ? "setup" : s.status === "first" ? (F ? "first" : "play") : s.status === "playing" ? "play" : "done";
     if (!sub) sub = home;
-    if (sub === "first" && !g.first) sub = home === "first" ? "play" : home;   // a game without a first player has no wheel
+    if (sub === "first" && !F) sub = home === "first" ? "play" : home;   // a game without a first player has no wheel
     // a screen reached by "Back" that the game has already moved past shows where the game really is:
     // a finished game is only its result, a running game no longer returns to setup, the wheel or the form
     if (s.status === "finished" && sub !== "done" && sub !== "rules") sub = "done";
@@ -811,7 +814,10 @@
     setupAt.sid = s.id; setupAt.i = k; setupPos[s.id] = steps[k].id;
     const i = k, st = steps[i], last = i === steps.length - 1;
     const done = steps.filter(x => s.setupDone[x.id]).length, isDone = !!s.setupDone[st.id];
-    const nextLabel = g.first ? g.first.label.toLowerCase() : "к игре";
+    // the wheel comes next: after the last step, or before its own step (Iki) while nobody is chosen yet
+    const F = BH.firstOf(g, s), at = BH.firstAt(g, s);
+    const toWheel = !!F && (at >= 0 ? !s.first && (i + 1 === at || last) : last);
+    const next = toWheel ? "дальше: " + esc(F.label.toLowerCase()) : last ? "к игре" : "дальше";
     return `<div class="stack setup-screen">
       <div class="phead">${backIcon(originOf())}${coverOf(g, "mini")}<div class="phead-t"><h1>${esc(g.name)}</h1><span class="phead-s">Подготовка · шаг ${i + 1} из ${steps.length}${done ? `, готово ${done}` : ""}</span></div>
         <a class="icon-btn phead-act" href="#/s/${esc(s.id)}/edit" aria-label="Изменить партию" title="Изменить партию">${I.edit}</a>${deleteBtn}</div>
@@ -826,7 +832,7 @@
       </section>
       <div class="game-bar setup-bar">
         <button class="btn big" data-act="setup-prev" ${i ? "" : "disabled"} aria-label="Предыдущий шаг">${I.back}</button>
-        <button class="btn primary big" data-act="setup-done"><span class="ell">${isDone ? (last ? (g.first ? "Дальше: " + esc(nextLabel) : "К игре") : "Дальше") : last ? (g.first ? "Готово, дальше: " + esc(nextLabel) : "Готово, к игре") : "Готово, дальше"}</span></button>
+        <button class="btn primary big" data-act="setup-done"><span class="ell">${isDone ? next[0].toUpperCase() + next.slice(1) : "Готово, " + next}</span></button>
       </div>
     </div>`;
   }
@@ -867,8 +873,9 @@
   }
   // the first player found: the name instead of the wheel
   const firstResultHTML = p => `<div class="first-res">${BH.avatar(p, "xxl")}<b class="first-name">${esc(p.name)}</b></div>`;
+  // the wheel in the middle of the setup (Iki) goes back to the setup, else into the game
   const wheelButtons = (s, chosen) => chosen
-    ? `<button class="btn big" data-act="spin" aria-label="Крутить ещё раз">${I.wheel}<span class="lbl-l">Крутить ещё раз</span><span class="lbl-s">Ещё раз</span></button><button class="btn primary big" data-act="start-play">${s.status === "playing" ? "Готово" : "Начать игру"}</button>`
+    ? `<button class="btn big" data-act="spin" aria-label="Крутить ещё раз">${I.wheel}<span class="lbl-l">Крутить ещё раз</span><span class="lbl-s">Ещё раз</span></button><button class="btn primary big" data-act="start-play">${s.status === "playing" ? "Готово" : BH.firstMid(s) ? "Дальше" : "Начать игру"}</button>`
     : `<button class="btn primary big" data-act="spin">${I.wheel}Крутить</button>`;
   // a burst of confetti from a point on the screen (none when the phone asks for less motion)
   function confetti(x0, y0, colors) {
@@ -922,10 +929,10 @@
   function viewFirst(s, g) {
     const pl = s.players.map(BH.player).filter(Boolean);
     const chosen = s.first ? BH.player(s.first) : null;
-    const label = (g.first && g.first.label) || "Первый игрок";
+    const F = BH.firstOf(g, s), label = (F && F.label) || "Первый игрок";
     return `<div class="stack wheel-screen">
       <div class="phead">${backIcon(s.status === "playing" ? { href: "#/s/" + s.id + "/play", label: "К игре" } : { href: "#/s/" + s.id + "/setup", label: "Подготовка" })}${coverOf(g, "mini")}<div class="phead-t"><h1>${esc(label)}</h1><span class="phead-s">${esc(g.name)}</span></div></div>
-      ${g.first && g.first.hint ? `<p class="sub wheel-hint">${esc(g.first.hint)}</p>` : ""}
+      ${F && F.hint ? `<p class="sub wheel-hint">${esc(F.hint)}</p>` : ""}
       <section class="panel wheel-box" id="wheel-box" aria-live="polite">${chosen ? firstResultHTML(chosen) : BH.wheel.html(pl)}</section>
       <div class="wheel-bar">${wheelButtons(s, !!chosen)}</div>
       <details class="panel wheel-manual"><summary class="small" style="cursor:pointer;font-weight:600">Выбрать вручную</summary>
@@ -2713,11 +2720,12 @@
     }
   }
 
-  // setup done: to the wheel of the first player, or straight into the game when the game has none (Faraway)
+  // setup done: to the wheel of the first player, or straight into the game when the game has none (Faraway) or the
+  // wheel has already been spun in the middle of the setup (Iki)
   function leaveSetup(s) {
-    const g = BH.game(s.gameId);
+    const g = BH.game(s.gameId), F = BH.firstOf(g, s);
     BH.speech.stop();
-    if (g && !g.first) { if (s.status === "setup" || s.status === "first") { s.status = "playing"; s.startedAt = s.startedAt || Date.now(); } BH.saveNow(); goReplace("#/s/" + s.id + "/play"); return; }
+    if (g && (!F || (s.first && BH.firstAt(g, s) >= 0))) { if (s.status === "setup" || s.status === "first") { s.status = "playing"; s.startedAt = s.startedAt || Date.now(); } BH.saveNow(); goReplace("#/s/" + s.id + "/play"); return; }
     s.status = s.status === "setup" ? "first" : s.status; BH.saveNow(); goReplace("#/s/" + s.id + "/first");
   }
 
@@ -2841,7 +2849,10 @@
       case "setup-done": {
         const steps = BH.setupSteps(s), st = steps[setupAt.i];
         if (st && !s.setupDone[st.id]) { s.setupDone[st.id] = true; BH.saveNow(); }
-        if (setupAt.i < steps.length - 1) setupStep(s, setupAt.i + 1);
+        // the wheel before its own step (Iki), the first time: the setup goes on from that step after it
+        const at = BH.firstAt(BH.game(s.gameId), s);
+        if (at >= 0 && !s.first && setupAt.i + 1 === at) { quiet(); BH.speech.stop(); goReplace("#/s/" + s.id + "/first"); }
+        else if (setupAt.i < steps.length - 1) setupStep(s, setupAt.i + 1);
         else { quiet(); leaveSetup(s); }
         break;
       }
@@ -2877,6 +2888,7 @@
       case "start-play":
         spinToken++;
         if (!s.first) s.first = s.players[0];
+        if (BH.firstMid(s)) { const at = BH.firstAt(BH.game(s.gameId), s); setupPos[s.id] = BH.setupSteps(s)[at].id; s.status = "setup"; BH.saveNow(); BH.wheel.reset(); goReplace("#/s/" + s.id + "/setup"); break; }
         if (s.status !== "playing") { s.status = "playing"; s.startedAt = Date.now(); }
         BH.saveNow(); BH.wheel.reset();
         // opened from the game screen ("Первый"): step back to it; from setup: the wheel leaves the history
@@ -3358,7 +3370,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.52.0";
+  BH.version = "0.53.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

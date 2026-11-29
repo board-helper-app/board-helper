@@ -47,6 +47,16 @@
     }));
   };
 
+  /* the first player's wheel of a game, or null when it has none in this setup (Iki's duel: the Sun token decides).
+     first.at: the setup step the wheel comes before (Iki: the markers are stacked from the first player); else it
+     comes after the whole setup. firstAt: the index of that step in the steps of this setup, -1 when after it */
+  BH.firstOf = (g, s) => g && g.first && (!g.first.when || g.first.when(BH.ctxOf(s))) ? g.first : null;
+  BH.firstAt = (g, s) => { const f = BH.firstOf(g, s); return f && f.at ? BH.setupSteps(s).findIndex(x => x.id === f.at) : -1; };
+  // the wheel in the middle of the setup: some steps from first.at on are still to do (also when the setup was left by
+  // «К игре» and taken up again) — after the wheel the setup goes on, not the game
+  BH.firstMid = s => { if (s.status === "playing" || s.status === "finished") return false;
+    const at = BH.firstAt(BH.game(s.gameId), s); return at >= 0 && BH.setupSteps(s).slice(at).some(x => !s.setupDone[x.id]); };
+
   /* seat index of the player who leads round r (0-based), counting from the chosen first player */
   BH.leaderIndex = (s, r) => {
     const g = BH.game(s.gameId), n = s.players.length;
