@@ -156,6 +156,7 @@
       const duration = s.startedAt && s.finishedAt > s.startedAt ? s.finishedAt - s.startedAt : 0;
       evenings.set(day, (evenings.get(day) || 0) + duration);
       games.set(s.gameId, (games.get(s.gameId) || 0) + 1);
+      if (BH.isTeam(BH.game(s.gameId))) continue;   // a cooperative game is not a personal win: no champion, no run (30.11.2026)
       for (const id of s.players) {
         if (s.winners.includes(id)) {
           wins.set(id, (wins.get(id) || 0) + 1);
@@ -290,17 +291,21 @@
     const wins = sc.wins || 3, losses = typeof sc.losses === "function" ? sc.losses(ctx) : sc.losses || 3;
     return { ok, fail, wins, losses, won: ok >= wins, lost: fail >= losses, over: ok >= wins || fail >= losses };
   };
+  /* a player's numbers. A cooperative game (BH.isTeam: the table wins or loses together) is not a personal win (the user,
+     30.11.2026): it counts in the games, the time, the places and the partners, but not in the wins, the rate, the best
+     and the worst game, the runs and the score against each opponent; the team's result is apart (team: n, wins) */
   BH.playerStats = (pid, sessions) => {
     const mine = (sessions || []).filter(s => s.status === "finished" && s.players.includes(pid)).sort((a, b) => BH.sessionDate(a) - BH.sessionDate(b));
-    const isWin = s => s.winners.includes(pid);
+    const isTeamS = s => BH.isTeam(BH.game(s.gameId)), solo = mine.filter(s => !isTeamS(s)), team = mine.filter(isTeamS);
+    const isWin = s => !isTeamS(s) && s.winners.includes(pid);
     const dur = s => (s.finishedAt && s.startedAt && s.finishedAt > s.startedAt ? s.finishedAt - s.startedAt : 0);
     const games = new Map(), opp = new Map(), places = new Map();
     let longest = 0, run = 0;
     for (const s of mine) {
       const g = BH.game(s.gameId), lower = !!(g && g.scoring && g.scoring.lowerWins);
-      const e = games.get(s.gameId) || { gameId: s.gameId, n: 0, wins: 0, time: 0, sum: 0, scored: 0, best: null, last: 0 };
+      const e = games.get(s.gameId) || { gameId: s.gameId, n: 0, wins: 0, time: 0, sum: 0, scored: 0, best: null, last: 0, team: isTeamS(s) };
       e.n++; e.time += dur(s); e.last = Math.max(e.last, BH.sessionDate(s));
-      if (isWin(s)) e.wins++;
+      if (s.winners.includes(pid)) e.wins++;   // in a cooperative game: the team's wins (the list says so)
       if (BH.hasScore(s, pid) && !s.mini) {
         const score = BH.totals(s)[pid];
         e.sum += score; e.scored++;
@@ -309,21 +314,22 @@
       games.set(s.gameId, e);
       for (const o of s.players) if (o !== pid) {
         const x = opp.get(o) || { id: o, n: 0, myWins: 0, theirWins: 0 };
-        x.n++; if (isWin(s)) x.myWins++; if (s.winners.includes(o)) x.theirWins++;
+        x.n++; if (!isTeamS(s)) { if (isWin(s)) x.myWins++; if (s.winners.includes(o)) x.theirWins++; }
         opp.set(o, x);
       }
       if (s.placeId && BH.place(s.placeId)) places.set(s.placeId, (places.get(s.placeId) || 0) + 1);
-      run = isWin(s) ? run + 1 : 0; longest = Math.max(longest, run);
+      if (!isTeamS(s)) { run = isWin(s) ? run + 1 : 0; longest = Math.max(longest, run); }
     }
-    let current = 0; for (let i = mine.length - 1; i >= 0 && isWin(mine[i]); i--) current++;
+    let current = 0; for (let i = solo.length - 1; i >= 0 && isWin(solo[i]); i--) current++;
     const list = [...games.values()].map(e => Object.assign(e, { avg: e.scored ? Math.round(e.sum / e.scored) : null, rate: e.n ? e.wins / e.n : 0 }));
     // H-index: h games played at least h times each
     const counts = list.map(e => e.n).sort((a, b) => b - a);
     let h = 0; while (h < counts.length && counts[h] >= h + 1) h++;
-    const wins = mine.filter(isWin).length;
+    const wins = solo.filter(isWin).length;
     const favPlace = [...places.entries()].sort((a, b) => b[1] - a[1])[0];
     return {
-      played: mine.length, wins, rate: mine.length ? wins / mine.length : 0,
+      played: mine.length, rated: solo.length, wins, rate: solo.length ? wins / solo.length : 0,
+      team: { n: team.length, wins: team.filter(s => s.winners.includes(pid)).length },
       time: mine.reduce((a, s) => a + dur(s), 0), hIndex: h, longestStreak: longest, currentStreak: current,
       games: list, opponents: [...opp.values()].sort((a, b) => b.n - a.n || b.myWins - a.myWins),
       favPlace: favPlace ? { id: favPlace[0], n: favPlace[1] } : null,
@@ -401,14 +407,15 @@
       const e = games.get(s.gameId) || { gameId: s.gameId, n: 0, last: 0 };
       e.n++; e.last = Math.max(e.last, BH.sessionDate(s)); games.set(s.gameId, e);
       for (const id of s.players) {
-        const x = people.get(id) || { id, n: 0, wins: 0 };
-        x.n++; if (s.winners.includes(id)) x.wins++; people.set(id, x);
+        // a cooperative game counts as a game here, not as a win: the rate is of the other games (30.11.2026)
+        const x = people.get(id) || { id, n: 0, wins: 0, rated: 0 }, team = BH.isTeam(BH.game(s.gameId));
+        x.n++; if (!team) { x.rated++; if (s.winners.includes(id)) x.wins++; } people.set(id, x);
       }
     }
     return {
       played: mine.length,
       games: [...games.values()].sort((a, b) => b.n - a.n || b.last - a.last),
-      players: [...people.values()].map(x => Object.assign(x, { rate: x.n ? x.wins / x.n : 0 })).sort((a, b) => b.wins - a.wins || b.rate - a.rate || b.n - a.n),
+      players: [...people.values()].map(x => Object.assign(x, { rate: x.rated ? x.wins / x.rated : 0 })).sort((a, b) => b.wins - a.wins || b.rate - a.rate || b.n - a.n),
       time: mine.reduce((a, s) => a + dur(s), 0),
       first: mine.length ? BH.sessionDate(mine[0]) : 0, last: mine.length ? BH.sessionDate(mine[mine.length - 1]) : 0,
       sessions: mine.slice().reverse(),

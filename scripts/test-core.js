@@ -301,6 +301,27 @@ t("place stats: games by plays, players by wins, time, only that place", () => {
   assert.strictEqual(st.time, 50 * 60000); assert.strictEqual(st.sessions[0].id, "s3");
   assert.strictEqual(BH.placeStats("nowhere", ss).played, 0);
 });
+// the user, 30.11.2026: a cooperative game (the table wins or loses together) is not a personal win — it counts in the
+// games and the time, not in the wins, the rate, the best and the worst game, the runs, the score against opponents
+t("cooperative games are not personal wins: player, place, year", () => {
+  const day = d => Date.UTC(2026, 9, d, 18);
+  const mk = (id, d, gameId, players, winners) => ({ id, gameId, players, winners, status: "finished", rounds: [], created: day(d), startedAt: day(d), finishedAt: day(d) + 600000, placeId: "home" });
+  const ss = [mk("s1", 1, "flip7", ["a", "b"], ["b"]), mk("s2", 2, "thegang", ["a", "b"], ["a", "b"]), mk("s3", 3, "thegang", ["a", "b"], ["a", "b"]),
+    mk("s4", 4, "thegang", ["a", "b"], ["a", "b"]), mk("s5", 5, "outfoxed", ["a", "b"], []), mk("s6", 6, "flip7", ["a", "b"], ["a"])];
+  const st = BH.playerStats("a", ss);
+  assert.strictEqual(st.played, 6, "every game is a game"); assert.strictEqual(st.rated, 2); assert.strictEqual(st.wins, 1); assert.strictEqual(st.rate, 0.5);
+  assert.strictEqual(st.team.n, 4); assert.strictEqual(st.team.wins, 3);
+  assert.strictEqual(st.longestStreak, 1, "the team's wins do not make a run"); assert.strictEqual(st.currentStreak, 1);
+  assert.strictEqual(st.opponents[0].n, 6); assert.strictEqual(st.opponents[0].myWins, 1); assert.strictEqual(st.opponents[0].theirWins, 1);
+  const gang = st.games.find(e => e.gameId === "thegang");
+  assert.ok(gang.team && gang.wins === 3, "the game's own line keeps the team's result, marked as a team game");
+  assert.ok(!st.games.find(e => e.gameId === "flip7").team);
+  assert.strictEqual(BH.playerStats("a", ss.slice(1, 4)).rated, 0, "only cooperative games: no rate");
+  const pl = BH.placeStats("home", ss).players.find(x => x.id === "a");
+  assert.strictEqual(pl.n, 6); assert.strictEqual(pl.wins, 1); assert.strictEqual(pl.rate, 0.5);
+  const yr = BH.yearReview(ss, 2026);
+  assert.strictEqual(yr.plays, 6); assert.strictEqual(yr.champions.value, 1); assert.strictEqual(yr.streak.value, 1);
+});
 t("one deck has only one 0 and one 1", () => {
   const w = g.calc.roundWarnings([{}, {}], [sel([0, 1, 5]), sel([0, 2, 5])], { players: 4 });
   assert.strictEqual(w.length, 1); assert.ok(w[0].includes("«0»")); assert.ok(!w[0].includes("«5»"));

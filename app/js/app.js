@@ -1453,14 +1453,16 @@
   // the switch of the order, right above the list (docs/ui.md: a control of a list stands at the list)
   const prSortBar = (scope, cur, keys) => `<div class="spread pr-sort"><span class="small muted">Порядок</span><div class="seg">${keys.map(k => `<button type="button" data-act="pr-sort" data-scope="${scope}" data-v="${k}" aria-pressed="${cur === k}">${PR_SORTS[k]}</button>`).join("")}</div></div>`;
   // players with their games and wins, a bar of the win rate, and (for a game) best / average score on the right
-  function playersRateList(list, withScores) {
+  // a place counts the wins of the games that are not cooperative (e.rated of e.n); a cooperative game's page — the team's
+  function playersRateList(list, withScores, team) {
     const parties = n => n + " " + BH.plural(n, "партия", "партии", "партий");
     return list.map(e => {
       const q = BH.player(e.id); if (!q) return "";
-      const pct = Math.round(100 * e.rate);
+      const pct = Math.round(100 * e.rate), of = e.rated !== undefined && e.rated < e.n ? " из " + e.rated : "";
+      const won = team ? [IC.trophy, "команда победила " + e.wins, "Побед команды", e.wins ? "win" : ""] : [IC.trophy, e.wins + " " + BH.plural(e.wins, "победа", "победы", "побед") + of, of ? "Побед в некооперативных партиях" : "Побед", e.wins ? "win" : ""];
       return `<a class="item pr-row" href="#/players/${esc(q.id)}">${BH.avatar(q)}
-        <div class="t"><b>${esc(q.name)}</b>${meta([[IC.cards, parties(e.n), "Партий"], [IC.trophy, e.wins + " " + BH.plural(e.wins, "победа", "победы", "побед"), "Побед", e.wins ? "win" : ""]], "plain")}
-          <div class="pr-line"><div class="pr-bar" role="img" aria-label="${pct}% побед"><i style="width:${pct}%;background:${esc(q.color)}"></i></div><span class="pr-pct">${pct}%</span></div></div>
+        <div class="t"><b>${esc(q.name)}</b>${meta([[IC.cards, parties(e.n), "Партий"], won], "plain")}
+          ${team ? "" : `<div class="pr-line"><div class="pr-bar" role="img" aria-label="${pct}% побед"><i style="width:${pct}%;background:${esc(q.color)}"></i></div><span class="pr-pct">${pct}%</span></div>`}</div>
         ${withScores ? `<span class="pl-best" title="Лучший счёт · средний"><b>${e.best !== null ? e.best : "—"}</b><small>${e.avg !== null ? "ср. " + e.avg : "без очков"}</small></span>` : ""}
       </a>`;
     }).join("");
@@ -1502,7 +1504,7 @@
           line(BH.isPick(g) ? "Больше всех побед за партию" : "Лучший счёт", !pickTo && best && (best.v || lowerWins(g)) ? two(best.v, `${name(best.id)}, ${BH.fmtDate(best.at)}`) : ""),
           ...(st.minis || []).map(m => { const k = BH.miniOf(g, m.mini), O = g.scoring.one;
             return line(`«${esc(k.name)}», ${k.goal === "fewest" ? "меньше" : "больше"} всех ${esc(O.unit[2])}`, two(m.v, `${name(m.id)}, ${BH.fmtDate(m.at)}`)); }),
-          line("Чаще всех побеждает", top && top.wins ? two(name(top.id), top.wins + " " + BH.plural(top.wins, "победа", "победы", "побед")) : ""),
+          line("Чаще всех побеждает", top && top.wins && !BH.isTeam(g) ? two(name(top.id), top.wins + " " + BH.plural(top.wins, "победа", "победы", "побед")) : ""),
           line("Лучший раунд", bestR ? two(bestR.v, name(bestR.id)) : ""),
           line(BH.isPick(g) ? cap1(W.gen) + " у победителя в среднем" : "Средний счёт победителя", !pickTo && st.avgWin || (st.avgWin === 0 && lowerWins(g)) ? String(st.avgWin).replace(".", ",") : ""),
           line("Где играют", place ? two(`<a href="#/places/${esc(place.id)}">${esc(place.name)}</a>`, parties(st.favPlace.n)) : ""),
@@ -1510,7 +1512,7 @@
           datesLine(st.first, st.last),
         ], gcard.allRec, "gc-rec")}
       </section>
-      <section class="panel"><h2 style="margin-bottom:8px">Игроки</h2>${st.players.length > 1 ? prSortBar("game", gcard.psort || "wins", ["wins", "rate", "best"]) : ""}<div class="list">${playersRateList(sortPlayers(st.players, gcard.psort || "wins", lowerWins(g)).slice(0, gcard.allPl ? undefined : 3), true)}</div>${st.players.length > 3 ? `<button type="button" class="btn ghost sm block more-btn" data-act="gc-all">${gcard.allPl ? "Свернуть" : "Показать всех · " + st.players.length}</button>` : ""}<p class="tiny muted" style="margin-top:6px">${BH.isPick(g) && g.scoring.target ? "" : BH.isPick(g) ? (st.withRounds ? `Справа — больше всего побед ${W.wonIn || "в мини-играх"} за партию и в среднем.` : "Карточки разных мини-игр не сравниваются: рекорды каждой мини-игры — выше.") : "Справа — лучший и средний счёт."}</p></section>`;
+      <section class="panel"><h2 style="margin-bottom:8px">Игроки</h2>${st.players.length > 1 && !BH.isTeam(g) ? prSortBar("game", gcard.psort || "wins", ["wins", "rate", "best"]) : ""}<div class="list">${BH.isTeam(g) ? playersRateList(st.players.slice().sort((a, b) => b.n - a.n || b.wins - a.wins).slice(0, gcard.allPl ? undefined : 3), false, true) : playersRateList(sortPlayers(st.players, gcard.psort || "wins", lowerWins(g)).slice(0, gcard.allPl ? undefined : 3), true)}</div>${st.players.length > 3 ? `<button type="button" class="btn ghost sm block more-btn" data-act="gc-all">${gcard.allPl ? "Свернуть" : "Показать всех · " + st.players.length}</button>` : ""}<p class="tiny muted" style="margin-top:6px">${BH.isTeam(g) ? "Команда побеждает или проигрывает вместе — личного рейтинга нет." : BH.isPick(g) && g.scoring.target ? "" : BH.isPick(g) ? (st.withRounds ? `Справа — больше всего побед ${W.wonIn || "в мини-играх"} за партию и в среднем.` : "Карточки разных мини-игр не сравниваются: рекорды каждой мини-игры — выше.") : "Справа — лучший и средний счёт."}</p></section>`;
   }
 
   /* ---------- players & places ---------- */
@@ -1577,7 +1579,7 @@
     if (!(pcard.period in opts)) pcard.period = "all";
     const st = BH.playerStats(p.id, fin.filter(s => inPeriod(s, pcard.period)));
     const isMe = BH.meId() === p.id, pct = Math.round(100 * st.rate);
-    const list = pcard.onlyWins ? st.sessions.filter(s => s.winners.includes(p.id)) : st.sessions;
+    const list = pcard.onlyWins ? st.sessions.filter(s => s.winners.includes(p.id) && !BH.isTeam(BH.game(s.gameId))) : st.sessions;
     const tabs = [
       { id: "info", label: "Обзор", html: playerInfo(p, st) },
       { id: "games", label: "Игры", n: st.games.length, html: playerGames(st) },
@@ -1587,9 +1589,9 @@
     const cur = pickTab(tabs, pcard.tab);
     // the win rate in one line, with the period it is counted for
     const rate = `<section class="pc-strip" style="--pc:${esc(p.color)}">
-        <div class="pc-strip-t"><b class="num">${pct}%</b><span>побед · ${st.wins} из ${st.played}</span></div>
+        <div class="pc-strip-t"><b class="num">${st.played && !st.rated ? "—" : pct + "%"}</b><span>${st.played && !st.rated ? "только кооперативные партии" : `побед · ${st.wins} из ${st.rated}`}</span></div>
         <select class="input" data-act="pc-period" aria-label="Период">${Object.entries(opts).map(([k, v]) => `<option value="${k}" ${k === pcard.period ? "selected" : ""}>${v}</option>`).join("")}</select>
-        <div class="pc-bar" role="img" aria-label="${st.wins} ${BH.plural(st.wins, "победа", "победы", "побед")} из ${st.played} ${BH.plural(st.played, "партии", "партий", "партий")}"><i style="width:${st.played ? pct : 0}%"></i></div>
+        <div class="pc-bar" role="img" aria-label="${st.wins} ${BH.plural(st.wins, "победа", "победы", "побед")} из ${st.rated} ${BH.plural(st.rated, "партии", "партий", "партий")}"><i style="width:${st.rated ? pct : 0}%"></i></div>
       </section>`;
     const sub = isMe ? `<span class="phead-me">это вы</span>` : p.hidden ? "скрыт из выбора" : esc(st.played + " " + BH.plural(st.played, "партия", "партии", "партий"));
     return tabScreen({ back: backSmartTo("#/players", "Игроки"), pic: `<span class="phead-av">${BH.avatar(p)}${isMe ? STAR : ""}</span>`, title: p.name, sub,
@@ -1602,9 +1604,9 @@
     if (!st.played) return `<p class="muted small">За этот период у игрока нет сыгранных партий.</p>`;
     const name = id => { const g = BH.game(id); return g ? g.name : id; };
     const fav = st.games.slice().sort((a, b) => b.n - a.n)[0];
-    const best = st.games.filter(e => e.n >= 3 && e.wins > 0).sort((a, b) => b.rate - a.rate || b.n - a.n)[0];
+    const best = st.games.filter(e => !e.team && e.n >= 3 && e.wins > 0).sort((a, b) => b.rate - a.rate || b.n - a.n)[0];
     // the other end: of the games played 3 times or more, the lowest win rate — only when it is really lower than the best
-    const worst = st.games.filter(e => e.n >= 3 && (!best || e.gameId !== best.gameId)).sort((a, b) => a.rate - b.rate || b.n - a.n)[0];
+    const worst = st.games.filter(e => !e.team && e.n >= 3 && (!best || e.gameId !== best.gameId)).sort((a, b) => a.rate - b.rate || b.n - a.n)[0];
     const worse = worst && (!best || worst.rate < best.rate) ? worst : null;
     const place = st.favPlace && BH.place(st.favPlace.id);
     const kpi = (v, label) => `<div class="kpi"><b>${v}</b><span>${label}</span></div>`;
@@ -1621,6 +1623,7 @@
         line("Любимая игра", fav ? two(esc(name(fav.gameId)), parties(fav.n)) : ""),
         line("Лучше всего получается", best ? two(esc(name(best.gameId)), Math.round(100 * best.rate) + "% побед") : ""),
         line("Хуже всего получается", worse ? two(esc(name(worse.gameId)), Math.round(100 * worse.rate) + "% побед") : ""),
+        line("Кооперативные игры", st.team.n ? "команда победила " + st.team.wins + " из " + st.team.n : ""),
         line("Серия побед", st.longestStreak ? two("лучшая — " + st.longestStreak, "сейчас — " + st.currentStreak) : ""),
         line("За столом", st.time ? (st.time >= 3600000 ? (st.time / 3600000).toFixed(1).replace(".", ",") + " ч" : BH.fmtDuration(st.time)) : ""),
         line("Любимое место", place ? two(esc(place.name), parties(st.favPlace.n)) : ""),
@@ -1634,14 +1637,15 @@
     if (!st.games.length) return `<p class="muted small">Партий за этот период нет.</p>`;
     const nameOf = e => { const g = BH.game(e.gameId); return g ? g.name : e.gameId; };
     const by = { plays: (a, b) => b.n - a.n, wins: (a, b) => b.wins - a.wins || b.n - a.n, rate: (a, b) => b.rate - a.rate || b.n - a.n, last: (a, b) => b.last - a.last, name: () => 0 }[pcard.sort] || ((a, b) => b.n - a.n);
-    const list = st.games.slice().sort((a, b) => by(a, b) || nameOf(a).localeCompare(nameOf(b), "ru"));
+    const teamLast = (a, b) => (pcard.sort === "wins" || pcard.sort === "rate" ? (a.team ? 1 : 0) - (b.team ? 1 : 0) : 0);
+    const list = st.games.slice().sort((a, b) => teamLast(a, b) || by(a, b) || nameOf(a).localeCompare(nameOf(b), "ru"));
     return `<label class="small muted pc-sort">Сортировать<select class="input" data-act="pc-sort" aria-label="Сортировка игр">${Object.entries(GAME_SORTS).map(([k, v]) => `<option value="${k}" ${k === pcard.sort ? "selected" : ""}>${v}</option>`).join("")}</select></label>
       ${meta([[IC.dice, st.games.length + " " + BH.plural(st.games.length, "игра", "игры", "игр")], [IC.cards, st.played + " " + BH.plural(st.played, "партия", "партии", "партий")], st.time && [IC.clock, BH.fmtDuration(st.time), "За столом"]])}
       ${st.games.some(e => e.best !== null) ? `<p class="tiny muted">Справа — лучший и средний счёт.</p>` : ""}
       <div class="pc-games">${list.map((e, i) => { const g = BH.game(e.gameId); return `<a class="pc-game" href="${g ? "#/games/" + esc(g.id) : "#/games"}">
         ${coverOf(g)}
         <span class="t"><span class="pc-g1"><i class="rank">${i + 1}</i><b>${esc(nameOf(e))}</b></span>
-          ${meta([[IC.trophy, e.wins + " из " + e.n + " " + BH.plural(e.n, "партии", "партий", "партий"), "Побед из сыгранных партий", e.wins ? "win" : ""], [IC.chart, Math.round(100 * e.rate) + "%", "Процент побед"]], "plain")}</span>
+          ${meta([[IC.trophy, e.wins + " из " + e.n + " " + BH.plural(e.n, "партии", "партий", "партий") + (e.team ? " командой" : ""), e.team ? "Побед команды из сыгранных партий" : "Побед из сыгранных партий", e.wins ? "win" : ""], [IC.chart, Math.round(100 * e.rate) + "%", e.team ? "Процент побед команды" : "Процент побед"]], "plain")}</span>
         ${e.best !== null ? `<span class="pl-best" title="Лучший счёт и средний"><b>${e.best}</b><small>ср. ${e.avg}</small></span>` : ""}
       </a>`; }).join("")}</div>`;
   }
@@ -1756,7 +1760,8 @@
     const fin = all.filter(s => (!statsGame || s.gameId === statsGame) && BH.charts.inPeriod(s, statsPeriod, now));
     const h = BH.charts.highlights(fin), g1 = statsGame && BH.game(statsGame);
     const ppl = S().players.map(p => {
-      const mine = fin.filter(s => s.players.includes(p.id));
+      // a cooperative game is not a personal win (the user, 30.11.2026): the rates count the other games only
+      const mine = fin.filter(s => s.players.includes(p.id) && !BH.isTeam(BH.game(s.gameId)));
       const wins = mine.filter(s => s.winners.includes(p.id)).length;
       const g0 = statsGame ? BH.playerStats(p.id, fin).games[0] : null, best = g0 && g0.best !== null ? g0.best : null;   // one game: lowest wins where it should
       return { p, played: mine.length, wins, rate: mine.length ? wins / mine.length : 0, best };
@@ -1778,7 +1783,8 @@
     const avg = g1 && timed ? BH.fmtDuration(h.time / timed) : "";
     const py = /^y(\d{4})$/.exec(statsPeriod), monthsTo = py && +py[1] < current ? new Date(+py[1], 11, 31, 12).getTime() : now;
     const overview = BH.charts.highlightsHTML(h, { icons: IC, avg, timed, oneGame: !!g1 }) + BH.charts.monthsHTML(fin, monthsTo) + BH.charts.placesHTML(byPlace);
-    const players = BH.charts.ratesHTML(ppl, statsSort, !!g1) + BH.charts.raceHTML(fin, ppl) + BH.charts.headToHeadHTML(fin, ppl);
+    const players = g1 && BH.isTeam(g1) ? `<p class="muted small">В кооперативной игре нет личного рейтинга: команда побеждает или проигрывает вместе. Её результаты — на странице игры.</p>`
+      : BH.charts.ratesHTML(ppl, statsSort, !!g1) + BH.charts.raceHTML(fin, ppl) + BH.charts.headToHeadHTML(fin, ppl);
     const tabs = [
       { id: "overview", label: "Обзор", html: overview },
       { id: "players", label: "Игроки", html: players },
@@ -3402,7 +3408,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.55.1";
+  BH.version = "0.56.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();
