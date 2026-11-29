@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -2344,6 +2344,81 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
       assert.ok(src.includes("covers/") ? sw.includes(`"toyshop"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
   });
   console.log(`toyshop: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+{
+  // «Коварный Лис» (Outfoxed, «Стиль Жизни»): docs/rules-check.md, section «Коварный Лис»; pages 1–2 of the book
+  const G = BH.game("outfoxed"), before = passed;
+  const sess = (n, opts) => ({ gameId: "outfoxed", players: ["a", "b", "c", "d"].slice(0, n), exp: [], opts: opts || {}, rounds: [], setupDone: {} });
+  const cx = (n, opts) => BH.ctxOf(sess(n, opts));
+  const turn = opts => BH.stagesOf(G, cx(3, opts), 0, 0).map(p => p.title + ": " + p.steps.join(" ")).join(" | ");
+  t("outfoxed p.1: 2–4 players, 5+; the board, the fox at the start, pawns in the centre, 16 suspects 4 a side and 2 open, the decoder, 12 clues", () => {
+    assert.strictEqual(G.players.min, 2); assert.strictEqual(G.players.max, 4); assert.strictEqual(G.age, "5+");
+    const txt = BH.setupSteps(sess(3)).map(x => x.text).join(" ");
+    assert.match(txt, /на начальную клетку с лисом/); assert.match(txt, /в \*центральную\* клетку/);
+    assert.match(txt, /\*16\* карт подозреваемых рубашкой вверх вокруг поля, по \*4\* с каждой стороны/); assert.match(txt, /Откройте любые \*две\*/);
+    assert.match(txt, /\*окошком вниз\*/); assert.match(txt, /\*никто не смотрит\*/); assert.match(txt, /Перемешайте карты лис/); assert.match(txt, /Остальные карты — в коробку, не глядя/);
+    assert.match(txt, /\*12\* жетонов-подсказок/); assert.match(txt, /\*символы следа\*/); assert.match(txt, /\*3\* кубика/);
+    assert.match(G.first.hint, /последним ел пирог/);
+  });
+  t("outfoxed p.1–2: a turn — say it first, 3 paws or 3 eyes, up to 3 throws; else the fox 3 steps; paws walk, not diagonally; the decoder; eyes open 2; think", () => {
+    const r = turn();
+    assert.strictEqual(BH.stagesOf(G, cx(3), 0, 0).length, 4);
+    assert.match(r, /Перед броском скажи/); assert.match(r, /\*3 следа\*/); assert.match(r, /\*3 глаза\*/); assert.match(r, /до \*трёх\* раз, подходящие кубики после каждого броска откладывай/);
+    assert.match(r, /Лис идёт на \*3 клетки\* по лисьей тропе/);
+    assert.match(r, /\*не по диагонали\*/); assert.match(r, /Фишка встала на \*закрытый\* жетон/); assert.match(r, /Фишка не дошла до закрытого жетона/); assert.match(r, /\*Зелёный\* — у Лиса этого нет, \*красный\* — есть/);
+    assert.match(r, /любые \*две\* закрытые карты/);
+    assert.match(r, /Все \*зелёные\* жетоны: открытые лисы \*с этими предметами\* невиновны/); assert.match(r, /Все \*красные\* жетоны: открытые лисы, у которых \*нет этих предметов\*, невиновны/);
+    assert.ok(!/(^|[^а-яё])(дошёл|встал|бросил|открыл)([^а-яё]|$)/i.test(r), "neutral, without -л");
+    assert.match(r, /соседу \*слева\*/);
+    for (const st of BH.stagesOf(G, cx(3), 0, 0)) { assert.ok(st.steps.length <= 4, st.title); for (const l of st.steps) assert.ok(l.replace(/\*/g, "").split(/\s+/).length <= 16, l); }
+  });
+  t("outfoxed p.2: the harder variant — the fox goes 4 or 5 steps; one of the two", () => {
+    assert.match(turn({ fox4: true }), /Лис идёт на \*4 клетки\*/); assert.match(turn({ fox5: true }), /Лис идёт на \*5 клеток\*/);
+    assert.ok(G.options.every(o => o.group === "fox"), "one variant at a time");
+  });
+  t("outfoxed p.2: the whole table wins or loses — named right or the last card right win; wrong or the den lose; nobody is picked", () => {
+    assert.ok(BH.isRace(G) && BH.isTeamRace(G) && BH.isTeam(G)); assert.ok(!BH.isCoop(G), "not The Gang's heists");
+    assert.ok(!BH.isTeamRace(BH.game("coconuts")) && BH.isTeam(BH.game("thegang")));
+    const gl = BH.raceGoals(G, sess(3)), win = Object.fromEntries(gl.map(x => [x.how, x.win]));
+    assert.deepStrictEqual(win, { named: true, last: true, wrong: false, den: false });
+    assert.strictEqual(BH.raceGoals(BH.game("coconuts"), sess(3))[0].win, undefined, "a race goal of another game has no team result");
+    assert.strictEqual(BH.teamW(G).won, "Лис пойман"); assert.strictEqual(BH.teamW(G).lost, "Лис ускользнул"); assert.strictEqual(BH.teamW(BH.game("thegang")).win, "Победа банды");
+    const end = G.scoring.end().join(" ");
+    assert.match(end, /назовите его \*вслух\*/); assert.match(end, /Осталась \*одна\* карта/); assert.match(end, /\*норы\* — поражение/);
+    // every way it ends is kept in the saved game
+    for (const how of ["named", "last", "wrong", "den"]) {
+      const n = BH._normalize({ players: [{ id: "a1", name: "Аня" }, { id: "b2", name: "Боря" }], sessions: [{ id: "s1", gameId: "outfoxed", players: ["a1", "b2"], status: "finished", created: 1, rounds: [], winners: [], race: { how } }] });
+      assert.strictEqual((n.sessions[0].race || {}).how, how, how);
+    }
+  });
+  t("outfoxed: a team game is not a win of one player in the charts", () => {
+    const fin = (id, gameId, winners) => ({ id, gameId, created: 1, finishedAt: 2, players: ["a", "b"], winners, status: "finished", rounds: [] });
+    const r = BH.charts.race([fin("s1", "outfoxed", ["a", "b"]), fin("s2", "flip7", ["a"])], ["a", "b"]);
+    assert.deepStrictEqual(r.games.map(s => s.id), ["s2"]);
+  });
+  t("outfoxed: no chances to win in a team game", () => {
+    const keep = BH.state.settings; BH.state.settings = Object.assign({}, keep, { chances: true, kidsChances: true });
+    try { assert.strictEqual(BH.chances.forPlay(sess(3), G), null); } finally { BH.state.settings = keep; }
+  });
+  t("outfoxed: rules, groups, questions refer to real sections; pages 1–2", () => {
+    const rid = new Set(G.rules.map(r => r.id));
+    for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(rid.has(id), "group " + id);
+    for (const gr of G.faqGroups) for (const id of gr.refs) assert.ok(rid.has(id), "faq group " + id);
+    for (const f of G.faq) assert.ok(rid.has(f.ref), "faq ref " + f.ref);
+    assert.ok(G.rules.every(r => r.page >= 1 && r.page <= 2));
+    const grouped = G.ruleGroups.flatMap(gr => gr.ids); for (const id of rid) assert.strictEqual(grouped.filter(x => x === id).length, 1, "rule in one group: " + id);
+    assert.match(G.rules.find(r => r.id === "decoder").body, /<b>зелёный<\/b> — у Коварного Лиса этого предмета нет/);
+    assert.ok(BH.searchRules(G, "дешифровщик красный").slice(0, 3).some(h => /Дешифровщик|Размышляйте/i.test(h.title)));
+  });
+  t("outfoxed: every picture is in the repository and in the offline cache", () => {
+    const html = [G.cover, ...BH.setupSteps(sess(3)).map(s => s.art), G.rounds.art, ...BH.stagesOf(G, cx(3), 0, 0).map(p => p.art || ""), ...G.rules.map(r => r.art || "")].join("");
+    const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+    assert.strictEqual(srcs.length, 13);
+    const list = (sw.match(/const OUTFOXED_ART = \[([^\]]*)\]/) || [])[1] || "";
+    for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
+      assert.ok(src.includes("covers/") ? sw.includes(`"outfoxed"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
+  });
+  console.log(`outfoxed: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   // the statistics charts (js/charts.js): the numbers behind the pictures

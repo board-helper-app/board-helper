@@ -25,8 +25,8 @@
     const out = {}, nums = (o, max) => { const c = {}; if (o && typeof o === "object" && !Array.isArray(o)) for (const [k, v] of Object.entries(o)) if (allowed.has(k)) c[k] = Math.max(0, Math.min(max, Math.round(Number(v)) || 0)); return c; };
     // how it ended: a pyramid or the coconuts (Coconuts), a goal (Gold Fever, Zoo), the H.Q., the medals or no more moves (Toy Battle)
     // the safe or a 6 in the mine (Большая бродилка); the third mousetrap or the end of the reserve (День сырка)
-    // the podium count (Летели дракончики)
-    if (["pyramid", "coconuts", "goal", "hq", "medals", "out", "safe", "mine", "trap", "reserve", "podium"].includes(r.how)) out.how = r.how;
+    // the podium count (Летели дракончики); the fox named right, the last suspect, a wrong name or the den (Коварный Лис)
+    if (["pyramid", "coconuts", "goal", "hq", "medals", "out", "safe", "mine", "trap", "reserve", "podium", "named", "last", "wrong", "den"].includes(r.how)) out.how = r.how;
     const counts = nums(r.counts, 99), cups = nums(r.cups, 14);
     if (Object.keys(counts).length) out.counts = counts;
     if (Object.keys(cups).length) out.cups = cups;

@@ -189,6 +189,14 @@
   // a race without rounds or points (Coconuts): the first to build something wins at once; otherwise a count decides —
   // the most wins, equal — the one of them who played last
   BH.isRace = g => !!(g && g.scoring && g.scoring.type === "race");
+  // a cooperative race (Коварный Лис, scoring.team): one game, the whole table wins or loses together;
+  // each way it ends says which (goal.win), nobody is picked
+  BH.isTeamRace = g => BH.isRace(g) && !!g.scoring.team;
+  // the whole table wins or loses together: The Gang's heists or a cooperative race
+  BH.isTeam = g => BH.isCoop(g) || BH.isTeamRace(g);
+  // the words of a team's result: The Gang is «банда», the others a «команда»
+  BH.teamW = g => (BH.isCoop(g) ? { win: "Победа банды", won: "Банда победила", lost: "Банда попалась" }
+    : Object.assign({ win: "Победа команды", won: "Команда победила", lost: "Команда проиграла" }, (g && g.scoring && g.scoring.team && g.scoring.team.words) || {}));
   // a race's target may depend on its options (Gold Fever: 5 nuggets, the quick game 4)
   BH.raceGoal = (g, s) => { const n = g && g.scoring && g.scoring.goal; return typeof n === "function" ? n(BH.ctxOf(s)) : n; };
   // the ways a race is won at once: the game's list (Toy Battle: the H.Q., the medals), or its one goal (a pyramid, nuggets…);
@@ -196,7 +204,7 @@
   BH.raceGoals = (g, s) => {
     const sc = (g && g.scoring) || {}, n = BH.raceGoal(g, s), val = v => (typeof v === "function" ? v(n) : v);
     const list = sc.goals || [{ how: sc.goalHow || "goal", chip: sc.goalChip, ask: sc.goalAsk, text: sc.goalText, done: sc.goalDone }];
-    return list.map(x => ({ how: x.how, chip: val(x.chip) || "", ask: val(x.ask) || "Победитель", text: val(x.text) || "", done: val(x.done) || "" }));
+    return list.map(x => Object.assign({ how: x.how, chip: val(x.chip) || "", ask: val(x.ask) || "Победитель", text: val(x.text) || "", done: val(x.done) || "" }, x.win !== undefined ? { win: !!x.win } : {}));
   };
   // equal counts: the game's rule — «last»: the one of them who played last wins (Coconuts); «ender»: the one who ended
   // the game loses (Toy Battle, two players) — the winner is the other one; picked: the player chosen for the question

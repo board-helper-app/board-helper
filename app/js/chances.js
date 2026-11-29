@@ -171,7 +171,7 @@
   C.forPlay = (s, g) => {
     g = g || BH.game(s.gameId);
     const st = BH.state.settings || {};
-    if (!g || st.chances === false || (C.kids(g) && !st.kidsChances)) return null;
+    if (!g || st.chances === false || (C.kids(g) && !st.kidsChances) || BH.isTeam(g)) return null;
     const byScore = g.scoring && g.scoring.type === "rounds" ? C.of(s, g) : null;
     if (byScore) return Object.assign({ kind: "score" }, byScore);
     return g.scoring && (g.scoring.type === "race" || s.rounds.length === 0) ? C.byWins(s, g) : null;

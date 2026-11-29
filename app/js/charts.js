@@ -13,8 +13,8 @@
   C.MAX_LINES = 6;    // the race draws at most six players, the ones with the most wins
 
   /* ---------- numbers ---------- */
-  // a cooperative game (The Gang): everyone wins or loses together — it says nothing in a race or a duel
-  const solo = list => list.filter(s => !BH.isCoop(BH.game(s.gameId)));
+  // a cooperative game (The Gang, Коварный Лис): everyone wins or loses together — it says nothing in a race or a duel
+  const solo = list => list.filter(s => !BH.isTeam(BH.game(s.gameId)));
   const byDate = list => list.slice().sort((a, b) => BH.sessionDate(a) - BH.sessionDate(b) || (a.finishedAt || 0) - (b.finishedAt || 0));
   // the race: the games in the order played; for each player the wins after every game (the first point is 0)
   C.race = (sessions, ids) => {
@@ -92,7 +92,7 @@
       plays.set(s.gameId, (plays.get(s.gameId) || 0) + 1);
       const t = BH.sessionDate(s); if (t) days.add(new Date(t).setHours(0, 0, 0, 0));
       if (s.startedAt && s.finishedAt > s.startedAt) time += s.finishedAt - s.startedAt;
-      if (BH.isCoop(BH.game(s.gameId))) continue;
+      if (BH.isTeam(BH.game(s.gameId))) continue;
       for (const id of s.players) {
         if (s.winners.includes(id)) { won.set(id, (won.get(id) || 0) + 1); const r = (runs.get(id) || 0) + 1; runs.set(id, r); best.set(id, Math.max(r, best.get(id) || 0)); }
         else runs.set(id, 0);
@@ -116,8 +116,9 @@
       out.push(tile("acc", IC.cards, h.favorite.ids.length > 1 ? "Любимые игры" : "Любимая игра", `<span>${esc(gl)}</span>`, games(h.favorite.value) + (h.favorite.ids.length > 1 ? " у каждой" : ""), g ? "#/games/" + esc(g.id) : "")); }
     if (h.streak.value > 1) { const p = one(h.streak.ids) && BH.player(h.streak.ids[0]);
       out.push(tile("good", IC.streak, "Лучшая серия", `${p ? BH.avatar(p, "sm") : ""}<span>${esc(names(h.streak.ids))}</span>`, wins(h.streak.value) + " подряд" + (h.streak.ids.length > 1 ? " у каждого" : ""), p ? "#/players/" + esc(p.id) : "")); }
-    if (h.last) { const s = h.last, g = BH.game(s.gameId), w = s.winners.filter(id => BH.player(id)), coop = BH.isCoop(g);
-      const res = coop ? (s.winners.length ? ", команда победила" : ", команда проиграла") : w.length ? ", победа: " + esc(names(w)) : "";
+    if (h.last) { const s = h.last, g = BH.game(s.gameId), w = s.winners.filter(id => BH.player(id)), coop = BH.isTeam(g);
+      // a cooperative race recorded without its end (Коварный Лис) — no result to tell
+      const res = coop ? (s.winners.length ? ", команда победила" : BH.isTeamRace(g) && !(s.race && s.race.how) ? "" : ", команда проиграла") : w.length ? ", победа: " + esc(names(w)) : "";
       out.push(tile("plain", IC.cal, "Последняя партия", `<span>${esc(g ? g.name : "")}</span>`, esc(BH.fmtDate(BH.sessionDate(s))) + res, "#/s/" + esc(s.id))); }
     return out.length ? `<div class="st-his">${out.join("")}</div>` : "";
   };
