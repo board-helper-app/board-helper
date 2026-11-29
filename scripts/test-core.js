@@ -2460,7 +2460,7 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
   t("toy shop: every picture is in the repository and in the offline cache", () => {
     const html = [G.cover, ...BH.setupSteps(sess(3)).map(s => s.art), ...BH.stagesOf(G, cx(3), 1, 15).map(p => p.art), ...G.rules.map(r => r.art || "")].join("");
     const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
-    assert.strictEqual(srcs.length, 13);
+    assert.strictEqual(srcs.length, 17);
     const list = (sw.match(/const TOYSHOP_ART = \[([^\]]*)\]/) || [])[1] || "";
     for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
       assert.ok(src.includes("covers/") ? sw.includes(`"toyshop"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }

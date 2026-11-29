@@ -1,0 +1,292 @@
+{
+  "version": "0.57.1",
+  "approved": "2026-11-30",
+  "sourceDirectory": "sources/toyshop-approved-v2",
+  "outputDirectory": "app/games/toyshop-art",
+  "quality": 92,
+  "references": [
+    "https://hobbygames.ru/download/rules/Moy_magazin_igrushek_rules.pdf",
+    "https://www.lifestyleltd.ru/games/moj-magazin-igrushek/",
+    "https://hobbygames.ru/moj-magazin-igrushek"
+  ],
+  "sheets": [
+    {
+      "file": "sheet-setup.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "c79b1ea7cc2220296257051ae5bbeb6b07df4529729f5395fbc3f1a1a1c60754"
+    },
+    {
+      "file": "sheet-turn.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "866860247618cd093bee643ee5b1b4aaeee1bf5b91a0c697397e4d97c1448065"
+    },
+    {
+      "file": "sheet-coins.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "6eb75db283130731afd21952326138227aee8fa93721b95e3fba328a7a6d5252"
+    },
+    {
+      "file": "sheet-awards.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "21ed2e46024ba657f93599b79e3028ececf051c96ff65edeee21582bd8bed66f"
+    }
+  ],
+  "scenes": [
+    {
+      "key": "start",
+      "sheet": "sheet-setup.png",
+      "box": [
+        0,
+        0,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "caption": "Фишки персонажей начинают рядом со счётчиком, у стрелочки, до первого деления.",
+      "sha256": "a69fab12074a841c28d5db61aac1f6ab11edcf211f2e7f7fad655b73712efa9c",
+      "bytes": 140576
+    },
+    {
+      "key": "setup",
+      "sheet": "sheet-setup.png",
+      "box": [
+        768,
+        0,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "caption": "Рядом со счётчиком лежат купюры по 10 монет и награды: 4 за коллекции, 4 за большинство и 8 запасных.",
+      "sha256": "00f717568eba63e0453a5f7e8dbb106b64dcd473e5f3a420e56759d21baea6a3",
+      "bytes": 115684
+    },
+    {
+      "key": "register",
+      "sheet": "sheet-setup.png",
+      "box": [
+        0,
+        512,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "caption": "Каждому — одна случайная стартовая карточка с кассой; от неё строят магазин.",
+      "sha256": "4d19176098e60cc83d246ce0758176de7c7142699536257a933e1e26890c33c6",
+      "bytes": 114168
+    },
+    {
+      "key": "deck",
+      "sheet": "sheet-setup.png",
+      "box": [
+        768,
+        512,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "caption": "Перемешайте квадратные карточки с игрушками, положите закрытой стопкой и откройте четыре.",
+      "sha256": "0d846995c3d179f6cca9e53b61656d50e43004da8c2e630f3d7d299502c1dafb",
+      "bytes": 123688
+    },
+    {
+      "key": "types",
+      "sheet": "sheet-turn.png",
+      "box": [
+        0,
+        0,
+        768,
+        505
+      ],
+      "width": 768,
+      "height": 505,
+      "caption": "Плюшевые игрушки — голубые, куклы — фиолетовые, машинки — красные, спортивные товары — зелёные.",
+      "sha256": "62a5cfe51f365cf536cd75a06055996042e94ca3beef94d9868b390276f24435",
+      "bytes": 91228
+    },
+    {
+      "key": "place",
+      "sheet": "sheet-turn.png",
+      "box": [
+        768,
+        0,
+        768,
+        505
+      ],
+      "width": 768,
+      "height": 505,
+      "caption": "Новую карточку присоединяют целой стороной, все игрушки остаются в исходном положении.",
+      "sha256": "4640d5f2403c16a4a4b2b777efb35e56a26ba6c4040aae34fcbfd00602849b23",
+      "bytes": 88300
+    },
+    {
+      "key": "noplace",
+      "sheet": "sheet-turn.png",
+      "box": [
+        0,
+        505,
+        768,
+        519
+      ],
+      "width": 768,
+      "height": 519,
+      "caption": "Нельзя поворачивать карточку, присоединять со сдвигом или только углом; общая вершина на схеме отмечена красным.",
+      "sha256": "0d34efdb23695373c94f91427f328495f50e9f3a2ef160eaef4f740fe4039768",
+      "bytes": 86268
+    },
+    {
+      "key": "shop",
+      "sheet": "sheet-turn.png",
+      "box": [
+        768,
+        505,
+        768,
+        519
+      ],
+      "width": 768,
+      "height": 519,
+      "caption": "Схема размера: четыре ряда по четыре карточки; одна касса и ещё 15 карточек с игрушками.",
+      "sha256": "c52887309d19c109477c88624911681ffc624403e3cd981314ddf7359b813479",
+      "bytes": 69738
+    },
+    {
+      "key": "coins",
+      "sheet": "sheet-coins.png",
+      "box": [
+        0,
+        0,
+        768,
+        528
+      ],
+      "width": 768,
+      "height": 528,
+      "caption": "Пример из правил: голубая область приносит 2 монеты, красная 1, зелёная через кассу 2; всего 5. Касса сама монет не даёт.",
+      "sha256": "eec774207fcbb7a53aa13c595e0196dc85b53204320a93be21b99e1c10619ec0",
+      "bytes": 101414
+    },
+    {
+      "key": "nocoins",
+      "sheet": "sheet-coins.png",
+      "box": [
+        768,
+        0,
+        768,
+        528
+      ],
+      "width": 768,
+      "height": 528,
+      "caption": "Велосипед не касается других карточек, малыш касается чужого цвета: по 0. Поезд, ракета и пожарная машина образуют красную область из трёх игрушек: 3 монеты.",
+      "sha256": "c4fb3cfedf307a2cbb54dc67239cd599ad010ff034bf8f1fe059c4e08ac4c168",
+      "bytes": 109486
+    },
+    {
+      "key": "counter",
+      "sheet": "sheet-coins.png",
+      "box": [
+        0,
+        528,
+        768,
+        496
+      ],
+      "width": 768,
+      "height": 496,
+      "caption": "Фишка прошла деление 10: возьмите одну зелёную купюру на 10 монет и продолжите движение.",
+      "sha256": "cfe9efc734c351f9046957cab8ead077b84c753fc35513c2fd6bdef415aa1f91",
+      "bytes": 119548
+    },
+    {
+      "key": "next",
+      "sheet": "sheet-coins.png",
+      "box": [
+        768,
+        528,
+        768,
+        496
+      ],
+      "width": 768,
+      "height": 496,
+      "caption": "Откройте из стопки новую карточку на место взятой: в центре снова четыре открытые карточки.",
+      "sha256": "00b1fb70bbd2e883925844549243e99120c995f0dc6067a2a2e8df28b52dffb9",
+      "bytes": 101696
+    },
+    {
+      "key": "collection",
+      "sheet": "sheet-awards.png",
+      "box": [
+        0,
+        0,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "caption": "Пять разных плюшевых игрушек в магазине дают награду за коллекцию только первому собравшему. В конце она принесёт 5 монет.",
+      "sha256": "9ff5a787c004bff54e87e07bd4ba53f2875417954044520e9b29a7cddcf52f9c",
+      "bytes": 112058
+    },
+    {
+      "key": "majority",
+      "sheet": "sheet-awards.png",
+      "box": [
+        768,
+        0,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "caption": "В конце сравните одинаковые игрушки одного типа: семь щенков у Жени больше пяти мишек у Маши — награда Жене.",
+      "sha256": "f728fe6de10ec10de11fee58d5e775f2800f7297d9278e3f10041cba5648e558",
+      "bytes": 108764
+    },
+    {
+      "key": "tie",
+      "sheet": "sheet-awards.png",
+      "box": [
+        0,
+        512,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "caption": "Пять мишек и пять щенков дают ничью за большинство: каждому по 5 монет. Младшему из лидеров — цветная награда, остальным — запасные.",
+      "sha256": "98e69fb9315bf7d17acdb7f5cacf097949ca62cf4d3458fc6f0c1c549280d56b",
+      "bytes": 100802
+    },
+    {
+      "key": "final",
+      "sheet": "sheet-awards.png",
+      "box": [
+        768,
+        512,
+        768,
+        512
+      ],
+      "width": 768,
+      "height": 512,
+      "caption": "До начисления наград: две купюры — 20, счётчик — 3, две награды — 10; всего 33. Уже начисленные награды повторно не прибавляйте.",
+      "sha256": "c8c526e1a47fef580dfda2cf14d25a09d75f5c2e7b244a034c3e0f6441dc1c7e",
+      "bytes": 113970
+    }
+  ],
+  "cover": {
+    "file": "cover-official-square.png",
+    "output": "app/games/covers/toyshop.webp",
+    "width": 512,
+    "height": 512,
+    "quality": 95,
+    "method": "Official Russian rulebook page 1 rendered directly to square PNG, not redrawn; uniform resize from 768 to 512 pixels.",
+    "sourceURL": "https://hobbygames.ru/download/rules/Moy_magazin_igrushek_rules.pdf",
+    "sourcePdfSha256": "6b8257af9ba2202e6c86bbcb79ed60063eaca76d964b3df4182c2d3e553bda85",
+    "sourceSha256": "06443853ecf19eed08e68fec1ac4c89ff0267f42f551aa90ee951612ba2c5cff",
+    "sha256": "5c7edce364d161026b3c725cc9428117e1e3274bfeb786a0345ea0ffce2852a0"
+  }
+}
