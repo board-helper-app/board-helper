@@ -857,7 +857,7 @@
     const y = window.scrollY, box = card.querySelector(".setup-text");
     // the free room: the screen less the page drawn with no picture
     const room = () => { art.style.height = "0px"; return window.innerHeight - document.body.getBoundingClientRect().height; };
-    const steps = BH.setupSteps(s), longest = steps.reduce((a, x) => (x.text.length + x.title.length > a.text.length + a.title.length ? x : a), steps[0]);
+    const steps = BH.setupSteps(s), longest = steps.reduce((a, x) => (BH.plainText(x.text).length + x.title.length > BH.plainText(a.text).length + a.title.length ? x : a), steps[0]);
     // measured with the longest step in place (its text is a paragraph or a list of lines), then the step itself is back
     const keep = box.innerHTML;
     box.innerHTML = `<h2>${esc(longest.title)}</h2>${textHTML(longest.text, s.gameId)}`;
@@ -989,9 +989,13 @@
         busts: fl.filter(f => f.bust).length, sevens: fl.filter(f => f.flip7).length };
     });
   }
-  // a short line of a step: *word* in bold (a number, the key word); {name|word} — the game's icon «ic-name» in place of the word
+  // a short line of a step: *word* in bold (a number, the key word); {name|word} — the game's icon «ic-name» in place of the word;
+  // [words|term] — a word of the game to tap: its window says what it is, where it goes, how many (docs/ui.md «Игровые слова»)
   const fmtStep = (t, gid) => esc(t).replace(/\*([^*]+)\*/g, "<b>$1</b>")
-    .replace(/\{([a-z0-9-]+)\|([^}]+)\}/g, (m, name, word) => gid ? `<span class="ic-inline" role="img" aria-label="${word}" title="${word}" data-asset="${gid}/ic-${name}@icon">${word}</span>` : word);
+    .replace(/\{([a-z0-9-]+)\|([^}]+)\}/g, (m, name, word) => gid ? `<span class="ic-inline" role="img" aria-label="${word}" title="${word}" data-asset="${gid}/ic-${name}@icon">${word}</span>` : word)
+    .replace(/\[([^\]|]+)\|([a-z0-9-]+)\]/g, (m, word, id) => (BH.termOf(gid, id)
+      // a span, not a <button>: a button is an inline block, so a word of several words would not wrap inside a line
+      ? `<span class="term" role="button" tabindex="0" data-act="term" data-game="${gid}" data-term="${id}" aria-haspopup="dialog" title="Что это?">${word}</span>` : word));
   const stepsHTML = (list, gid) => `<ul class="ph-steps">${list.map(t => `<li>${fmtStep(t, gid)}</li>`).join("")}</ul>`;
   // a text of a game: lines (\n) become a list of steps, one line stays a paragraph
   const textHTML = (t, gid) => String(t).includes("\n") ? stepsHTML(String(t).split("\n"), gid) : `<p>${fmtStep(t, gid)}</p>`;
@@ -1122,6 +1126,21 @@
     openDialog({ title: k.name, html: `<div class="mc-big"${mcAsset(g, k)}>${k.art || MC_PIC}</div>
       ${k.when ? `<p class="mc-when">${esc(cap(k.when))}</p>` : ""}<div class="mc-does">${textHTML(cap(k.does), g.id)}</div>${k.note ? `<p class="small muted">${esc(k.note)}</p>` : ""}`,
       buttons: [{ label: "Понятно", primary: true, run: closeDialog }] });
+  }
+  // the window of a word of the game: its picture, what it is, the page of the book (the term's text and picture may
+  // depend on the setup of the game being played)
+  function openTerm(g, id, s) {
+    const t = BH.termOf(g.id, id); if (!t) return;
+    const ctx = s && s.gameId === g.id ? BH.ctxOf(s) : null, val = v => (typeof v === "function" ? v(ctx) : v);
+    const art = val(t.art), page = val(t.page);
+    // a word inside a window of a word: «Понятно» comes back to the window it was opened from; the last one gives
+    // the focus back to the word on the screen
+    const back = dialog && dialog.term ? dialog : null, from = back ? back.from : id;
+    openDialog({ term: id, from, title: val(t.name), html: `${art ? `<div class="term-art">${art}</div>` : ""}<div class="term-text">${textHTML(val(t.text), g.id)}</div>${page ? `<p class="small muted term-page">Книга правил, стр. ${esc(page)}</p>` : ""}`,
+      buttons: [{ label: back ? "Назад" : "Понятно", primary: true, run: () => {
+        if (back) { openDialog(back); return; }
+        closeDialog(); const w = document.querySelector(`#main .term[data-term="${from}"]`) || document.querySelector(`.term[data-term="${from}"]`); if (w) w.focus();
+      } }] });
   }
   /* the chances to win (app/js/chances.js): the favourite in one slim row under the board; a tap shows everyone */
   const sideNames = ids => ids.map(id => (BH.player(id) || { name: "?" }).name).join(" и ");
@@ -3005,6 +3024,7 @@
         break;
       }
       case "close-sheet": sheet = null; renderOverlay(); break;
+      case "term": { const tg = BH.game(el.dataset.game); if (tg) openTerm(tg, el.dataset.term, s); break; }
       case "overlay-bg": if (e.target === el) { if (dialog) closeDialog(); else if (ask) closeAsk(); else { sheet = null; renderOverlay(); } } break;
       /* voice questions */
       case "ask-open": openAsk(el.dataset.game || (s && s.gameId), s ? s.id : null); break;
@@ -3349,7 +3369,7 @@
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
     }
-    if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("tr[data-act]")) { e.preventDefault(); e.target.click(); }
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("tr[data-act], .term[data-act]")) { e.preventDefault(); e.target.click(); }
   });
 
   window.addEventListener("hashchange", e => {
@@ -3382,7 +3402,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.54.0";
+  BH.version = "0.55.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

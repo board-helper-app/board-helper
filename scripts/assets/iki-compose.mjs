@@ -195,7 +195,7 @@ save("tokens", plate(x => {
   // fire tiles: 4 face down, shuffled
   for (let i = 0; i < 4; i++) box(x, 250 + i * 8, 380 - i * 6, 90, 90, "#5B2A1E", C.ink, 10, 2.5);
   flame(x, 324, 440, 1.1);
-  label(x, "4 жетона пожара —\nстопкой рубашкой вверх", 520, 410, { size: 20, align: "center" });
+  label(x, "4 жетона пожара —\nстопкой лицом вниз", 520, 410, { size: 20, align: "center" });
 }));
 
 /* 3. the player's pieces */
@@ -395,7 +395,7 @@ save("city", plate(x => {
   x.fillStyle = C.wood; x.fillRect(605, 80, 60, 310);
   card(x, 610, 120, 50, 72, 4); card(x, 610, 210, 50, 72, 1);
   label(x, "мост", 635, 320, { size: 18, color: C.white });
-  label(x, "у лавки риса", 265, 440, { size: 19 }); label(x, "у рыбной лавки", 635, 440, { size: 19 });
+  label(x, "у магазина риса", 265, 440, { size: 19 }); label(x, "у рыбного рынка", 635, 440, { size: 19 });
 }));
 
 /* 14. Akebono: boats */
@@ -416,6 +416,38 @@ save("boats", plate(x => {
   arrow(x, 140, 340, 260, 230, C.gold, { bend: [-40, -10] });
   label(x, "построили — на волну, на неё моряк", 384, 470, { size: 20 });
   label(x, "не больше 2 лодок у игрока", 384, 500, { size: 17, bold: false, color: C.muted });
+}));
+
+/* 14b. Akebono: the river at the setup (pp. 2–3 «Акебоно»): the Tea boat on a wave, the wave kept for the Shop boat (1),
+   the boats 1–6 on the bank on their numbers, a random side each, and 3 boat tokens by the Carrying ship (4) on side A */
+function boatToken(x, X, Y) {
+  x.fillStyle = "#2F8FD0"; x.strokeStyle = C.ink; x.lineWidth = 2;
+  x.beginPath(); x.arc(X, Y, 13, 0, 2 * Math.PI); x.fill(); x.stroke();
+  label(x, "?", X, Y + 6, { size: 16, color: C.white });
+}
+save("river", plate(x => {
+  // big letters: the picture is also shown in the window of a word, about 340 px wide on a phone
+  label(x, "«Акебоно»: река перед игрой", W / 2, 40, { size: 28 });
+  box(x, 30, 58, 708, 206, C.water, C.roofD, 16, 3);
+  waves(x, 60, 112, 640); waves(x, 80, 244, 620);
+  // the wave of the Shop boat: blue, with its number
+  box(x, 470, 78, 230, 70, "#2F6FB0", C.white, 12, 4); label(x, "1", 585, 126, { size: 38, color: C.white });
+  label(x, "место торговой", 585, 190, { size: 26, color: C.white }); label(x, "лодки", 585, 222, { size: 26, color: C.white });
+  // the Tea boat: on any other wave, built from the start, nobody's sailor on it
+  boat(x, 210, 160, 1.45, "#7FA65A"); label(x, "чайная", 210, 168, { size: 26, color: C.white });
+  label(x, "любая другая волна", 210, 222, { size: 24, color: C.white });
+  // the bank: 6 places with their numbers, the boats on a random side
+  x.fillStyle = "#D9C49A"; x.fillRect(30, 264, 708, 142);
+  for (let i = 0; i < 6; i++) {
+    const X = 92 + i * 117;
+    boat(x, X, 300, .66, "#C9A26E");
+    pill(x, String(i + 1), X, 340, { size: 22, bg: C.woodD });
+    label(x, "ABBABA"[i], X, 390, { size: 24, color: C.woodD });
+  }
+  // the Carrying ship (4) on side A: 3 boat tokens next to it
+  [0, 1, 2].forEach(k => boatToken(x, 413 + k * 30, 278));
+  label(x, "берег: лодки 1–6 по номерам, A или B — случайно", W / 2, 446, { size: 25 });
+  label(x, "грузовая (4) стороной A — 3 жетона лодки", W / 2, 484, { size: 24, color: C.muted });
 }));
 
 /* 15. Akebono: the Nihonbashi bridge */

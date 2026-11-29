@@ -1,6 +1,6 @@
 // Offline cache for the phone version: the app's own files only.
 // Service workers run only over HTTPS (or on localhost), so offline mode needs the app hosted on HTTPS.
-const CACHE = "nastolki-v127";
+const CACHE = "nastolki-v128";
 const FONTS = ["onest-cyrillic-400", "onest-latin-400", "onest-cyrillic-500", "onest-latin-500", "onest-cyrillic-600", "onest-latin-600",
   "onest-cyrillic-700", "onest-latin-700", "unbounded-cyrillic-600", "unbounded-latin-600", "unbounded-cyrillic-700", "unbounded-latin-700"]
   .map(f => `fonts/${f}-normal.woff2`);
@@ -17,7 +17,7 @@ const HOTSTREAK_ART = ["roles","track","tickets","deck","hand","shuffle","draft"
 const QUORIDOR_ART = ["start2","start4","move","around","fence","open","jump","side","side-one","goal","jump4","turn"].map(name => `games/quoridor-art/${name}.webp`);
 const TACO_ART = ["shuffle","deal","words","turn","match","slap","empty","end","specials","tile-gorilla","tile-groundhog","tile-narwhal"].map(name => `games/taco-art/${name}.webp`);
 const FASTRACK_ART = ["board","shoot","simultaneous","slot","over","out","round","win"].map(name => `games/fastrack-art/${name}.webp`);
-const IKI_ART = ["board","tokens","player","start","ikizama","hire","move","payday","fire","newyear","scoring","duel","city","boats","bridge","trade","elder"].map(name => `games/iki-art/${name}.webp`);
+const IKI_ART = ["board","tokens","player","start","river","ikizama","hire","move","payday","fire","newyear","scoring","duel","city","boats","bridge","trade","elder"].map(name => `games/iki-art/${name}.webp`);
 const SPLENDORDUEL_ART = ["decks","pyramid","board","scrolls","second","privilege","refill","take","reserve","buy","crowns","victory","tile-again","tile-copy","tile-token","tile-scroll","tile-steal","limit","scroll-gift","mandatory"].map(name => `games/splendorduel-art/${name}.webp`);
 const OUTFOXED_ART = ["goal","board","suspects","decoder","tokens","dice","fail","move","clue","eyes","think","end"].map(name => `games/outfoxed-art/${name}.webp`);
 const TOYSHOP_ART = ["start","shop","deck","setup","types","place","coins","nocoins","counter","collection","majority","final"].map(name => `games/toyshop-art/${name}.webp`);

@@ -65,6 +65,13 @@
   BH.firstMid = s => { if (s.status === "playing" || s.status === "finished") return false;
     const at = BH.firstAt(BH.game(s.gameId), s); return at >= 0 && BH.setupSteps(s).slice(at).some(x => !s.setupDone[x.id]); };
 
+  /* the words of a game to tap (docs/ui.md «Игровые слова»): g.terms = { id: { name, text, art?, page? } }, each of them
+     a value or a function of the setup. In a text, [words|id] marks the words; BH.termsIn lists the ids a text uses,
+     BH.plainText drops the marks (for counting words and for reading aloud) */
+  BH.termOf = (gid, id) => { const g = gid && BH.game(gid); return (g && g.terms && Object.prototype.hasOwnProperty.call(g.terms, id) && g.terms[id]) || null; };
+  BH.termsIn = t => [...String(t || "").matchAll(/\[([^\]|]+)\|([a-z0-9-]+)\]/g)].map(m => m[2]);
+  BH.plainText = t => String(t || "").replace(/\[([^\]|]+)\|[a-z0-9-]+\]/g, "$1").replace(/\{[a-z0-9-]+\|([^}]+)\}/g, "$1").replace(/\*/g, "");
+
   /* seat index of the player who leads round r (0-based), counting from the chosen first player */
   BH.leaderIndex = (s, r) => {
     const g = BH.game(s.gameId), n = s.players.length;

@@ -142,6 +142,38 @@ t("in-game texts of every game are short", () => {
     for (const l of lines) assert.ok(words(l) <= 16, `${game.id}: «${l}» — ${words(l)} слов`);
   }
 });
+// docs/ui.md «Игровые слова» (the user, 29.11.2026: «чтобы не пришлось лезть в физические правила»): a word marked
+// [words|id] in any text of a game opens its term — the term exists, has a name and a text, and every term is used
+t("words of the game to tap lead to their terms", () => {
+  const cs = [{ players: 4, opt: () => true, has: () => true, exp: new Set() }, { players: 2, opt: () => false, has: () => false, exp: new Set() },
+    { players: 2, opt: () => true, has: () => true, exp: new Set() }, null];
+  const val = (v, c) => (typeof v === "function" ? v(c) : v);
+  for (const game of BH.games) {
+    const texts = [], terms = game.terms || {}, R = game.rounds || {}, last = R.count || 8;
+    for (const c of cs.slice(0, 3)) {
+      for (const st of game.setup || []) texts.push(val(st.text, c));
+      texts.push(...(val(R.reminder, c) || []));
+      for (let r = 1; r <= last; r++) {
+        for (const p of BH.stagesOf(game, c, r, last)) texts.push(...(p.steps || [p.text]));
+        texts.push(...((typeof R.after === "function" ? R.after(c, r, last) : R.after) || []));
+      }
+      if (game.endScore && game.endScore.steps) texts.push(...val(game.endScore.steps, c));
+      for (const t of Object.values(terms)) texts.push(val(t.text, c));
+    }
+    texts.push(...(game.cards || []).map(k => k.does));
+    for (const t of Object.values(terms)) texts.push(val(t.text, null));
+    const used = new Set(texts.flatMap(BH.termsIn));
+    for (const id of used) assert.ok(BH.termOf(game.id, id), `${game.id}: [${id}] — нет такого слова`);
+    for (const [id, t] of Object.entries(terms)) {
+      assert.ok(used.has(id), `${game.id}: слово ${id} нигде не отмечено`);
+      for (const c of cs) { assert.ok(val(t.name, c) && val(t.text, c), `${game.id}: ${id} без имени или текста`); }
+    }
+    for (const t of texts) assert.doesNotMatch(BH.plainText(t), /[[\]|]/, `${game.id}: разметка не разобрана — «${t}»`);
+  }
+  assert.strictEqual(BH.plainText("Возьмите [*«30/60»*|t3060] и {clue|подсказку}."), "Возьмите «30/60» и подсказку.");
+  assert.strictEqual(BH.termsIn("[Чайную лодку|teaboat] — кроме [места|shopboat]").join(), "teaboat,shopboat");
+  assert.strictEqual(BH.termOf("iki", "toString"), null, "not a word of the game");
+});
 // docs/ui.md «Ход или раунд — по этапам» (the user, 28.11.2026: «опять портянка текста в раунде»): the turn or the round is
 // a strip of stages, one open at a time, at most 4 lines each, with a short name that fits a chip on a phone
 t("every turn is split into stages of at most 4 lines", () => {
@@ -2035,33 +2067,34 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.match(ny[0].steps.join(" "), /\*огнеупорности\*/); assert.match(ny[0].steps.join(" "), /\*любое\* свободное место/);
   });
   t("iki p.6: the order — month 1 clockwise, then by firefighting; the Actions: 1–4 first, then from 4 to 1", () => {
-    assert.match(month(C(3), 1), /\*по часовой стрелке\* от первого игрока/); assert.match(month(C(3), 2), /маркер \*огнеупорности\* дальше всех/);
+    assert.match(month(C(3), 1), /\*по часовой стрелке\* от первого игрока/); assert.match(month(C(3), 2), /маркер \[\*огнеупорности\*\|fireproof\] дальше всех/);
     assert.match(month(C(2), 1), /жетоном \*Солнца\*/);
     assert.match(month(C(3), 4), /начинает игрок с деления \*1–4\*, дальше — с 4, 3, 2 и 1/);
     assert.match(month(C(3), 4), /\*1–4\* — пропусти этот этап: возьми \*1\* мон/);
     assert.strictEqual(G.faq.find(f => f.ref === "order").src, "disputed", "the books read two ways — said so");
   });
+  const T = x => String(x).replace(/\[([^\]|]+)\|[a-z0-9-]+\]/g, "$1");   // a text without the marks of the words to tap
   t("iki p.7–9, p.12: after a month — a mon on each card, the season changes, the Oyakata come back before the New Year; two players lay a neutral character", () => {
     const a = (c, r) => G.rounds.after(c, r).join(" ");
     assert.match(a(C(3), 1), /по \*1\* мону на каждую оставшуюся карту/); assert.match(a(C(3), 3), /следующего сезона/);
     assert.match(a(C(3), 12), /забирает своего Ояката/); assert.match(a(C(3), 12), /Нового года/);
     assert.match(a(C(2), 1), /с Солнцем/); assert.match(a(C(2), 2), /с Луной/); assert.match(a(C(2), 7), /Сбросьте блок/);
     for (const r of [3, 12]) { const l = G.rounds.after(C(2), r); assert.ok(l.findIndex(x => /нейтральным/.test(x)) < l.findIndex(x => /Уберите/.test(x)), "the neutral character before the row is cleared, month " + r); }
-    const l1 = G.rounds.after(C(2, ["akebono"], { elder: true }), 1); assert.ok(l1.findIndex(x => /нейтральным/.test(x)) < l1.findIndex(x => /крестиками/.test(x)), "…and before the city board shifts");
+    const l1 = G.rounds.after(C(2, ["akebono"], { elder: true }), 1); assert.ok(l1.findIndex(x => /нейтральным/.test(x)) < l1.findIndex(x => /крестиками/.test(T(x))), "…and before the city board shifts");
     assert.match(l1.join(" "), /\*нового персонажа\* этого месяца/);
     assert.doesNotMatch(a(C(3), 1), /нейтральн/);
     assert.match(G.rounds.after(C(3), 13).join(" "), /Год завершён/);
   });
   t("iki Akebono p.4–7: the city board shifts, new characters each month, the trade bonuses after a fire, the Elder for two", () => {
-    const a = (c, r) => G.rounds.after(c, r).join(" "), ak = C(3, ["akebono"]);
+    const a = (c, r) => T(G.rounds.after(c, r).join(" ")), ak = C(3, ["akebono"]);
     assert.match(month(ak, 1), /\*нового персонажа\* 1-го месяца/); assert.match(a(ak, 1), /под \*крестиками\*/); assert.match(a(ak, 3), /на реке тоже/); assert.match(a(ak, 1), /заполнятся \*2\* ячейки справа/);
     for (const r of [5, 8, 11]) assert.match(a(ak, r), /шкалы торговли/); assert.doesNotMatch(a(ak, 4), /шкалы торговли/); assert.doesNotMatch(a(C(3), 5), /шкалы торговли/);
-    assert.match(a(ak, 3), /Откройте \*2\* личности/); assert.match(month(ak, 2), /на мосту — \*личность\* и\/или лодка/);
+    assert.match(a(ak, 3), /Откройте \*2\* личности/); assert.match(T(month(ak, 2)), /на мосту — личность и\/или лодка/);
     assert.match(a(C(2, ["akebono"], { elder: true }), 1), /Старейшина/); assert.doesNotMatch(a(C(2, ["akebono"], { elder: false }), 1), /Старейшина/);
   });
   t("iki setup p.2–3: the board side, 30/60 tokens for each player, 8 mons; Akebono's boards, boats, personalities; the duel", () => {
     const ids = s => BH.setupSteps(s).map(x => x.id);
-    assert.match(BH.setupSteps(sess(3)).find(x => x.id === "board").text, /3 жетона \*«30\/60»\*/);
+    assert.match(BH.setupSteps(sess(3)).find(x => x.id === "board").text, /3 жетона \[\*«30\/60»\*\|t3060\]/);
     assert.match(BH.setupSteps(sess(2)).find(x => x.id === "board").text, /для 2 игроков/);
     assert.match(BH.setupSteps(sess(3)).find(x => x.id === "players").text, /\*8\* монов/);
     assert.ok(!ids(sess(3)).some(id => ["city", "boats", "persons", "newchars", "duel"].includes(id)));
@@ -2073,7 +2106,7 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
   t("iki setup p.2–3: two parts — the board, then «Подготовка отдельного игрока» with the wheel; other games: one list", () => {
     const parts = s => (BH.setupParts(s) || []).map(p => p.id + ":" + p.idx.map(k => BH.setupSteps(s)[k].id).join(",")).join(" | ");
     assert.strictEqual(parts(sess(3)), "table:board,tokens,buildings,characters,supply | players:players,markers,start");
-    assert.match(parts(sess(2, ["akebono"])), /\| players:duel,players,markers,start-open,start$/);
+    assert.match(parts(sess(2, ["akebono"])), /\| players:duel,players,markers,trade-start,start-open,start$/);
     assert.strictEqual(BH.setupParts(sess(3))[0].name, BH.setupParts(sess(3))[0].short, "one name for the part");
     assert.strictEqual(BH.setupParts(Object.assign({}, sess(3), { gameId: "coconuts" })), null);
     assert.strictEqual(BH.setupParts(sess(3))[1].name, "Подготовка игроков");
@@ -2097,13 +2130,13 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     const cx = (n, first, ex) => { const c = BH.ctxOf(sess(n, ex)); const pl = ["a", "b", "c", "d"].slice(0, n); c.firstName = first ? k => pl[(pl.indexOf(first) + k) % n].toUpperCase() : () => null; return c; };
     assert.match(step("markers").text(cx(3, "b")), /стопкой, сверху вниз: \*B\*, \*C\*, \*A\*\./);
     assert.match(step("markers").text(cx(3, null)), /первый игрок сверху, дальше по часовой стрелке/);
-    const place = "Карту — сразу в \\*свободную\\* дальнюю комнату Нагайи, Кобун — на \\*первый\\* уровень опыта\\.";
-    assert.match(step("start").text(cx(4, "b", ["akebono"])), new RegExp("^Пары берут по очереди: \\*A\\*, \\*D\\*, \\*C\\*, \\*B\\*\\.\\nЖетон выполняют сразу\\.\\n" + place + "$"));
+    const place = "Карту сразу кладут в \\*свободную\\* дальнюю комнату Нагайи, Кобун — на \\*первый\\* уровень опыта\\.";
+    assert.match(T(step("start").text(cx(4, "b", ["akebono"]))), new RegExp("^Пары берут по очереди: \\*A\\*, \\*D\\*, \\*C\\*, \\*B\\*\\.\\nЖетон выполняют сразу\\.\\n" + place + "$"));
     assert.match(step("start").text(cx(3, null, ["akebono"])), /Пары берут с последнего игрока против часовой стрелки/);
     // Akebono p. 3: the pairs are laid out in the step before — the new starting character shuffled in, players + 1 open
-    assert.match(step("start-open").text(cx(3, null, ["akebono"])), /Перемешайте нового стартового персонажа с базовыми и откройте \*4\*\.\nНад каждым — стартовый жетон\./);
+    assert.match(T(step("start-open").text(cx(3, null, ["akebono"]))), /Перемешайте нового стартового персонажа с базовыми и откройте \*4\*\.\nНад каждым положите по стартовому жетону\./);
     // p. 3: the base game names the order too (the last player first, as in Akebono); the card goes on the board at once
-    assert.match(step("start").text(cx(3, "b")), new RegExp("Выбирают по очереди: \\*A\\*, \\*C\\*, \\*B\\*\\.\\n" + place + "\\nОставшиеся — в коробку\\."));
+    assert.match(T(step("start").text(cx(3, "b"))), new RegExp("Выбирают по очереди: \\*A\\*, \\*C\\*, \\*B\\*\\.\\n" + place + "\\nОставшиеся — в коробку\\."));
     assert.match(step("start").text(cx(4, null)), /против часовой стрелки с последнего игрока/); assert.ok(!/Оставшиеся/.test(step("start").text(cx(4, null))));
     // two: the Sun goes first, so the Moon chooses first (the last of the two)
     assert.match(step("start").text(cx(2, null)), /Первым выбирает игрок с \*Луной\*, за ним — с \*Солнцем\*/);
@@ -2111,6 +2144,32 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     const fq = G.faq.find(f => /первым выбирает стартового/.test(f.q)); assert.ok(fq && fq.src === "disputed", "the order of the base game is our reading");
     assert.ok(!ids(sess(3)).includes("start-place"), "the placing is in the same step");
     assert.match(step("markers").text(cx(2, "b")), /первый игрок сверху/, "the duel: no wheel, no names");
+  });
+  // the user, 29.11.2026: the words of Akebono's setup explained in the app — where, how many, which side, what it does
+  t("iki Akebono pp. 2–3, 9–12: the words of the setup to tap — boats, boat tokens, buildings with an ongoing ability", () => {
+    const ak = sess(3, ["akebono"]), st = id => T(BH.setupSteps(ak).find(x => x.id === id).text), tx = id => G.terms[id].text;
+    const tv = (id, c) => (typeof G.terms[id].text === "function" ? G.terms[id].text(c) : G.terms[id].text);
+    for (const id of ["teaboat", "shopboat", "boats", "cargo", "boattoken"]) assert.ok(BH.termsIn(BH.setupSteps(ak).find(x => x.id === "boats").text).includes(id), id);
+    assert.match(st("boats"), /кроме места торговой лодки/); assert.match(st("boats"), /на берегу по номерам, случайной стороной/);
+    assert.match(st("boats"), /Если грузовая лодка лежит стороной \*A\*, положите рядом \*3\* жетона лодки/);
+    assert.match(tx("teaboat"), /не строят/); assert.match(tx("teaboat"), /\*1\* пару сандалий на \*1\* мешок риса, до \*2\* раз/);
+    assert.match(tx("shopboat"), /цифрой \*1\*/); assert.match(tx("shopboat"), /\*3\* мона/);
+    assert.match(tx("cargo"), /Сторона \*A\*.*жетон лодки/); assert.match(tx("cargo"), /\*2\* дерева/);
+    assert.match(tx("boattoken"), /возвращается к лодке/);
+    // the six buildings with an ongoing ability: 3 of the base game (pp. 14–15), 3 of Akebono (pp. 9–10)
+    for (const b of ["Деревенский дом", "Смотровая башня", "Поместье императора", "Таверна для моряков", "Общественные бани", "Чайный дом"]) assert.match(tx("ongoing"), new RegExp(b));
+    assert.match(st("buildings"), /не больше \*2\*/);
+    assert.match(tv("special", BH.ctxOf(ak)), /лекаря/); assert.doesNotMatch(tv("special", BH.ctxOf(sess(3))), /лекаря/);
+    // two players (p. 12): three rooms, the extra cost for the centre, no fifth group — not the corners of 3–4 players
+    assert.match(tv("extra", BH.ctxOf(sess(2))), /центральн/); assert.doesNotMatch(tv("extra", BH.ctxOf(sess(2))), /Угловые/);
+    assert.match(tv("extra", BH.ctxOf(sess(3))), /Угловые места/); assert.match(tv("extra", null), /Угловые места/);
+    assert.match(tv("harmony", BH.ctxOf(ak)), /Общественные бани/); assert.doesNotMatch(tv("harmony", null), /бани/);
+    // the trade markers and the sailors are the players' own: in the second part, Akebono only
+    assert.ok(BH.setupSteps(ak).find(x => x.id === "trade-start").part === "players"); assert.ok(!BH.setupSteps(sess(3)).some(x => x.id === "trade-start"));
+    assert.doesNotMatch(st("city"), /моряк|торговли/); assert.match(st("players"), /\*2\* моряка/); assert.doesNotMatch(T(BH.setupSteps(sess(3)).find(x => x.id === "players").text), /моряк/);
+    // the persons: the rest go to the box, or a deck with the ferry 5B; the new characters: one of each pair of a month out
+    assert.match(st("persons"), /Остальные уберите в коробку, а с паромом 5B сложите колодой/); assert.match(st("newchars"), /из каждой пары уберите одного/);
+    assert.match(st("tokens"), /лицом вверх/); assert.match(T(BH.setupSteps(sess(3)).find(x => x.id === "tokens").text), /лицом вниз на границы сезонов/);
   });
   t("iki: rules, groups, questions refer to real sections; pages 1–16 and of Akebono 1–12", () => {
     const ids = new Set(G.rules.map(r => r.id));
