@@ -390,13 +390,17 @@
     const useTb = BH.isEndScored(g) && g.endScore && g.endScore.tie && s.finalDetail;
     // the tie-breaker as one key, smaller first: the lowest value (Faraway), or the highest (Iki), then the marker on top
     const tie = useTb ? g.endScore.tie : null;
-    const tbOf = id => { const d = useTb && s.finalDetail[id]; return d && Number.isInteger(d.tie) ? (tie.high ? -(d.tie * 2 + (tie.stack && d.stack === 1 ? 1 : 0)) : d.tie) : null; };
+    // a game scored in rounds may break a tie by the points of the last round (Кот в коробке): more is better — only once
+    // all its rounds are played, as the book does at the end of the game (a game ended early keeps the tie)
+    const allPlayed = g && g.scoring && g.scoring.tieLast && s.rounds.length && s.rounds.length >= (BH.roundsOf(g, BH.ctxOf(s)) || Infinity);
+    const lastRd = !useTb && allPlayed && !BH.hasFinal(s) ? s.rounds[s.rounds.length - 1].scores || {} : null;
+    const tbOf = id => { if (lastRd) return -(Number(lastRd[id]) || 0); const d = useTb && s.finalDetail[id]; return d && Number.isInteger(d.tie) ? (tie.high ? -(d.tie * 2 + (tie.stack && d.stack === 1 ? 1 : 0)) : d.tie) : null; };
     const list = s.players.map((id, seat) => ({ id, seat, total: t[id], tb: tbOf(id) }));
     // one mini-game with equal cards: the duel decided it — its winner comes first and alone in first place
     const duel = id => (s.mini && s.winners.length === 1 && s.winners[0] === id ? 1 : 0);
     list.sort((a, b) => (high ? b.total - a.total : a.total - b.total) || duel(b.id) - duel(a.id) || a.seat - b.seat);
     const topN = list.filter(x => list.length && x.total === list[0].total).length;
-    const split = useTb && topN > 1 && list.slice(0, topN).every(x => x.tb !== null);
+    const split = (useTb || lastRd) && topN > 1 && list.slice(0, topN).every(x => x.tb !== null);
     if (split) list.splice(0, topN, ...list.slice(0, topN).sort((a, b) => a.tb - b.tb || a.seat - b.seat));
     let place = 0, prev = null;
     list.forEach((x, i) => {
@@ -417,7 +421,14 @@
     const reached = count ? s.rounds.length >= count : st.some(x => x.total >= target);
     if (!reached) return { over: false };
     const best = st[0].total;
-    const winners = st.filter(x => x.total === best).map(x => x.id);
+    let winners = st.filter(x => x.total === best).map(x => x.id);
+    // equal totals and the game's rule «the most points in the last round» (Кот в коробке, p. 10): those of them who scored
+    // the most then; still equal — they share the victory, no extra round
+    if (sc.tieLast && winners.length > 1 && s.rounds.length) {
+      const last = s.rounds[s.rounds.length - 1].scores || {}, lv = id => Number(last[id]) || 0, top = Math.max(...winners.map(lv));
+      winners = winners.filter(id => lv(id) === top);
+      return { over: true, winners, tie: false, byLast: true, shared: winners.length > 1 };
+    }
     // partners share one score: a tie only between different sides
     const sides = BH.sidesOf(s).filter(sd => sd.some(id => winners.includes(id))).length;
     return { over: true, winners, tie: sides > 1 };
@@ -486,6 +497,11 @@
 
   /* ---------- round calculator: generic card picker, the game supplies groups and compute() ---------- */
   BH.emptySel = () => ({ picks: {}, flags: {} });
+  // a group's cards may depend on the game (Кот в коробке: tricks 0–8, or 0–7 for five); a group may be for some games
+  // only (when(ctx): no hypothesis for two) or shown only when it counts (visible(sel, ctx): the group of tokens — only when
+  // the bonus is due). A group with single holds one choice: a tap on another card replaces it
+  BH.calcItems = (grp, ctx) => (typeof grp.items === "function" ? grp.items(ctx || {}) : grp.items);
+  BH.calcGroups = (g, ctx, sel) => ((g && g.calc && g.calc.groups) || []).filter(grp => (!grp.when || grp.when(ctx)) && (!grp.visible || grp.visible(sel || BH.emptySel(), ctx)));
   // how many cards of a limited kind are picked: groups with the same pool share one max
   // (Flip 7: With A Vengeance — the numbers and the special numbers, seven in all)
   BH.pickLimit = (g, picks, grp) => {

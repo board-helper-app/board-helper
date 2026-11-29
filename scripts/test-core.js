@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -2146,6 +2146,134 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
       assert.ok(src.includes("covers/") ? sw.includes(`"splendorduel"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
   });
   console.log(`splendorduel: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+{
+  // «Кот в коробке» (Choo Choo Games): docs/rules-check.md, section «Кот в коробке»; pages as printed in the Russian book
+  const G = BH.game("catinbox"), before = passed;
+  const sess = n => ({ gameId: "catinbox", players: ["a", "b", "c", "d", "e"].slice(0, n), exp: [], opts: {}, rounds: [], setupDone: {} });
+  const cx = n => BH.ctxOf(sess(n));
+  const pick = (tricks, bid, group, paradox) => ({ picks: Object.assign({ tricks: [tricks] }, bid !== null && bid !== undefined ? { bid: [bid] } : {}, group !== null && group !== undefined ? { group: [group] } : {}), flags: paradox ? { paradox: true } : {} });
+  const sc = (n, sel) => BH.calcScore(G, sel, cx(n));
+  const ids = grps => grps.map(x => x.id).join(",");
+  t("cat in the box p.2–3: 2–5 players; cards 1–5/1–6/1–8/1–9; board sides; research cards; observation tokens with 4 and 2", () => {
+    assert.strictEqual(G.players.min, 2); assert.strictEqual(G.players.max, 5);
+    const txt = n => BH.setupSteps(sess(n)).map(x => x.title + " " + x.text).join(" ");
+    assert.match(txt(5), /\*45\* карт котов достоинством от \*1\* до \*9\*/); assert.match(txt(4), /\*40\* карт.*до \*8\*/); assert.match(txt(3), /\*30\* карт.*до \*6\*/); assert.match(txt(2), /\*25\* карт.*до \*5\*/);
+    assert.match(txt(5), /стороной «4 5»/); assert.match(txt(4), /стороной «4 5»/); assert.match(txt(3), /стороной «2 3»/); assert.match(txt(2), /стороной «2 3»/);
+    assert.match(txt(5), /\*4\* карты исследования \*фиолетовой\*/); assert.match(txt(4), /\*4\* карты.*в первой партии — \*белой\*/); assert.match(txt(3), /\*2\* карты.*в первой партии — \*белой\*/); assert.match(txt(2), /\*2\* карты исследования \*белой\*/);
+    assert.ok(!/наблюдения/.test(txt(5)) && !/наблюдения/.test(txt(3)));
+    assert.match(txt(4), /с числом \*9\*/); assert.match(txt(2), /с числом \*6\*/);
+    assert.match(txt(4), /\*12\* фишек/); assert.match(txt(4), /\*все крестики\*/); assert.match(txt(4), /последним \*видел кота\*/);
+    for (const n of [2, 3, 4, 5]) for (const st of BH.setupSteps(sess(n))) assert.ok(String(st.text).replace(/\*/g, "").split(/\s+/).length <= 30, n + " " + st.id);
+  });
+  t("cat in the box p.3, 10: as many rounds as players; the first player card moves clockwise each round", () => {
+    for (const n of [2, 3, 4, 5]) assert.strictEqual(BH.roundsOf(G, cx(n)), n);
+    assert.strictEqual(G.rounds.rotate, "left");
+    const s = sess(3); s.first = "b"; assert.deepStrictEqual([0, 1, 2].map(r => BH.leaderAt(s, r)), ["b", "c", "a"]);
+    assert.match(G.rounds.after(cx(3), 1).join(" "), /следующему \*по часовой стрелке\*/);
+    assert.match(G.rounds.after(cx(3), 3).join(" "), /\*последний\* раунд/);
+    for (const n of [2, 3, 4, 5]) for (let r = 1; r <= n; r++) for (const l of G.rounds.after(cx(n), r)) assert.ok(l.replace(/\*/g, "").split(/\s+/).length <= 16, l);
+  });
+  t("cat in the box p.4, 10: deal 10 (9 for five), discard 1; hypotheses 1–3, for three 1/3/4, none for two", () => {
+    const st = (n, i) => BH.stagesOf(G, cx(n), 1, n)[i].steps.join(" ");
+    assert.match(st(5, 0), /по \*9\* карт/); assert.match(st(4, 0), /по \*10\* карт/); assert.match(st(3, 0), /только \*1\*, \*3\* или \*4\*/); assert.match(st(2, 0), /Гипотезы вдвоём не выдвигают/); assert.match(st(3, 0), /а \*2\* — нельзя/);
+    assert.match(st(4, 0), /сбрось \*1\* карту взакрытую/); assert.match(st(2, 0), /сбрось \*1\* карту/);
+    const items = (n, id) => { const g = BH.calcGroups(G, cx(n), pick(1, 1)).find(x => x.id === id); return g ? BH.calcItems(g, cx(n)).join(",") : null; };
+    assert.strictEqual(items(4, "bid"), "1,2,3"); assert.strictEqual(items(5, "bid"), "1,2,3"); assert.strictEqual(items(3, "bid"), "1,3,4"); assert.strictEqual(items(2, "bid"), null);
+    assert.strictEqual(items(4, "tricks"), "0,1,2,3,4,5,6,7,8"); assert.strictEqual(items(5, "tricks"), "0,1,2,3,4,5,6,7");
+    assert.ok(G.calc.groups.every(x => x.single), "one choice in every group");
+  });
+  t("cat in the box p.5–7: declaring a colour — the two rules, the leader and red, the colour off the lead, the trick", () => {
+    const r = BH.stagesOf(G, cx(4), 1, 4).map(p => p.steps.join(" ")).join(" | ");
+    assert.match(r, /\*красный\*, синий, жёлтый или зелёный/); assert.match(r, /\*достоинства\* на шкале должно быть свободно/); assert.match(r, /накрывает \*твоя фишка\*/);
+    assert.match(r, /\*красный\* можно, только когда в красном ряду есть фишка игрока или нет выбора/);
+    assert.match(r, /убери свою фишку из ячейки \*ведущего\* цвета/); assert.match(r, /у стороны своего планшета того же цвета/);
+    assert.match(r, /старшая \*красная\*, иначе — старшая карта \*ведущего\* цвета/); assert.match(r, /кладёт её перед собой \*отдельной\* стопкой и ведёт следующий кон/);
+    assert.match(G.faq.find(f => /красный/.test(f.q)).a, /фишка наблюдения не в счёт/); assert.match(G.rules.find(r => r.id === "red-lead").body, /фишка наблюдения не в счёт/);
+  });
+  t("cat in the box p.8: a paradox ends the tricks at once; without one — until 1 card is left", () => {
+    const r = BH.stagesOf(G, cx(4), 1, 4)[3].steps.join(" ");
+    assert.match(r, /\*парадокс\*: открой руку/); assert.match(r, /карты этого кона сбрось, фишки на шкале не трогай/); assert.match(r, /не останется \*1\* карта/);
+  });
+  t("cat in the box p.9: 1 a trick; the hypothesis came true — plus the largest group; a paradox — minus a trick, no bonus", () => {
+    assert.strictEqual(sc(4, pick(2, 2, 5)).score, 7, "Anna: 2 tricks + group of 5 (fig. 3.9, 3.11)");
+    assert.strictEqual(sc(4, pick(3, 2, 5)).score, 3, "the hypothesis failed: the tricks only");
+    assert.strictEqual(sc(4, pick(3, 3, 4, true)).score, -3, "Igor caused a paradox: −3, no bonus (fig. 3.10)");
+    assert.ok(sc(4, pick(3, 3, 4, true)).paradox);
+    assert.strictEqual(sc(4, pick(0, 1)).score, 0);
+    assert.strictEqual(sc(3, pick(4, 4, 6)).score, 10, "three: a hypothesis of 4");
+    assert.strictEqual(sc(4, pick(2, 2)).score, 2, "the group not marked yet: the tricks, and a note");
+    assert.match(sc(4, pick(2, 2)).notes.join(), /отметьте группу/);
+    assert.match(sc(4, { picks: {}, flags: {} }).notes.join(), /отметьте взятки/);
+    assert.strictEqual(sc(4, { picks: { tricks: [2] }, flags: {} }).score, 2, "no hypothesis marked: the tricks");
+  });
+  t("cat in the box p.9: the group is asked only when the bonus is due", () => {
+    const vis = (n, sel) => ids(BH.calcGroups(G, cx(n), sel));
+    assert.strictEqual(vis(4, pick(2, 2)), "tricks,bid,group"); assert.strictEqual(vis(4, pick(2, 3)), "tricks,bid");
+    assert.strictEqual(vis(4, pick(2, 2, null, true)), "tricks,bid", "a paradox: no bonus"); assert.strictEqual(vis(4, { picks: {}, flags: {} }), "tricks,bid");
+    assert.strictEqual(vis(2, pick(4)), "tricks,group"); assert.strictEqual(vis(2, pick(5)), "tricks");
+  });
+  t("cat in the box p.10–11: two players — no hypotheses, the bonus at 4 tricks or fewer; the example of fig. 5.1", () => {
+    assert.strictEqual(sc(2, pick(5)).score, 5, "Igor: 5 tricks, no bonus");
+    assert.strictEqual(sc(2, pick(3, null, 3)).score, 6, "Anna: 3 tricks + 3");
+    assert.strictEqual(sc(2, pick(0, null, 2)).score, 2);
+    assert.strictEqual(sc(2, pick(3, null, 3, true)).score, -3);
+    assert.ok(Object.is(sc(4, pick(0, 1, null, true)).score, 0), "a paradox with no tricks is 0, not −0");
+    assert.match(G.calc.hint(cx(2)), /^Отметьте у каждого взятки —/); assert.match(G.calc.hint(cx(4)), /только у того, кто его вызвал/);
+    const st = BH.stagesOf(G, cx(2), 1, 2)[0].steps.join(" ");
+    assert.match(st, /раздай по \*10\* карт котов, а оставшиеся \*5\*/); assert.match(st, /Открой \*3\* карты/); assert.match(st, /\*зелёного\* ряда/); assert.match(st, /вторую фишку положи в \*жёлтый\* ряд, третью — в \*синий\*/);
+  });
+  t("cat in the box: the round sheet warns — 8 tricks (7 for five) without a paradox, fewer with one, one paradox only", () => {
+    const w = (n, sels) => G.calc.roundWarnings([], sels, cx(n));
+    assert.strictEqual(w(4, [pick(2, 2), pick(2, 1), pick(3, 3), pick(1, 1)]).length, 0);
+    assert.match(w(4, [pick(2, 2), pick(2, 1), pick(3, 3), pick(2, 1)]).join(), /ровно 8 взяток, а отмечено 9/);
+    assert.strictEqual(w(5, [pick(2, 2), pick(2, 1), pick(1, 3), pick(1, 1), pick(1, 1)]).length, 0);
+    assert.match(w(5, [pick(2, 2), pick(2, 1), pick(1, 3), pick(1, 1), pick(2, 1)]).join(), /ровно 7/);
+    assert.strictEqual(w(4, [pick(2, 2, null, true), pick(2, 1), pick(1, 3), pick(0, 1)]).length, 0);
+    assert.match(w(4, [pick(2, 2, null, true), pick(2, 1), pick(3, 3), pick(1, 1)]).join(), /При парадоксе взяток меньше 8/);
+    assert.match(w(4, [pick(2, 2, null, true), pick(1, 1, null, true), pick(1, 3), pick(1, 1)]).join(), /у нескольких игроков/);
+    assert.strictEqual(w(4, [pick(2, 2), { picks: {}, flags: {} }, pick(3, 3), pick(1, 1)]).length, 0, "not all marked yet");
+  });
+  t("cat in the box p.10: the end after n rounds; a tie — the most points in the last round, then shared", () => {
+    const rd = x => ({ scores: x });
+    const s = sess(3);
+    s.rounds = [rd({ a: 5, b: 3, c: 2 }), rd({ a: 2, b: 4, c: 2 })];
+    assert.ok(!BH.checkEnd(s).over);
+    s.rounds.push(rd({ a: 3, b: 3, c: 9 }));
+    let e = BH.checkEnd(s); assert.ok(e.over && !e.tie); assert.deepStrictEqual([...e.winners], ["c"]);
+    s.rounds[1] = rd({ a: 4, b: 4, c: 2 }); s.rounds[2] = rd({ a: 1, b: 3, c: 0 });   // a 10, b 10, c 4: b scored more in the last round
+    e = BH.checkEnd(s); assert.ok(e.over && !e.tie && e.byLast); assert.deepStrictEqual([...e.winners], ["b"]);
+    assert.deepStrictEqual([...BH.standings(s).map(x => x.id + x.place)], ["b1", "a2", "c3"]);
+    s.rounds[1] = rd({ a: 3, b: 5, c: 2 }); s.rounds[2] = rd({ a: 2, b: 2, c: 0 });   // 10 : 10, 2 : 2 in the last
+    e = BH.checkEnd(s); assert.ok(e.over && !e.tie && e.shared); assert.deepStrictEqual([...e.winners].sort(), ["a", "b"]);
+    assert.deepStrictEqual([...BH.standings(s).map(x => x.place)], [1, 1, 3]);
+    assert.match(G.finishNote(s).text, /делят/);
+    s.rounds[1] = rd({ a: 4, b: 4, c: 2 }); s.rounds[2] = rd({ a: 1, b: 3, c: 0 });
+    assert.match(G.finishNote(s).text, /больше в последнем раунде: .* — 3 очка/);
+    s.rounds.pop(); s.rounds[1] = rd({ a: 5, b: 7, c: 2 });   // 10 : 10 after 2 of 3 rounds: an early end keeps the tie
+    assert.deepStrictEqual([...BH.standings(s).map(x => x.place)], [1, 1, 3]); assert.strictEqual(G.finishNote(s), "");
+    assert.ok(!BH.checkEnd(Object.assign(sess(3), { rounds: s.rounds, gameId: "crokinole", opts: { tour: true } })).byLast, "other games keep their rule");
+  });
+  t("cat in the box: rules, groups, questions refer to real sections; pages 2–10", () => {
+    const rid = new Set(G.rules.map(r => r.id));
+    for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(rid.has(id), "group " + id);
+    for (const gr of G.faqGroups) for (const id of gr.refs) assert.ok(rid.has(id), "faq group " + id);
+    for (const f of G.faq) assert.ok(rid.has(f.ref), "faq ref " + f.ref);
+    assert.ok(G.rules.every(r => r.page >= 2 && r.page <= 10));
+    const grouped = G.ruleGroups.flatMap(gr => gr.ids); for (const id of rid) assert.strictEqual(grouped.filter(x => x === id).length, 1, "rule in one group: " + id);
+    assert.strictEqual(new Set(G.faq.map(f => f.q)).size, G.faq.length);
+    assert.ok(BH.searchRules(G, "можно ли ведущему красный").slice(0, 3).some(h => /красн/i.test(h.title)));
+    assert.ok(BH.searchRules(G, "парадокс").slice(0, 3).some(h => /Парадокс/.test(h.title)));
+  });
+  t("cat in the box: every picture is in the repository and in the offline cache", () => {
+    const html = [G.cover, ...[2, 3, 4, 5].flatMap(n => [...BH.setupSteps(sess(n)).map(s => s.art), ...BH.stagesOf(G, cx(n), 1, n).map(p => p.art)]), ...G.rules.map(r => r.art || "")].join("");
+    const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+    assert.strictEqual(srcs.length, 16);
+    const list = (sw.match(/const CATINBOX_ART = \[([^\]]*)\]/) || [])[1] || "";
+    for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
+      assert.ok(src.includes("covers/") ? sw.includes(`"catinbox"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
+  });
+  console.log(`catinbox: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   // the statistics charts (js/charts.js): the numbers behind the pictures

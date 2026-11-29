@@ -2608,15 +2608,15 @@
       if (open) {
         // a bust hides the cards (they stay marked and come back when the bust is taken off);
         // a group the game keeps on a bust stays (the minus cards in the brutal mode of Vengeance)
-        const groups = g.calc.groups.filter(grp => !bust || (grp.keepOnBust && grp.keepOnBust(ctx)));
+        const groups = BH.calcGroups(g, ctx, e.sel).filter(grp => !bust || (grp.keepOnBust && grp.keepOnBust(ctx)));
         const hid = bust ? `<p class="small muted bust-hid">${groups.length ? "Числа скрыты: при переборе они не считаются. Вычеты остаются — в жестоком режиме они считаются." : "Карты скрыты: при переборе они не считаются. Снимите «Перебор» — и они вернутся."}</p>` : "";
         picker = hid + (!groups.length ? "" : `<div class="picker">${groups.map(grp => {
           const mine = e.sel.picks[grp.id] || [];
           const uniq = grp.uniqueAcross && grp.uniqueAcross(ctx);
           const taken = uniq ? new Set(s.players.filter(o => o !== id).flatMap(o => (sheet.entries[o].sel.picks[grp.id] || []))) : new Set();
           const lim = BH.pickLimit(g, e.sel.picks, grp);
-          const grid = grp.items.every(v => String(grp.show ? grp.show(v) : v).length <= 3);
-          return `<div class="grp"><span class="label">${esc(grp.label)}${grp.max ? ` <span class="badge${lim.count >= lim.max ? " accent" : ""}">${lim.count} из ${lim.max}</span>` : ""}</span><div class="cards${grid ? " grid" : ""}">${grp.items.map(v => {
+          const items = BH.calcItems(grp, ctx), grid = items.every(v => String(grp.show ? grp.show(v) : v).length <= 3);
+          return `<div class="grp"><span class="label">${esc(grp.label)}${grp.max ? ` <span class="badge${lim.count >= lim.max ? " accent" : ""}">${lim.count} из ${lim.max}</span>` : ""}</span><div class="cards${grid ? " grid" : ""}">${items.map(v => {
             const on = mine.includes(v);
             const dis = !on && ((lim.max && lim.count >= lim.max) || taken.has(v));
             return `<button type="button" class="card-t ${grp.style === "mod" ? "mod" : ""}" data-act="pick" data-p="${id}" data-g="${grp.id}" data-v="${esc(JSON.stringify(v))}" aria-pressed="${on}" ${dis ? "disabled" : ""} title="${taken.has(v) ? "Эта карта уже у другого игрока" : ""}">${esc(grp.show ? grp.show(v) : v)}</button>`;
@@ -2626,10 +2626,10 @@
       const flags = g.calc && g.calc.flags ? g.calc.flags.filter(f => !f.when || f.when(ctx)).map(f => `<button type="button" class="flag" data-act="flag" data-p="${id}" data-f="${f.id}" aria-pressed="${!!(e.sel.flags && e.sel.flags[f.id])}">${esc(f.label)}</button>`).join("") : "";
       return `<div class="entry ${open ? "open" : ""}" data-entry="${id}">
         <div class="entry-head">${BH.avatar(p, "sm")}
-          <button type="button" class="nm" data-act="open-entry" data-p="${id}" style="background:none;border:none;padding:0;text-align:left;cursor:${g.calc ? "pointer" : "default"}">${esc(p.name)}${res.flip7 ? ' <span class="badge good">Flip 7</span>' : ""}${res.bust ? ' <span class="badge bad">перебор</span>' : ""}</button>
+          <button type="button" class="nm" data-act="open-entry" data-p="${id}" style="background:none;border:none;padding:0;text-align:left;cursor:${g.calc ? "pointer" : "default"}">${esc(p.name)}${res.flip7 ? ' <span class="badge good">Flip 7</span>' : ""}${res.bust ? ' <span class="badge bad">перебор</span>' : ""}${res.tag ? ` <span class="badge ${res.tag.kind || ""}">${esc(res.tag.text)}</span>` : ""}</button>
           <input class="input score-in" type="number" inputmode="numeric" step="1" data-act="manual" data-p="${id}" value="${res.manual ? esc(e.manual) : ""}" placeholder="${res.score}" aria-label="Очки: ${esc(p.name)}">
         </div>
-        ${g.calc ? `<div class="spread"><div class="flagrow">${flags}${open ? "" : `<button type="button" class="flag flag-open" data-act="open-entry" data-p="${id}">${IC.cards}Карты</button>`}</div><span class="notes" data-notes="${id}">${esc((res.notes || []).join("; "))}</span></div>` : ""}
+        ${g.calc ? `<div class="spread"><div class="flagrow">${flags}${open ? "" : `<button type="button" class="flag flag-open" data-act="open-entry" data-p="${id}">${IC.cards}${esc(g.calc.openLabel || "Карты")}</button>`}</div><span class="notes" data-notes="${id}">${esc((res.notes || []).join("; "))}</span></div>` : ""}
         ${picker}
       </div>`;
     }).join("");
@@ -2637,7 +2637,7 @@
       <div class="sheet-head"><div class="sheet-t"><h2 id="sheet-h">${sheet.index !== null ? "Исправить раунд " + (idx + 1) : "Раунд " + (idx + 1)}</h2>${leader ? `<span class="mi accent">${BH.avatar(leader, "xs")}<span>${esc((g.rounds.leaderLabel || "Начинает") + ": " + leader.name)}</span></span>` : ""}</div>
         <div class="row" style="gap:4px">${sheet.index !== null ? `<button class="icon-btn danger-ic" data-act="delete-round" aria-label="Удалить раунд" title="Удалить раунд">${I.trash}</button>` : ""}<button class="icon-btn" data-act="close-sheet" aria-label="Закрыть">${I.x}</button></div></div>
       <div class="sheet-body">
-        ${g.calc ? `<p class="small muted">Отметьте карты — очки посчитаются. Или впишите число справа.</p>` : `<p class="small muted">Впишите очки каждого игрока за раунд.</p>`}
+        ${g.calc ? `<p class="small muted">${esc((typeof g.calc.hint === "function" ? g.calc.hint(ctx) : g.calc.hint) || "Отметьте карты — очки посчитаются. Или впишите число справа.")}</p>` : `<p class="small muted">Впишите очки каждого игрока за раунд.</p>`}
         ${body}
         ${warns.map(w => `<div class="note">${esc(w)}</div>`).join("")}
       </div>
@@ -2979,8 +2979,9 @@
       case "pick": {
         const en = sheet.entries[el.dataset.p], gid = el.dataset.g, v = JSON.parse(el.dataset.v);
         const arr = en.sel.picks[gid] = en.sel.picks[gid] || [];
-        const i = arr.indexOf(v);
-        if (i < 0) { const sg = BH.game(BH.session(sheet.sid).gameId), lim = BH.pickLimit(sg, en.sel.picks, sg.calc.groups.find(x => x.id === gid)); if (lim.max && lim.count >= lim.max) break; }
+        const i = arr.indexOf(v), sg = BH.game(BH.session(sheet.sid).gameId), grp = sg.calc.groups.find(x => x.id === gid);
+        if (i < 0 && grp.single) arr.length = 0;   // one choice: another card replaces it (a tap on the chosen one takes it off)
+        else if (i < 0) { const lim = BH.pickLimit(sg, en.sel.picks, grp); if (lim.max && lim.count >= lim.max) break; }
         i >= 0 ? arr.splice(i, 1) : arr.push(v);
         arr.sort((a, b) => (typeof a === "number" && typeof b === "number" ? a - b : 0));
         en.manual = null;
@@ -3344,7 +3345,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.49.1";
+  BH.version = "0.50.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

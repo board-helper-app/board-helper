@@ -101,12 +101,16 @@
     for (let k = 0; k < C.SIMS; k++) {
       const t = start.slice();
       let top = null;
+      const last = t.map(() => 0);   // the points of the round just drawn: a tie may go to the best of the last round
       for (let r = s.rounds.length; r < s.rounds.length + C.MAX_ROUNDS; r++) {
         if (g.sideScore) { const got = g.sideScore.settle(draw.map(f => f()), ctx); got.forEach((v, i) => { t[i] += Number(v) || 0; }); }
-        else for (let i = 0; i < t.length; i++) t[i] += draw[i]();
+        else for (let i = 0; i < t.length; i++) { last[i] = draw[i](); t[i] += last[i]; }
         // a tournament ends after its rounds; a game to a target — at the end of the round when someone reaches it,
         // with one leader (a tie at the top plays on)
-        if (count) { if (r + 1 >= count) { top = topOf(t); break; } continue; }
+        if (count) {
+          if (r + 1 >= count) { top = topOf(t); if (top.length > 1 && sc.tieLast && !g.sideScore) { const b = Math.max(...top.map(i => last[i])); top = top.filter(i => last[i] === b); } break; }
+          continue;
+        }
         if (playOn || t.some(v => v >= target)) { const tp = topOf(t); if (tp.length === 1) { top = tp; break; } }
       }
       if (!top) top = topOf(t);   // the replay ran out of rounds: whoever leads then
