@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -2274,6 +2274,76 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
       assert.ok(src.includes("covers/") ? sw.includes(`"catinbox"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
   });
   console.log(`catinbox: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+{
+  // «Мой магазин игрушек» («Стиль Жизни»): docs/rules-check.md, section «Мой магазин игрушек»; pages as printed
+  const G = BH.game("toyshop"), before = passed;
+  const sess = n => ({ gameId: "toyshop", players: ["a", "b", "c", "d"].slice(0, n), exp: [], opts: {}, rounds: [], setupDone: {} });
+  const cx = n => BH.ctxOf(sess(n));
+  const turn = () => BH.stagesOf(G, cx(3), 1, 15).map(p => p.title + ": " + p.steps.join(" ")).join(" | ");
+  t("toy shop p.2: 2–4 players; the counter, the pawns at the arrow, money, 4 + 4 + 8 awards, a register each, 4 open cards", () => {
+    assert.strictEqual(G.players.min, 2); assert.strictEqual(G.players.max, 4);
+    const txt = BH.setupSteps(sess(3)).map(x => x.text).join(" ");
+    assert.match(txt, /\*счётчик монет\*/); assert.match(txt, /у деления \*со стрелочкой\*/); assert.match(txt, /\*жетоны денег\*/);
+    assert.match(txt, /\*4\* награды за полную коллекцию, \*4\* награды за большинство одинаковых игрушек и \*8\* запасных/);
+    assert.match(txt, /стартовой карточке \*с кассой\*/); assert.match(txt, /Откройте \*4\* верхние карточки/);
+    assert.match(G.first.hint, /самый младший/);
+  });
+  t("toy shop p.3–5: a shop of 4 × 4 — 15 rounds of one card each; the last round leads to the count", () => {
+    assert.strictEqual(G.rounds.count, 15); assert.ok(BH.isEndScored(G));
+    assert.match(G.rounds.after(cx(3), 1).join(" "), /\*2\* из 16 карточек/);
+    assert.match(G.rounds.after(cx(3), 15).join(" "), /\*4 на 4\*.*подсчёту монет/);
+  });
+  t("toy shop p.3–4: a turn — one of the 4 open cards, a whole side, never turned, 4 × 4; coins by areas; the counter; awards", () => {
+    const r = turn();
+    assert.strictEqual(BH.stagesOf(G, cx(3), 1, 15).length, 3);
+    assert.match(r, /одну из \*4\* открытых карточек/); assert.match(r, /хотя бы \*одной стороной\*: без сдвига и не углом/); assert.match(r, /\*не поворачивай\*/);
+    assert.match(r, /\*4 на 4\* карточки, касса может быть где угодно/);
+    assert.match(r, /касается \*своего цвета\*, получи монету за каждую игрушку всей области/);
+    assert.match(r, /у области кассы \*того же цвета\* приносит хотя бы 1 монету; сама касса не приносит/);
+    assert.match(r, /не касается своего цвета, монет за неё нет/); assert.match(r, /проходит деление \*10\*, возьми жетон денег/);
+    assert.match(r, /\*5 разных\* игрушек одного типа, а награда за эту коллекцию свободна, возьми её/);
+    assert.match(r, /Открой из стопки \*новую\* карточку/); assert.match(r, /по часовой стрелке/);
+  });
+  t("toy shop p.5–6: the count — 10 a money token, the counter, 5 an award; the example: 3 tokens, 7 on the counter, 2 awards = 47", () => {
+    const d = { cards: [], tokens: 3, counter: 7, collection: 1, majority: 1 };
+    assert.strictEqual(BH.endTotal(G, d, cx(3)), 47);
+    assert.strictEqual(BH.endTotal(G, { cards: [], tokens: 0, counter: 0, collection: 0, majority: 0 }, cx(3)), 0);
+    assert.strictEqual(BH.endProblems(G, { cards: [], tokens: 3, counter: 11 }, {}, cx(3)).length, 1, "the counter is up to 10");
+    assert.strictEqual(BH.endProblems(G, { cards: [], tokens: 3, collection: 5 }, {}, cx(3)).length, 1, "4 awards of a kind at most");
+    assert.strictEqual(BH.endProblems(G, { cards: [], tokens: 3, counter: 10, collection: 4, majority: 4 }, {}, cx(3)).length, 0);
+    const steps = G.endScore.steps.join(" ");
+    assert.match(steps, /больше всех \*одинаковых\*/); assert.match(steps, /младший берёт цветной жетон, остальные — запасные/); assert.match(steps, /Если фишку уже передвинули, награды не вписывайте/); assert.match(steps, /по \*5\* монет/);
+  });
+  t("toy shop p.6: the most coins wins (tokens, then the counter — all the coins); equal — all of them win", () => {
+    const sh = (tk, ct) => ({ cards: [], tokens: tk, counter: ct, collection: 0, majority: 0 });
+    let r = BH.endWinners(G, ["a", "b"], { a: sh(4, 2), b: sh(3, 9) }, cx(2)); assert.deepStrictEqual([...r.winners], ["a"]);
+    r = BH.endWinners(G, ["a", "b"], { a: sh(4, 2), b: Object.assign(sh(3, 2), { collection: 2 }) }, cx(2)); assert.deepStrictEqual([...r.winners].sort(), ["a", "b"]);
+    assert.ok(!G.endScore.tie, "no tie-breaker row to type");
+    assert.match(G.scoring.tieNote, /Если монет поровну, побеждают все/);
+  });
+  t("toy shop: rules, groups, questions refer to real sections; pages 2–6; 20 toys of 4 types", () => {
+    const rid = new Set(G.rules.map(r => r.id));
+    for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(rid.has(id), "group " + id);
+    for (const gr of G.faqGroups) for (const id of gr.refs) assert.ok(rid.has(id), "faq group " + id);
+    for (const f of G.faq) assert.ok(rid.has(f.ref), "faq ref " + f.ref);
+    assert.ok(G.rules.every(r => r.page >= 2 && r.page <= 6));
+    const grouped = G.ruleGroups.flatMap(gr => gr.ids); for (const id of rid) assert.strictEqual(grouped.filter(x => x === id).length, 1, "rule in one group: " + id);
+    const types = G.rules.find(r => r.id === "types").body;
+    for (const toy of ["мишка", "единорог", "кот", "зайчик", "щенок", "принцесса", "кукла-врач", "балерина", "малыш", "русалочка", "паровоз", "спортивная машинка", "кран", "пожарная машина", "ракета", "мяч", "ролики", "ракетки", "велосипед", "надувной круг"])
+      assert.ok(types.includes(toy), toy);
+    assert.match(G.rules.find(r => r.id === "coins").body, /5 монет.*2.*1.*2/);
+    assert.ok(BH.searchRules(G, "касса монеты").slice(0, 3).some(h => /монет/i.test(h.title)));
+  });
+  t("toy shop: every picture is in the repository and in the offline cache", () => {
+    const html = [G.cover, ...BH.setupSteps(sess(3)).map(s => s.art), ...BH.stagesOf(G, cx(3), 1, 15).map(p => p.art), ...G.rules.map(r => r.art || "")].join("");
+    const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+    assert.strictEqual(srcs.length, 13);
+    const list = (sw.match(/const TOYSHOP_ART = \[([^\]]*)\]/) || [])[1] || "";
+    for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
+      assert.ok(src.includes("covers/") ? sw.includes(`"toyshop"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
+  });
+  console.log(`toyshop: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   // the statistics charts (js/charts.js): the numbers behind the pictures
