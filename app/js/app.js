@@ -58,7 +58,10 @@
     if (ovPushed && !sheet && !dialog && !ask) { ovPushed = false; if (history.state && history.state.ov) history.back(); }
   }
   window.addEventListener("popstate", e => {
-    if (pendingReplace) { const h = pendingReplace; pendingReplace = null; carry = { back: backOf(), origin: originState() }; location.replace(urlOf(h)); return; }
+    if (pendingReplace) { const h = pendingReplace; pendingReplace = null;
+      // the same screen again (the pad of a finished game written in over its result): no hashchange will come — draw it now
+      if (normHash(location.hash) === normHash(h)) { renderOverlay(); render(); return; }
+      carry = { back: backOf(), origin: originState() }; location.replace(urlOf(h)); return; }
     if (ovPushed && !(e.state && e.state.ov)) {   // Back pressed while an overlay is open: just close it
       ovPushed = false;
       if (ask) { stopListening(); if (askCtl) askCtl.abort(); askCtl = null; BH.voice.stopAudio(); ask = null; }
@@ -661,6 +664,9 @@
         : `<div class="label" style="margin:12px 0 6px">${many ? "Кто выиграл больше всех мини-игр?" : "Победитель"}</div><div class="chips">${draft.players.map(id => `<button class="chip" data-act="draft-winner" data-id="${id}" aria-pressed="${wn.includes(id)}">${esc(pname(id))}</button>`).join("")}</div>`}`,
         !!k || wn.length > 0);
     } else if (past && g && cnt) {
+      // a game with a score pad (Iki): the pad kept from that evening can be written in line by line
+      const padNote = hasPad({ gameId: g.id, exp: draft.exp, players: draft.players, opts: {} }, g) ? `<div class="note info small" style="margin-top:14px">${padBy(g).form} — итог и победителя посчитает приложение.
+        <button type="button" class="btn block" data-act="draft-save-pad" style="margin-top:8px" ${draftProblem() ? "disabled" : ""}>${I.edit}<span>Записать и вписать ${padBy(g).by}</span></button></div>` : "";
       const scored = draft.players.filter(id => draft.final[id] !== undefined && draft.final[id] !== "").length;
       const ptsWord = (BH.oneFixed(g) && g.scoring.one.word) || "очки", cap = t => t.charAt(0).toUpperCase() + t.slice(1);
       resultSec = step2("result", "Итог", draft.winners.length ? "Победа: " + esc(draft.winners.map(id => (BH.player(id) || { name: "?" }).name).join(", ")) : scored ? cap(ptsWord) + " вписаны" : cap(ptsWord) + " и победитель — по желанию",
@@ -668,7 +674,7 @@
         ${draft.players.map(id => { const p = BH.player(id) || { name: "?", color: "#888" }; return `<div class="seat" style="grid-template-columns:auto minmax(0,1fr) auto">${BH.avatar(p, "sm")}<span>${esc(p.name)}</span>
           <input class="input score-in ph-word" type="number" inputmode="numeric" data-act="draft-final" data-p="${id}" value="${draft.final[id] ?? ""}" placeholder="${esc(ptsWord)}" aria-label="${esc(cap(ptsWord))}: ${esc(p.name)}"></div>`; }).join("")}
         <div class="label" style="margin:12px 0 6px">Победитель</div>
-        <div class="chips">${draft.players.map(id => { const p = BH.player(id) || { name: "?" }; return `<button class="chip" data-act="draft-winner" data-id="${id}" aria-pressed="${draft.winners.includes(id)}">${esc(p.name)}</button>`; }).join("")}</div>`, draft.winners.length > 0 || scored > 0);
+        <div class="chips">${draft.players.map(id => { const p = BH.player(id) || { name: "?" }; return `<button class="chip" data-act="draft-winner" data-id="${id}" aria-pressed="${draft.winners.includes(id)}">${esc(p.name)}</button>`; }).join("")}</div>${padNote}`, draft.winners.length > 0 || scored > 0);
     }
 
     const problem = draftProblem();
@@ -681,7 +687,7 @@
     </div>`;
   }
 
-  function saveDraft() {
+  function saveDraft(pad) {
     if (!draft) return;
     const g = BH.game(draft.gameId);
     if (!g) return;
@@ -738,8 +744,11 @@
       S().sessions.push(s);
       S().sessions.sort((a, b) => (b.created || 0) - (a.created || 0));
       BH.saveNow(); draft = null;
+      if (pad) doneTab[s.id] = "pad";
       goReplace("#/s/" + s.id + "/done");
+      // the pad over the result, once the result screen is drawn
       BH.toast("Партия записана в историю");
+      if (pad) setTimeout(() => { const r = route(), s2 = BH.session(s.id); if (s2 && r.a === "s" && r.b === s.id) openEndSheet(s2); }, 80);
       return;
     }
     if (!BH.setupSteps(s).length) { if (BH.firstOf(g, s)) s.status = "first"; else { s.status = "playing"; s.startedAt = Date.now(); } }
@@ -1316,10 +1325,19 @@
   }
 
   // the result of a game scored at the end: the score pad — each card from the last to the first, the extra rows, the total
+  // a game recorded after it was played: no rounds, started and finished at the date chosen in the form
+  const recordedAfter = s => !s.rounds.length && !!s.startedAt && s.startedAt === s.finishedAt;
+  // a game whose score pad has lines (Iki, Faraway): one number per player (Hot Streak: the money) has no pad to show
+  const hasPad = (s, g) => { const e = g && g.endScore; return !!e && (!!e.rows || BH.endExtra(g, BH.ctxOf(s)).length >= 2); };
+  const padBy = g => (BH.endW(g).pad === "Блокнот" ? { by: "по блокноту", none: "Строки блокнота не вписаны", kept: "Если блокнот сохранился, впишите его", form: "Сохранился блокнот? Запишите партию и впишите его по строкам" }
+    : { by: "по строкам подсчёта", none: "Строки подсчёта не вписаны", kept: "Если записи сохранились, впишите их", form: "Сохранились записи подсчёта? Запишите партию и впишите их по строкам" });
   function endPadHTML(s, g) {
     const e = g.endScore, fd = s.finalDetail, extra = e ? BH.endExtra(g, BH.ctxOf(s)) : [];
-    // one number per player (Hot Streak: the money) — the result tab already shows it
-    if (!e || !fd || (!e.rows && extra.length < 2)) return "";
+    if (!hasPad(s, g)) return "";
+    // finished without its lines (a game recorded afterwards, the user 30.11.2026: «сохранился блокнот с результатами»)
+    if (!fd) return `<section class="panel"><h2 style="margin-bottom:6px">${esc(BH.endW(g).pad)}</h2>
+      <p class="small muted">${padBy(g).none}${s.final ? ", записан только итог" : ""}. ${padBy(g).kept} — приложение посчитает итог и победителя.</p>
+      <button type="button" class="btn primary block" data-act="end-open" style="margin-top:10px">${I.edit}<span>Вписать ${padBy(g).by}</span></button></section>`;
     const cell = v => (v === null || v === undefined ? "—" : v);
     const tot = BH.totals(s), anyTie = s.players.some(id => fd[id] && fd[id].tie !== null && fd[id].tie !== undefined);
     const head = s.players.map(id => { const p = BH.player(id) || { name: "?", color: "#888" }; return `<th title="${esc(p.name)}">${BH.avatar(p, "sm")}<span class="hist-n">${esc(p.name)}</span></th>`; }).join("");
@@ -1330,7 +1348,7 @@
     return `<section class="panel"><h2 style="margin-bottom:6px">${esc(BH.endW(g).pad)}</h2><div class="scroll-x"><table class="hist pad">
         <thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody>
         <tfoot><tr><th>Итого</th>${s.players.map(id => `<th>${tot[id]}</th>`).join("")}</tr>${anyTie && e.tie ? `<tr><td class="small muted">${esc(e.tie.label)}</td>${s.players.map(id => `<td class="small">${cell(fd[id] && fd[id].tie)}</td>`).join("")}</tr>` : ""}</tfoot>
-      </table></div>${BH.endW(g).padNote ? `<p class="tiny muted" style="margin-top:6px">${esc(BH.endW(g).padNote)}${winTie && e.tie ? " " + esc(e.tie.padNote || `При равной славе побеждает тот, у кого меньше число в строке «${e.tie.label}».`) : ""}</p>` : ""}</section>`;
+      </table></div><button type="button" class="btn ghost sm block" data-act="end-open" style="margin-top:8px">${I.edit}<span>Исправить подсчёт</span></button>${BH.endW(g).padNote ? `<p class="tiny muted" style="margin-top:6px">${esc(BH.endW(g).padNote)}${winTie && e.tie ? " " + esc(e.tie.padNote || `При равной славе побеждает тот, у кого меньше число в строке «${e.tie.label}».`) : ""}</p>` : ""}</section>`;
   }
 
   function viewDoneCoop(s, g) {
@@ -1394,7 +1412,7 @@
       pad && { id: "pad", label: "Подсчёт", html: pad },
       !BH.isEndScored(g) && s.rounds.length && { id: "rounds", label: BH.roundW(g).tab, n: BH.isPick(g) ? 0 : s.rounds.length, html: `<section class="panel"><h2 style="margin-bottom:6px">${BH.roundW(g).tab}</h2>${BH.isPick(g) ? pickHistory(s, g, false) : roundsTable(s, g, false)}</section>` },
       byPlayers && { id: "players", label: "По игрокам", html: byPlayers },
-    ], !!(s.rounds.length || s.finalDetail || ((s.mini || fixed) && durOf(s))));
+    ], !!(s.rounds.length || (s.finalDetail && !recordedAfter(s)) || ((s.mini || fixed) && durOf(s))));
   }
 
   /* ---------- games catalogue ---------- */
@@ -2223,9 +2241,18 @@
     const cells = BH.endCells(g, ctx), scored = s.players.filter(id => BH.endFilled(g, sheet.entries[id], ctx) > 0);
     if (!scored.length) { BH.toast(`Впишите ${BH.endW(g).acc} хотя бы одного игрока`); return; }
     let res = BH.endWinners(g, scored, sheet.entries, ctx);
+    // a finished game whose pad is written in for some players only: the others keep the total recorded before
+    const prev = s.status === "finished" && s.final ? s.final : {};
+    const kept = s.players.filter(id => !scored.includes(id) && Number.isFinite(prev[id]));
     const commit = winners => {
       const c = fresh(s), n = v => (v === "" || v === null || v === undefined ? null : Number(v));
-      c.final = Object.fromEntries(scored.map(id => [id, res.totals[id]]));
+      c.final = Object.assign(Object.fromEntries(kept.map(id => [id, prev[id]])), Object.fromEntries(scored.map(id => [id, res.totals[id]])));
+      if (kept.length && winners.length) {
+        const low = lowerWins(g), top = res.totals[winners[0]], better = (a, b) => (low ? a < b : a > b);
+        const best = kept.reduce((m, id) => (m === null || better(prev[id], m) ? prev[id] : m), null);
+        if (better(best, top)) winners = kept.filter(id => prev[id] === best);
+        else if (best === top) winners = winners.concat(kept.filter(id => prev[id] === best));
+      }
       c.finalDetail = Object.fromEntries(scored.map(id => {
         const d = sheet.entries[id], o = { cards: d.cards.map(n) };
         for (const x of BH.endExtra(g, ctx)) o[x.id] = x.check ? (d[x.id] ? 1 : 0) : n(d[x.id]);
@@ -2253,7 +2280,7 @@
     const empty = s.players.filter(id => BH.endFilled(g, sheet.entries[id], ctx) < cells);
     if (empty.length) {
       const none = s.players.filter(id => !BH.endFilled(g, sheet.entries[id], ctx));
-      openDialog({ title: "Не всё вписано", text: cells < 2 ? `Ничего не вписано: ${none.map(pname).join(", ")} — в статистике ${none.length > 1 ? "эти игроки останутся" : "этот игрок останется"} без итога.` : `Пустые клетки остались у игроков: ${empty.map(pname).join(", ")}. Пустая клетка считается нулём.${none.length ? ` Ничего не вписано: ${none.map(pname).join(", ")} — в статистике ${none.length > 1 ? "эти игроки останутся" : "этот игрок останется"} без очков.` : ""}`, buttons: [
+      openDialog({ title: "Не всё вписано", text: cells < 2 ? `Ничего не вписано: ${none.map(pname).join(", ")} — в статистике ${none.length > 1 ? "эти игроки останутся" : "этот игрок останется"} без итога.` : `Пустые клетки остались у игроков: ${empty.map(pname).join(", ")}. Пустая клетка считается нулём.${none.length ? ` Ничего не вписано: ${none.map(pname).join(", ")} — ${none.every(id => Number.isFinite(prev[id])) ? "останется итог, записанный раньше" : `в статистике ${none.length > 1 ? "эти игроки останутся" : "этот игрок останется"} без очков`}.` : ""}`, buttons: [
         { label: "Записать как есть", primary: true, run: () => { dialog = null; tieStep(); } },
         { label: "Дописать", run: () => { dialog = null; sheet.open = empty[0]; renderOverlay(); } }] });
       return;
@@ -2768,13 +2795,14 @@
 
   function finish(s, winners) {
     s = fresh(s);
+    const again = s.status === "finished" && s.finishedAt;   // the pad of a finished game written in or fixed: its date stays
     s.status = "finished";
-    s.finishedAt = Date.now();
+    if (!again) s.finishedAt = Date.now();
     s.winners = winners;
     delete s.continueTie;
     BH.clearToast();
     BH.saveNow();
-    if (winners && winners.length) cheer = s.id;
+    if (winners && winners.length && !again) cheer = s.id;
     goReplace("#/s/" + s.id + "/done");   // "Back" from the result must not reopen the game screen
   }
 
@@ -2865,6 +2893,7 @@
       }
       case "draft-winner": { const i = draft.winners.indexOf(el.dataset.id); i >= 0 ? draft.winners.splice(i, 1) : draft.winners.push(el.dataset.id); render(); break; }
       case "draft-save": if (el.disabled || !draft) break; el.disabled = true; saveDraft(); break;   // a double tap creates one game
+      case "draft-save-pad": if (el.disabled || !draft) break; el.disabled = true; saveDraft(true); break;   // a double tap creates one game
       case "draft-opt": break; // handled on change
       case "toggle-exp": { const i = draft.exp.indexOf(el.dataset.id); i >= 0 ? draft.exp.splice(i, 1) : draft.exp.push(el.dataset.id); render(); break; }
       case "pick-place": draft.placeId = el.dataset.id || null; draft.step = nextStep(); quiet(); render(); break;
@@ -3408,7 +3437,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.56.0";
+  BH.version = "0.57.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();
