@@ -2803,9 +2803,11 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
   });
   t("korova pp.1–2: the deal — 10 cards each and 4 rows; the tactical variant (2–4 only): cards 1 to 10 × players + 4, picked in turn", () => {
     const txt = (n, o) => BH.setupSteps(sess(n, o)).map(x => x.text).join(" ");
-    assert.match(txt(5), /раздайте всем по \*10\*/); assert.match(txt(5), /Выложите ещё \*4\* карточки лицом вверх/); assert.match(txt(5), /отложите до следующего раунда/);
+    assert.match(txt(5), /[Рр]аздайте всем по \*10\*/); assert.match(txt(5), /Выложите ещё \*4\* карточки лицом вверх/); assert.match(txt(5), /отложите до следующего раунда/);
     assert.match(txt(3, { tactic: true }), /с \*1\* по \*34\*/); assert.match(txt(4, { tactic: true }), /с \*1\* по \*44\*/); assert.match(txt(3, { tactic: true }), /На столе остались \*4\* карточки/);
-    assert.match(txt(5, { tactic: true }), /раздайте всем по \*10\*/, "five players — no tactical variant");
+    assert.match(txt(5, { tactic: true }), /[Рр]аздайте всем по \*10\*/, "five players — no tactical variant");
+    assert.strictEqual(BH.setupSteps(sess(5)).map(s => s.id).join(), "shuffle,deal,rows");
+    assert.strictEqual(BH.setupSteps(sess(3, { tactic: true })).map(s => s.id).join(), "deal,rows");
     const opt = G.options.find(o => o.id === "tactic"); assert.ok(opt.when(cx(4)) && !opt.when(cx(5)));
   });
   t("korova p.1: a turn — choose, reveal together, the lowest first; the four rules; a round is 10 turns, then all 104 cards again", () => {
@@ -2840,7 +2842,7 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     const html = [G.cover, ...BH.setupSteps(sess(4)).map(s => s.art), ...BH.setupSteps(sess(3, { tactic: true })).map(s => s.art), ...BH.stagesOf(G, cx(4), 0, 0).map(p => p.art || ""),
       ...G.rules.map(r => r.art || ""), ...Object.values(G.terms).map(tm => tm.art || "")].join("");
     const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
-    assert.strictEqual(srcs.length, 11);
+    assert.strictEqual(srcs.length, 12);
     const list = (sw.match(/const KOROVA_ART = \[([^\]]*)\]/) || [])[1] || "";
     for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
       assert.ok(src.includes("covers/") ? sw.includes(`"korova"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }

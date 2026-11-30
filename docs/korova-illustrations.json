@@ -1,0 +1,133 @@
+{
+  "version": "0.63.0",
+  "approved": "2026-12-01",
+  "sourceDirectory": "sources/korova-approved-20261201",
+  "outputDirectory": "app/games/korova-art",
+  "quality": 94,
+  "scenes": [
+    {
+      "key": "shuffle",
+      "file": "shuffle.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "14944c1fadc6533d9400c2283cd8df791e65cfeadfaeadf38b92fd93e52760e3",
+      "sha256": "60f0e61e3ac3211ceefc019c2c4d8ded07dba10748b0ea7fb4d9b5329ed43bab",
+      "bytes": 325494,
+      "caption": "Перемешайте все 104 карточки перед раздачей."
+    },
+    {
+      "key": "deal",
+      "file": "deal.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "8ea042c85c663cd9b84d42a3287ed6c6a7854b1002544bf72ecf1e068727a098",
+      "sha256": "fc7c6172b4b1762ef3f3ba05366e86e5f3c992cd6b0d11f7dfa807cd0d5c58de",
+      "bytes": 387614,
+      "caption": "Каждому раздают по 10 карточек. Ещё 4 карточки нужны для начальных рядов."
+    },
+    {
+      "key": "setup-rows",
+      "file": "setup-rows.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "09a941329c22100715644be310872b47468cc79c668bfae3b7339a5c87e4210d",
+      "sha256": "49dcfe579c651eaf124ed4fafc017124acfa4765c01c9fce81dc349ef41c9546",
+      "bytes": 221200,
+      "caption": "Четыре карточки лицом вверх лежат одна под другой: каждая начинает свой ряд."
+    },
+    {
+      "key": "reveal",
+      "file": "reveal.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "1554f466179b09927618e372950ce0290e1a3433d7668bff01756c2a60292293",
+      "sha256": "6a54dd8ec62c5f69248f1dab0269c56447c88f1060a2c73b1a665cc6255c8aa4",
+      "bytes": 392452,
+      "caption": "Каждый выбирает одну карточку рубашкой вверх. Все открывают их одновременно, затем кладут в ряды по возрастанию номеров: 14, 15, 34, 40."
+    },
+    {
+      "key": "rows",
+      "file": "rows.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "f8ebceba4bf3077ed7c1ae71f74d02409288dd9f0631f0fa7b64d7a5e78d91df",
+      "sha256": "cc7f0ae6527ecb5af85666b522d3b7b2e31d24171e0a1162ed2cdec1a1af63b4",
+      "bytes": 201714,
+      "caption": "Карточка 34 ложится в третий ряд после 33: это ближайший меньший номер, разница равна 1."
+    },
+    {
+      "key": "sixth",
+      "file": "sixth.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "5374e9782a7e0f52c6d1283d85831f5617f84696001d81a8386b53d8a183d7d1",
+      "sha256": "e956737bfb5f3e25023efec9681aace2b3d94aa671e990d0920883878785f6fe",
+      "bytes": 389744,
+      "caption": "Карточка 25 оказалась шестой. Пять прежних карточек 12, 14, 15, 21 и 24 уходят на базу игрока, а 25 начинает ряд заново."
+    },
+    {
+      "key": "lowest",
+      "file": "lowest.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "2a64bdcbf6772ebefbeb44f412881681b97ae7067d49f1c6272001c9ed7b8002",
+      "sha256": "73edb3b6d89542d60c6059dd0e50120d626df8d19e053483f329419c49ac9083",
+      "bytes": 332612,
+      "caption": "Карточка 3 меньше последних карточек во всех четырёх рядах. Игрок забирает любой ряд на выбор, и 3 начинает его заново."
+    },
+    {
+      "key": "base",
+      "file": "base.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "e4b360c532f02445e3e75f497561265716e08d0694af0c9d63528d2fbb1157b3",
+      "sha256": "84f62d7f982df8865a47cca52c4261961a6cd210293ff0463753adc8b8059cb7",
+      "bytes": 359276,
+      "caption": "База лежит перед игроком стопкой рубашкой вверх, отдельно от карточек в руке. Забранные карточки в руку не возвращают."
+    },
+    {
+      "key": "heads",
+      "file": "heads.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "4fe1bf046115c0dcf3729dfe5b5c1a1e60c993d185a6e9a16a3f8b7b8364de8b",
+      "sha256": "b9ce94b0aa9072a49a5b9d2eb8c9cbc1fc1041d9fdd8bf63949dbc39dabc869c",
+      "bytes": 343210,
+      "caption": "Примеры штрафов: карточка 21 — 1 очко, 25 — 2, 40 — 3, 33 — 5, 55 — 7. Штраф отмечен головами коров."
+    },
+    {
+      "key": "end",
+      "file": "end.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "9ab8cc7f6ad9ad9f3b1a1e310e7fa6cfbf768006b3aef29323b64c7aaf0a72ba",
+      "sha256": "43c0da3dfd1ce28f977747021706c6ad4b8748a82064524a3912088069524184",
+      "bytes": 363782,
+      "caption": "Проверяйте итог после раунда: 66 штрафных очков или больше заканчивают игру. В примере Аня с 18 очками побеждает Борю с 43 и Вику с 68."
+    },
+    {
+      "key": "tactic",
+      "file": "tactic.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "964f302aee944b62c49ff073969705ca0957a89f31e904dbcd22a235a5fc5880",
+      "sha256": "55de3055f7d467e1bc268e69a441cdfaeba453891fe27d6b519e82402e8c636f",
+      "bytes": 385258,
+      "caption": "Тактический вариант: вдвоём карточки 1–24, втроём 1–34, вчетвером 1–44. Берите открытые карточки по очереди по одной до 10 каждому; оставшиеся 4 начинают ряды."
+    }
+  ],
+  "references": [
+    "https://hobbygames.ru/korova-006"
+  ],
+  "previewAudit": "PREVIEW_PASS",
+  "cover": {
+    "file": "cover-official-square.png",
+    "output": "app/games/covers/korova.webp",
+    "width": 512,
+    "height": 512,
+    "quality": 95,
+    "sourceSha256": "f40af4718369a04446230da3e265e47fca2f064eeca192099723d42655859291",
+    "sha256": "eaabb70e138106ebcf556d95e940ae40c7a1c5065eee318f9600993836f71d93",
+    "bytes": 80096
+  }
+}

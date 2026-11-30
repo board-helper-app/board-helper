@@ -1304,7 +1304,7 @@
       </div>
       <div class="board">${board}</div>
       ${chanceRow(s, g)}
-      ${g.rounds.reminder ? `<details class="panel hint st-panel" ${r === 0 || (playStage[s.id] && playStage[s.id].n === r) ? "open" : ""}><summary>${esc(g.rounds.title || "Как идёт раунд")}</summary>${stagesHTML(s, g, BH.ctxOf(s), r + 1, 0, { after: afterOf(g, BH.ctxOf(s), r + 1, 0) })}</details>` : ""}`;
+      ${(g.rounds.stages || g.rounds.reminder) ? `<details class="panel hint st-panel" ${r === 0 || (playStage[s.id] && playStage[s.id].n === r) ? "open" : ""}><summary>${esc(g.rounds.title || "Как идёт раунд")}</summary>${stagesHTML(s, g, BH.ctxOf(s), r + 1, 0, { after: afterOf(g, BH.ctxOf(s), r + 1, 0) })}</details>` : ""}`;
     const cardsHtml = cardsPanel(s, g);
     return playShell(s, g, [
       { id: "score", label: "Счёт", html: score },
@@ -1322,7 +1322,7 @@
   /* a game of one mini-game (Dobble) or of one goal (Jackal): how to play first, then the mini-games or tiles, the rules;
      at the bottom — the result: which mini-game, how many cards each has */
   function viewPlayOne(s, g) {
-    const how = g.rounds.reminder ? `<section class="panel st-panel"><div class="sec-h"><h2>${esc(g.rounds.title || "Как играть")}</h2></div>${stagesHTML(s, g, BH.ctxOf(s), 1, 1, { after: afterOf(g, BH.ctxOf(s), 1, 1) })}</section>` : "";
+    const how = (g.rounds.stages || g.rounds.reminder) ? `<section class="panel st-panel"><div class="sec-h"><h2>${esc(g.rounds.title || "Как играть")}</h2></div>${stagesHTML(s, g, BH.ctxOf(s), 1, 1, { after: afterOf(g, BH.ctxOf(s), 1, 1) })}</section>` : "";
     const cardsHtml = cardsPanel(s, g);
     return playShell(s, g, [
       how && { id: "how", label: g.rounds.title || "Как играть", html: how },
@@ -3535,7 +3535,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.62.2";
+  BH.version = "0.63.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();
