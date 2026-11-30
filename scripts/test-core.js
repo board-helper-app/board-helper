@@ -2777,10 +2777,20 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.ok(BH.searchRules(G, "стрелки").slice(0, 3).some(h => /Пояснения|стрелки/i.test((h.title || "") + (h.q || ""))));
   });
   t("doodledash: every picture is in the repository and in the offline cache", () => {
-    const html = [G.cover, ...BH.setupSteps(sess(4)).map(s => s.art), ...BH.setupSteps(sess(3)).map(s => s.art), ...BH.stagesOf(G, cx(4), 0, 0).map(p => p.art || ""), ...G.rules.map(r => r.art || ""),
-      ...Object.values(G.terms).map(tm => tm.art || "")].join("");
+    const cards = [G.cover, ...G.rules.map(r => r.art || "")];
+    for (let n = 3; n <= 7; n++) {
+      const setup = BH.setupSteps(sess(n));
+      const stages = BH.stagesOf(G, cx(n), 0, 0);
+      const termArt = Object.values(G.terms).map(term => typeof term.art === "function" ? term.art(cx(n)) : term.art || "");
+      const suffix = n === 3 ? "3" : "";
+      assert.ok(setup.find(step => step.id === "center").art.includes(`/center${suffix}.webp`));
+      assert.ok(stages[2].art.includes(`/guess${suffix}.webp`));
+      assert.ok(G.terms.showing.art(cx(n)).includes(`/guess${suffix}.webp`));
+      cards.push(...setup.map(step => step.art), ...stages.map(stage => stage.art), ...termArt);
+    }
+    const html = cards.join("");
     const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
-    assert.strictEqual(srcs.length, 13);
+    assert.strictEqual(srcs.length, 15);
     const list = (sw.match(/const DOODLEDASH_ART = \[([^\]]*)\]/) || [])[1] || "";
     for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
       assert.ok(src.includes("covers/") ? sw.includes(`"doodledash"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }

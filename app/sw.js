@@ -1,6 +1,6 @@
 // Offline cache for the phone version: the app's own files only.
 // Service workers run only over HTTPS (or on localhost), so offline mode needs the app hosted on HTTPS.
-const CACHE = "nastolki-v144";
+const CACHE = "nastolki-v145";
 const FONTS = ["onest-cyrillic-400", "onest-latin-400", "onest-cyrillic-500", "onest-latin-500", "onest-cyrillic-600", "onest-latin-600",
   "onest-cyrillic-700", "onest-latin-700", "unbounded-cyrillic-600", "unbounded-latin-600", "unbounded-cyrillic-700", "unbounded-latin-700"]
   .map(f => `fonts/${f}-normal.woff2`);
@@ -21,7 +21,7 @@ const IKI_ART = ["board","tokens","buildings","cards","supply","player","markers
 const SPLENDORDUEL_ART = ["decks","pyramid","board","scrolls","second","privilege","refill","take","reserve","buy","crowns","victory","tile-again","tile-copy","tile-token","tile-scroll","tile-steal","limit","scroll-gift","mandatory"].map(name => `games/splendorduel-art/${name}.webp`);
 const OUTFOXED_ART = ["board","suspects","decoder","tokens","dice","reroll","move","eyes","clue","clue-green","clue-red","return","goal","fail","variant","end"].map(name => `games/outfoxed-art/${name}.webp`);
 const KOROVA_ART = ["shuffle","deal","setup-rows","reveal","rows","sixth","lowest","base","heads","end","tactic"].map(name => `games/korova-art/${name}.webp`);
-const DOODLEDASH_ART = ["stack","card","boards","tokens","center","choose","draw","stop","guess","forbidden","score","next"].map(name => `games/doodledash-art/${name}.webp`);
+const DOODLEDASH_ART = ["stack","card","boards","tokens","center","center3","choose","draw","stop","guess","guess3","forbidden","score","next"].map(name => `games/doodledash-art/${name}.webp`);
 const CERBERUS_ART = ["board","difficulty","heroes","rage","hunt","captured","side","actioncard","cards","targets","boats","peek","finalboard","circles","places1","places2","effects"].map(name => `games/cerberus-art/${name}.webp`);
 const THUNDERROAD_ART = ["board","hazards","tokens","crew","first","dash","commands","arc","terrain","hazardtypes","slam","shoot","damage","newtile","finish","chopper","ic-move"].map(name => `games/thunderroad-art/${name}.webp`);
 const TOYSHOP_ART = ["start","setup","register","deck","types","place","noplace","shop","coins","nocoins","counter","next","collection","majority","tie","final"].map(name => `games/toyshop-art/${name}.webp`);
