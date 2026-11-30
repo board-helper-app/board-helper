@@ -1,6 +1,6 @@
 // Offline cache for the phone version: the app's own files only.
 // Service workers run only over HTTPS (or on localhost), so offline mode needs the app hosted on HTTPS.
-const CACHE = "nastolki-v145";
+const CACHE = "nastolki-v146";
 const FONTS = ["onest-cyrillic-400", "onest-latin-400", "onest-cyrillic-500", "onest-latin-500", "onest-cyrillic-600", "onest-latin-600",
   "onest-cyrillic-700", "onest-latin-700", "unbounded-cyrillic-600", "unbounded-latin-600", "unbounded-cyrillic-700", "unbounded-latin-700"]
   .map(f => `fonts/${f}-normal.woff2`);
@@ -25,7 +25,7 @@ const DOODLEDASH_ART = ["stack","card","boards","tokens","center","center3","cho
 const CERBERUS_ART = ["board","difficulty","heroes","rage","hunt","captured","side","actioncard","cards","targets","boats","peek","finalboard","circles","places1","places2","effects"].map(name => `games/cerberus-art/${name}.webp`);
 const THUNDERROAD_ART = ["board","hazards","tokens","crew","first","dash","commands","arc","terrain","hazardtypes","slam","shoot","damage","newtile","finish","chopper","ic-move"].map(name => `games/thunderroad-art/${name}.webp`);
 const TOYSHOP_ART = ["start","setup","register","deck","types","place","noplace","shop","coins","nocoins","counter","next","collection","majority","tie","final"].map(name => `games/toyshop-art/${name}.webp`);
-const CATINBOX_ART = ["deck","board","research","observe","hypothesis","declare","red","offcolor","trick","paradox","bonus","two","first","board23","hypothesis3"].map(name => `games/catinbox-art/${name}.webp`);
+const CATINBOX_ART = ["deck","board","research","observe","hypothesis","hypothesis3","declare","red","offcolor","trick","paradox","bonus","first","two"].map(name => `games/catinbox-art/${name}.webp`);
 const SHELL = [...SQUARE_COVERS, ...TACO_ART, ...FASTRACK_ART, ...IKI_ART, ...SPLENDORDUEL_ART, ...CATINBOX_ART, ...TOYSHOP_ART, ...OUTFOXED_ART, ...THUNDERROAD_ART, ...CERBERUS_ART, ...DOODLEDASH_ART, ...KOROVA_ART, ...HOTSTREAK_ART, ...QUORIDOR_ART, ...DRAGONS_ART, ...CHEESE_ART, ...BIGWALK_ART, ...JACKAL_ART, ...THEGANG_ART, ...TOYBATTLE_ART, ...RIBBIT_ART, ...DOBBLE_ART, "./", "index.html", "styles.css", "manifest.webmanifest", "fonts/fonts.css", ...FONTS,
   "js/util.js", "js/sync.js", "js/store.js", "js/cloud.js", "js/voice.js", "js/assets.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "js/speech.js", "js/wheel.js", "js/rules.js", "js/app.js",
   ...["shuffle","deal","advanced","market","sanctuaries","tableau","explore","find","choose-sanctuary","scoring","last-round","wonders","cover","decks","card","biomes","quest","scoring-icons","original-sanctuaries","sanct-biome","phases","example"].map(name => `games/faraway-art/${name}.webp`),

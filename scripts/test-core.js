@@ -2399,8 +2399,11 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
   });
   t("cat in the box: every picture is in the repository and in the offline cache", () => {
     const html = [G.cover, ...[2, 3, 4, 5].flatMap(n => [...BH.setupSteps(sess(n)).map(s => s.art), ...BH.stagesOf(G, cx(n), 1, n).map(p => p.art)]), ...G.rules.map(r => r.art || "")].join("");
+    assert.strictEqual(G.terms.hypothesis.art(cx(2)), "");
+    assert.match(G.terms.hypothesis.art(cx(3)), /hypothesis3\.webp/);
+    assert.match(G.terms.hypothesis.art(cx(4)), /hypothesis\.webp/);
     const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
-    assert.strictEqual(srcs.length, 16);
+    assert.strictEqual(srcs.length, 15);
     const list = (sw.match(/const CATINBOX_ART = \[([^\]]*)\]/) || [])[1] || "";
     for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
       assert.ok(src.includes("covers/") ? sw.includes(`"catinbox"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
