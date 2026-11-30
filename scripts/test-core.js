@@ -2117,7 +2117,7 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     const ids = s => BH.setupSteps(s).map(x => x.id);
     assert.match(BH.setupSteps(sess(3)).find(x => x.id === "board").text, /3 жетона \[\*«30\/60»\*\|t3060\]/);
     assert.match(BH.setupSteps(sess(2)).find(x => x.id === "board").text, /для 2 игроков/);
-    assert.match(BH.setupSteps(sess(3)).find(x => x.id === "players").text, /\*8\* монов/);
+    assert.match(BH.plainText(BH.setupSteps(sess(3)).find(x => x.id === "players").text), /8 монов/);
     assert.ok(!ids(sess(3)).some(id => ["city", "boats", "persons", "newchars", "duel"].includes(id)));
     for (const id of ["city", "boats", "persons", "newchars", "fire"]) assert.ok(ids(sess(3, ["akebono"])).includes(id), id);
     assert.ok(ids(sess(2)).includes("duel") && !ids(sess(2)).includes("first"));
@@ -2624,3 +2624,26 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
   });
   console.log(`charts: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
+
+t("bundled inline icons retain readable words and legacy Faraway icons", () => {
+  const app = fs.readFileSync(path.join(__dirname, "../app/js/app.js"), "utf8");
+  const fragment = app.slice(app.indexOf("  const fmtStep ="), app.indexOf("  const stepsHTML ="));
+  assert.ok(fragment.length > 0);
+  const render = vm.runInNewContext(fragment + "\nfmtStep;", { BH, esc: BH.esc });
+  const local = render("*1* {rice|мешок риса} и [на покое|retire]", "iki");
+  assert.match(local, /games\/iki-art\/ic-rice\.webp/);
+  assert.match(local, /мешок<\/span> риса/);
+  assert.match(local, /data-term="retire"/);
+  assert.doesNotMatch(local, /undefined|data-asset=/);
+  assert.match(render("{clue|подсказку}", "faraway"), /data-asset="faraway\/ic-clue@icon"/);
+  assert.strictEqual(render("{rice|мешок риса}", null), "мешок риса");
+  assert.strictEqual(BH.plainText("*1* {rice|мешок риса}"), "1 мешок риса");
+});
+t("all bundled IKI inline icons are available offline", () => {
+  const icons = BH.game("iki").inlineIcons, sw = fs.readFileSync(path.join(__dirname,"../app/sw.js"),"utf8");
+  assert.strictEqual(Object.keys(icons).length, 11);
+  for (const [name, src] of Object.entries(icons)) {
+    assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
+    assert.ok(sw.includes('"ic-' + name + '"'), name);
+  }
+});

@@ -1,0 +1,365 @@
+{
+  "version": "0.58.0",
+  "approved": "2026-11-30",
+  "sourceDirectory": "sources/iki-approved-v2",
+  "outputDirectory": "app/games/iki-art",
+  "quality": 92,
+  "scenes": [
+    {
+      "key": "board",
+      "file": "panels/board.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "6ee94c3b2b7481c51e7462becf950761f47077b222975383debb7556a44dc9a6",
+      "sha256": "944d7c3abd3fdc1846c93d2d4c8926fcdaa62038fb201b88b92cf35f15575d99",
+      "bytes": 461122,
+      "caption": "ПОЛЕ И КАЛЕНДАРЬ. Выберите сторону поля по числу игроков"
+    },
+    {
+      "key": "tokens",
+      "file": "panels/tokens.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "70c7690f20dde7f80e131a091fdef3e3b0cfd814775ce42d680e470f7b1395d4",
+      "sha256": "7c3f53750033a877e470fae7eb77054c18c8f99d54963f0a2d9ab29d95479f92",
+      "bytes": 136560,
+      "caption": "РЫБА, ТРУБКИ И ТАБАК. С «Акебоно» ещё по 1 каждого вида — на реку Остальные сезоны — рубашкой вверх"
+    },
+    {
+      "key": "buildings",
+      "file": "panels/buildings.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "82007bcae86052a62e0e479e4f7a7a9667ec1f0452f0347a500edcf3bf2bff6f",
+      "sha256": "3b40be2c604cf531bcd411600d8c427a5d94f2d498bc347ab375f4a7da312fae",
+      "bytes": 155684,
+      "caption": "ВЫБЕРИТЕ 6 ЗДАНИЙ. «Акебоно»: не больше 2 постоянных способностей Их обозначает свиток на карте"
+    },
+    {
+      "key": "cards",
+      "file": "panels/cards.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "982451e91341048ebdf342cc92b4b385f1ece0800f90162118feceebe32a36f9",
+      "sha256": "fe9746ef64f05c8af0e9083dbfced32498c76ed0368bb99e1203193e83369217",
+      "bytes": 144334,
+      "caption": "КОЛОДЫ ПЕРСОНАЖЕЙ. В колоде «Акебоно» весна сверху, зима снизу"
+    },
+    {
+      "key": "supply",
+      "file": "panels/supply.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "0911d5bc5a19206abd1eae793a422266de6e4e994f52b2762080f2d3b13e3e00",
+      "sha256": "420b45d065c543f2299a633bc823d3397821b49fc2a933d1722191d425d8f2cb",
+      "bytes": 112130,
+      "caption": "ОБЩИЙ ЗАПАС. Особые жетоны тоже положите рядом с полем"
+    },
+    {
+      "key": "player",
+      "file": "panels/player.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "3813bd2451e4107e9371a6fc5b6f7a5beae056ed61525cc6c15d079f7f8e27ad",
+      "sha256": "ccbe7c19fc77f24ce60d601229f03376c8a3ce4f8bcdc2ac7bea7abbdc9134be",
+      "bytes": 119880,
+      "caption": "СВОЙ ЦВЕТ И РЕСУРСЫ. Сандалии, Икизама и Кобун — на планшет С «Акебоно» — ещё 2 моряка и маркер торговли"
+    },
+    {
+      "key": "markers",
+      "file": "panels/markers.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "ac5b5ba25c0f4c943152892eda35aa201ea28cbb71de72ccb25a2257e40eb82f",
+      "sha256": "47ff6c19f22a7b3d4d336a2f17975579373530b9462e111ae763330da5d5a8d6",
+      "bytes": 110482,
+      "caption": "ОЯКАТА И МАРКЕРЫ. Огнеупорность: маркер первого игрока сверху"
+    },
+    {
+      "key": "start",
+      "file": "panels/start.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "731a2a26b4496932c914e1eef28aa410df9521ddf0988ee9fd0b673bebdb9068",
+      "sha256": "1fd4ff256c7500f1d983e73c76c4fe23dcd24570b12c5d6b4dafe883e5e93269",
+      "bytes": 138414,
+      "caption": "СТАРТОВЫЕ ПЕРСОНАЖИ. База: 4 карты · «Акебоно»: пары, игроков + 1"
+    },
+    {
+      "key": "ikizama",
+      "file": "panels/ikizama.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "8dd2d8063761aef8c343c84a4c4bb6a58ca97f7e586a4b5c62273f1de6bd7954",
+      "sha256": "8a8b65ec3eb5190912b1fb7f4413953a2f78bbbbfbccd15a8b532510aba9a25d",
+      "bytes": 113120,
+      "caption": "ОБРАЗ ЖИЗНИ. Число определяет движение Ояката Деление 1–4: без дохода и найма, +1 мон"
+    },
+    {
+      "key": "hire",
+      "file": "panels/hire.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "9aea5b7758dfa69a1575669ec1feef649c6e82457f88b30460b262864af1f907",
+      "sha256": "3b6dce5dde878958f2a623d2d334aa53380673140dd8b74a7d525b3bd79dc4b2",
+      "bytes": 130802,
+      "caption": "ДОХОД ИЛИ НАЙМ. Найм: оплатите карту и доплату за комнату Поставьте Кобун на нижний уровень опыта"
+    },
+    {
+      "key": "move",
+      "file": "panels/move.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "64ec1d9099138ed121531fc762c6c800134d7c602bbf55dea03c24aca4cd2a98",
+      "sha256": "5d10dcd30a3573f93caaf6843ffbd32b1182ca69cd9881598def507ef0924964",
+      "bytes": 140854,
+      "caption": "ДВИЖЕНИЕ И СДЕЛКИ. Лавка и/или один персонаж над ней Чужой персонаж: +1 опыт; свой — без опыта"
+    },
+    {
+      "key": "payday",
+      "file": "panels/payday.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "9e7ce7962e4a38715cd166ae1cc20ae61d2cdb73fda46ac0f3fc94f6520c8f6e",
+      "sha256": "18d23433837e62fef65090acda0fe9039e41b85c097a3ec79a02a720c0073aeb",
+      "bytes": 112730,
+      "caption": "ДЕНЬ ПЛАТЫ. В конце месяцев 3, 6, 9 и 12 Персонажей на покое и Кобун на зданиях не кормят"
+    },
+    {
+      "key": "fire",
+      "file": "panels/fire.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "e8c33bc61d3701026cb0d57b7c0339aefbd0baf03872a25a20b3fce620df66fd",
+      "sha256": "96c535ad35862a4620d464ea0cd739d07fe515e2c581d980c755200c3f218d4c",
+      "bytes": 146826,
+      "caption": "ПОЖАР. Огнеупорность не меньше силы — огонь потушен Пожары: месяцы 5, 8 и 11"
+    },
+    {
+      "key": "newyear",
+      "file": "panels/newyear.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "3bdf18e6d7a2147e546884823235ae0d1b9deb790a4a314f7db76dea1a8f50e7",
+      "sha256": "4b511fc993dcf52390b70e7edd4b0f3d6a0a35761305dc947c0e1e672afb3695",
+      "bytes": 147460,
+      "caption": "ПРАЗДНИК НОВОГО ГОДА. Ояката — на любое свободное место улицы Затем сделка по обычным правилам"
+    },
+    {
+      "key": "scoring",
+      "file": "panels/scoring.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "0af6c4893804580ff6fc640cb04bc05680cbfed4bc36d1227e1f782f126f930b",
+      "sha256": "a7a1e867eebdf18bf03eb001cdbc83c8e4bd3bf72c644994cd9ea8fc79a2ed4f",
+      "bytes": 141762,
+      "caption": "ПОДСЧЁТ ИКИ. С «Акебоно» добавьте Ики известных личностей"
+    },
+    {
+      "key": "duel",
+      "file": "panels/duel.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "329a7ecac2071097c1115a76408e6fcf5416ec283f28ffc4f67d1c86b4ad720e",
+      "sha256": "363caa3af4a6d4d2461db684a990104e6a41d642fee72662241436839ff11696",
+      "bytes": 145202,
+      "caption": "ВАРИАНТ ДЛЯ ДВОИХ. В каждой Нагайе — 3 комнаты Солнце и Луна по очереди кладут нейтральную карту"
+    },
+    {
+      "key": "city",
+      "file": "panels/city.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "d99cb0664a04912abc8fcd151e7f7bcbd9e93e6b63849bbd4f2c01ce811213b2",
+      "sha256": "5487f5844a70e4870009e5356cad58bcc4f3592c103f726d46b9cc4d970916c6",
+      "bytes": 153648,
+      "caption": "ГОРОДСКОЕ ПОЛЕ. Поле разместите у магазина риса"
+    },
+    {
+      "key": "river",
+      "file": "panels/river.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "5b9ffedd2f4c18e3ac416ae5c186992f458369329642a9818a22a0b9da7abae8",
+      "sha256": "5f5034389c5288bde44cc3e940a20e63ff8a51b924e08ecbb8afa7740b89cfab",
+      "bytes": 150930,
+      "caption": "ПОДГОТОВЬТЕ ЛОДКИ. Лодки 1–6 — на берег по номерам, сторона случайная"
+    },
+    {
+      "key": "persons",
+      "file": "panels/persons.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "084ecb35f658d346a7a573adcf1791bfe47c530c57566ad82f87761ecb3279fd",
+      "sha256": "3da80964e8697716a1e9ff2cdd929a09436f851b5f03ce6293bf889f9b278d05",
+      "bytes": 146600,
+      "caption": "ИЗВЕСТНЫЕ ЛИЧНОСТИ. Весенние карты откройте Остальные — в коробку; с паромом 5B — в колоду"
+    },
+    {
+      "key": "newchars",
+      "file": "panels/newchars.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "db48c3541a41c49be4eee6e10b20ebbe7354c4b9f34f69ee65bc78874012881e",
+      "sha256": "c04aca98a75fccd4b9a2f5bc8a778601610fa4d74ba3d7a2a198634b092bc2dc",
+      "bytes": 142624,
+      "caption": "НОВЫЕ ПЕРСОНАЖИ. Из каждой пары уберите одну карту в коробку"
+    },
+    {
+      "key": "boats",
+      "file": "panels/boats.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "cfa8a10fbfb599450634eab2d5811e6f88e32269c8c9ea621e128c408290ae90",
+      "sha256": "ee7db9f1f30cbbd9e88a0e2958c81922f6f0ec62109f3c8b5a1269e69a74b341",
+      "bytes": 146068,
+      "caption": "ПОСТРОЙТЕ ЛОДКУ. У игрока может быть не больше 2 лодок"
+    },
+    {
+      "key": "bridge",
+      "file": "panels/bridge.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "f5ed2ea063d6b8895ca76c9d7415d7ffd26352b14052dc3be3836477ea4ef11b",
+      "sha256": "b02bc842abd6bde4ea455392a2f7ae19920bc536eda63dc4fc45577c2bd00e0c",
+      "bytes": 142906,
+      "caption": "МОСТ НИХОНБАСИ. Активировали чужую лодку — владельцу +1 торговли"
+    },
+    {
+      "key": "trade",
+      "file": "panels/trade.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "a82c39848d89d4bf2fdb28edb81b292f0957192d683d098754e464b45c690385",
+      "sha256": "481431088d9fc4bc14d96cf8487b1b6e1fc991f4e8a1cee984b00876d14ba6ce",
+      "bytes": 127626,
+      "caption": "ШКАЛА ТОРГОВЛИ. Награды накапливаются"
+    },
+    {
+      "key": "elder",
+      "file": "panels/elder.png",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "a1b156ca038521e6809e4a730ea85e3975ff5a501a20c74aaaaa00c8a7e4f277",
+      "sha256": "c17983bbad05a811a7e274134a78c9a7387f8b987324c759376baeee852222cd",
+      "bytes": 143488,
+      "caption": "СТАРЕЙШИНА · ДЛЯ ДВОИХ. Число шагов — с открытого блока Нейтральные персонажи опыт не получают"
+    }
+  ],
+  "icons": [
+    {
+      "key": "ic-mon",
+      "file": "assets/mon.png",
+      "width": 65,
+      "height": 65,
+      "sourceSha256": "e07391db069d7ba46121b3699e4b8ee90869cd4e50fade79aea5fbafa51bc7ac",
+      "sha256": "ce59ba296f5933914f056e129128e13338e1ce6d44d744e560e4915bc42fea46",
+      "bytes": 5706
+    },
+    {
+      "key": "ic-rice",
+      "file": "assets/rice.png",
+      "width": 31,
+      "height": 52,
+      "sourceSha256": "e699d3e6f5c28b274c92d6811319e253d722c56a8d35b627c79c5e575ca23777",
+      "sha256": "d3d4230db7efa06a9ebee4180ef026f28501388878605cc4a4360d9b7a40a5d1",
+      "bytes": 2842
+    },
+    {
+      "key": "ic-sandals",
+      "file": "assets/sandals.png",
+      "width": 73,
+      "height": 73,
+      "sourceSha256": "1692d83508456b91ca3d548fa4c0dc857f2f206ef4b55aab78a1e807369dbdd8",
+      "sha256": "8d99f310b82a386d3c1d5d64fcc2220c84b1930078ee5628df3aff34c36aaca9",
+      "bytes": 8636
+    },
+    {
+      "key": "ic-wood",
+      "file": "assets/wood.png",
+      "width": 55,
+      "height": 48,
+      "sourceSha256": "65163e7f789b35194aa12de946a63d940c6c8c60a670a583b2f88594f534090c",
+      "sha256": "488439d2af960b08d29f2cbefd08e54cf3dd747d49e96178c16c31bc286756a2",
+      "bytes": 4278
+    },
+    {
+      "key": "ic-koban",
+      "file": "assets/koban.png",
+      "width": 58,
+      "height": 106,
+      "sourceSha256": "9461cfed1948e4f53d75109b23b3bda9062a90c07972048b06fbd521e757622a",
+      "sha256": "9427b138f9c12437bf5db6ae83324c8580d1e130e4509f8077846b7f07e3f6bf",
+      "bytes": 8082
+    },
+    {
+      "key": "ic-oyakata",
+      "file": "assets/oyakata.png",
+      "width": 54,
+      "height": 96,
+      "sourceSha256": "4ef746f5464198f7917d684751339e60e9043a0a1d7b3ee9260a1c2b34bead4e",
+      "sha256": "a5ba225fff9db33c48289892a4ce178427e8fde8b832d4db4219f4c559a689d6",
+      "bytes": 3794
+    },
+    {
+      "key": "ic-ikizama",
+      "file": "assets/ikizama.png",
+      "width": 49,
+      "height": 79,
+      "sourceSha256": "11c211a2aa90b6184b239f9a3a5966efba454440227a4725927405efd72c01c1",
+      "sha256": "5e530cd56f30ce5412bc267ef6ab744d949e851ed4df6a9e1908a64a7520dca1",
+      "bytes": 3904
+    },
+    {
+      "key": "ic-kobun",
+      "file": "assets/kobun.png",
+      "width": 44,
+      "height": 79,
+      "sourceSha256": "34483a6082408679160eb2028db9f6d4220a1f73b95c49d73f8e5ae82b1507c3",
+      "sha256": "22b857196823a8903cc6daf445c929aea957760744353beb1a4e5dd945339da0",
+      "bytes": 3342
+    },
+    {
+      "key": "ic-fireproof",
+      "file": "assets/fireproof.png",
+      "width": 51,
+      "height": 51,
+      "sourceSha256": "a07862a44439e6a49e65ae3554239e70d18634cb9821487a756ddde815e1ed3b",
+      "sha256": "9738827e5323cedec3648246e664ce9d68a11b8018ed4254ad350cf6ba312289",
+      "bytes": 3306
+    },
+    {
+      "key": "ic-iki",
+      "file": "assets/iki.png",
+      "width": 39,
+      "height": 39,
+      "sourceSha256": "14d882f3ed96f1f53b1268bed4f5104d0ec823a2648292f80d43dfa795385e94",
+      "sha256": "e441f5cfb5b82422b131f641e0987e79c604ca6cef26426c1aa75091e5646064",
+      "bytes": 3408
+    },
+    {
+      "key": "ic-trading",
+      "file": "assets/trading.png",
+      "width": 162,
+      "height": 159,
+      "sourceSha256": "706c4134a017cb16afa962d2648d9f00c006754abbed06fd13ff751d7c6e0149",
+      "sha256": "9a191a18be2d70ff841f30e7efa390dd5c1bcf247be51950e1a99ce459ef4fbd",
+      "bytes": 30348
+    }
+  ],
+  "references": [
+    "https://cosmodrome.games/catalog/for_company/iki/",
+    "https://cosmodrome.games/catalog/for_company/iki-akebono-dopolnenie/",
+    "https://sorryweare.fr/fr/edo-vous-attend/"
+  ],
+  "cover": {
+    "file": "cover-official-square.png",
+    "output": "app/games/covers/iki.webp",
+    "width": 512,
+    "height": 512,
+    "quality": 95,
+    "sourceSha256": "70696a28a0d40cfe72a584967fa4cbf4e1f4e729325649dec00f5997adf5fa33",
+    "sha256": "7c227e5f3a32ba8e9246d2df9c16781c7279aa824c3eb713f17e2e7226a6d2b3",
+    "sourceURL": "https://cosmodrome.games/upload/iblock/beb/beb45347894a15ec8668d57e6f5400de.jpg"
+  }
+}

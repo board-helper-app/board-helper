@@ -820,6 +820,10 @@ body:has(.setup-screen.tight) .topbar{display:none}
 .ic-inline{display:inline-block;vertical-align:-.32em;line-height:1}
 .ic-inline img.a-icon{height:1.45em;width:auto;display:block}
 .ic-inline.has-img{background:none}
+/* Local symbols supplement words; multiword labels remain wrappable. */
+.ic-word{white-space:nowrap}
+.ic-local{display:inline-flex;vertical-align:-.23em;width:1.18em;height:1.18em;padding:.07em;margin:0 .18em 0 .08em;background:#faf6ed;border:1px solid #d3be92;border-radius:50%;align-items:center;justify-content:center}
+.ic-local img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
 .setup-text .ph-steps{font-size:16px;margin-top:6px}
 .end-how ol b{font-weight:700}
 /* a cooperative game: vaults and alarms as pips, the cards of a heist, the heists so far, the hand rankings */
