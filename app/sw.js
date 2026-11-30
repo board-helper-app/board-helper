@@ -1,6 +1,6 @@
 // Offline cache for the phone version: the app's own files only.
 // Service workers run only over HTTPS (or on localhost), so offline mode needs the app hosted on HTTPS.
-const CACHE = "nastolki-v146";
+const CACHE = "nastolki-v147";
 const FONTS = ["onest-cyrillic-400", "onest-latin-400", "onest-cyrillic-500", "onest-latin-500", "onest-cyrillic-600", "onest-latin-600",
   "onest-cyrillic-700", "onest-latin-700", "unbounded-cyrillic-600", "unbounded-latin-600", "unbounded-cyrillic-700", "unbounded-latin-700"]
   .map(f => `fonts/${f}-normal.woff2`);
@@ -37,8 +37,42 @@ const SHELL = [...SQUARE_COVERS, ...TACO_ART, ...FASTRACK_ART, ...IKI_ART, ...SP
   ...["board","teams","solo-8","solo-12","shot","hit","line","goal","round-points"].map(name => `games/crokinole-art/${name}.webp`),
   "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "icons/boardhelper-192.png", "icons/boardhelper-512.png", "icons/boardhelper-maskable-512.png", "icons/boardhelper-apple-180.png"];
 
+// A temporary CDN failure should not cancel the rest of the offline download.
+async function fetchForOffline(url) {
+  const request = new Request(url, { cache: "reload" });
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    let response;
+    try {
+      response = await fetch(request);
+    } catch (error) {
+      if (attempt === 3) throw error;
+    }
+    if (response) {
+      if (response.ok) return response;
+      const temporary = response.status === 429 || response.status >= 500;
+      if (!temporary || attempt === 3) throw new Error(`Offline download failed: ${url} (HTTP ${response.status})`);
+    }
+    await new Promise(resolve => setTimeout(resolve, 750 * attempt));
+  }
+}
+
+async function installOffline() {
+  const cache = await caches.open(CACHE);
+  let next = 0;
+  async function download() {
+    while (next < SHELL.length) {
+      const url = SHELL[next++];
+      await cache.put(url, await fetchForOffline(url));
+    }
+  }
+  // Limit concurrent requests, and keep the previous active worker until all
+  // files have been verified and written to the new cache.
+  await Promise.all(Array.from({ length: 6 }, download));
+  await self.skipWaiting();
+}
+
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
+  e.waitUntil(installOffline());
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => /^nastolki-v\d+$/.test(k) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
