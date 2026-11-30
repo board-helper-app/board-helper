@@ -1275,7 +1275,9 @@
     // nobody leads a round in a game where everyone plays at once (Dobble): no «Начинает» tile
     const r = s.rounds.length, leaderId = BH.leaderAt(s, r), leader = g.rounds.leader === false ? null : BH.player(leaderId);
     const ctx = BH.ctxOf(s), tot = BH.totals(s), st = BH.standings(s), target = BH.targetOf(g, ctx), count = BH.roundsOf(g, ctx);
-    const top = st.length && st[0].total > 0 ? st[0].total : null;
+    // the leader is marked once there is something to lead: the most points above 0 — or, where the fewest win (Корова 006),
+    // the fewest once a round is written, 0 included
+    const top = st.length && (BH.lowerWinsOf(s) ? s.rounds.length > 0 : st[0].total > 0) ? st[0].total : null;
     const last = s.rounds[r - 1];
     // after a round the best come first (seating order among equal scores); before the first round — the seating order;
     // a pair is one row with one score
@@ -2116,7 +2118,7 @@
   function sidesSheetHTML() {
     const s = BH.session(sheet.sid), g = BH.game(s.gameId), ctx = BH.ctxOf(s), Z = g.sideScore, max = Z.discs(ctx);
     const idx = sheet.index !== null ? sheet.index : s.rounds.length, sides = BH.sidesOf(s), res = sidesResult(s, g);
-    const leader = BH.player(BH.leaderAt(s, idx));
+    const leader = g.rounds && g.rounds.leader === false ? null : BH.player(BH.leaderAt(s, idx));   // a game without a leader (everybody plays at once): none in the title
     const body = sides.map((sd, i) => {
       const e = sheet.entries[sd[0]], ps = sd.map(id => BH.player(id) || { name: "?", color: "#888" });
       const used = Z.zones.reduce((a, z) => a + (e.counts[z.z] || 0), 0), typed = e.manual !== null && e.manual !== "";
@@ -2768,7 +2770,7 @@
     const idx = sheet.index !== null ? sheet.index : s.rounds.length;
     const results = s.players.map(id => entryResult(g, s, sheet.entries[id]));
     const warns = g.calc && g.calc.roundWarnings ? g.calc.roundWarnings(results, s.players.map(id => sheet.entries[id].sel), ctx) : [];
-    const leader = BH.player(BH.leaderAt(s, idx));
+    const leader = g.rounds && g.rounds.leader === false ? null : BH.player(BH.leaderAt(s, idx));   // a game without a leader (everybody plays at once): none in the title
     // the player after the open one (the first when none is open): the left button of the foot
     const nextUp = g.calc ? (sheet.open ? s.players[s.players.indexOf(sheet.open) + 1] : s.players[0]) : null;
     const body = s.players.map((id, i) => {
@@ -2808,7 +2810,7 @@
       <div class="sheet-head"><div class="sheet-t"><h2 id="sheet-h">${sheet.index !== null ? "Исправить раунд " + (idx + 1) : "Раунд " + (idx + 1)}</h2>${leader ? `<span class="mi accent">${BH.avatar(leader, "xs")}<span>${esc((g.rounds.leaderLabel || "Начинает") + ": " + leader.name)}</span></span>` : ""}</div>
         <div class="row" style="gap:4px">${sheet.index !== null ? `<button class="icon-btn danger-ic" data-act="delete-round" aria-label="Удалить раунд" title="Удалить раунд">${I.trash}</button>` : ""}<button class="icon-btn" data-act="close-sheet" aria-label="Закрыть">${I.x}</button></div></div>
       <div class="sheet-body">
-        ${g.calc ? `<p class="small muted">${esc((typeof g.calc.hint === "function" ? g.calc.hint(ctx) : g.calc.hint) || "Отметьте карты — очки посчитаются. Или впишите число справа.")}</p>` : `<p class="small muted">Впишите очки каждого игрока за раунд.</p>`}
+        ${g.calc ? `<p class="small muted">${esc((typeof g.calc.hint === "function" ? g.calc.hint(ctx) : g.calc.hint) || "Отметьте карты — очки посчитаются. Или впишите число справа.")}</p>` : `<p class="small muted">${esc((typeof g.scoring.roundHint === "function" ? g.scoring.roundHint(ctx) : g.scoring.roundHint) || "Впишите очки каждого игрока за раунд.")}</p>`}
         ${body}
         ${warns.map(w => `<div class="note">${esc(w)}</div>`).join("")}
       </div>
@@ -3531,7 +3533,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.61.0";
+  BH.version = "0.62.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

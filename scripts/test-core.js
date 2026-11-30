@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -2787,6 +2787,66 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.match(sw, /"games\/doodledash\.js"/); assert.match(fs.readFileSync(path.join(__dirname, "../app/index.html"), "utf8"), /games\/doodledash\.js/);
   });
   console.log(`doodledash: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+{
+  // «Корова 006» (6 nimmt! / Take 5, Стиль Жизни): docs/rules-check.md, section «Корова 006»; pages 1–2 of the book
+  const G = BH.game("korova"), before = passed;
+  const ids = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
+  const sess = (n, opts) => ({ gameId: "korova", players: ids.slice(0, n), exp: [], opts: opts || {}, rounds: [], setupDone: {} });
+  const cx = (n, o) => BH.ctxOf(sess(n, o));
+  t("korova p.1: 2–10 players, 8+; 104 cards, the heads by rank — 5s: 2, 10s: 3, doubles: 5, 55: 7, the rest: 1 (171 in all)", () => {
+    assert.strictEqual(G.players.min, 2); assert.strictEqual(G.players.max, 10); assert.strictEqual(G.age, "8+");
+    const h = BH.korovaHeads;
+    assert.strictEqual([1, 5, 10, 11, 15, 20, 22, 55, 77, 100, 104].map(h).join(), "1,2,3,5,2,3,5,7,5,3,1");
+    let sum = 0; for (let n = 1; n <= 104; n++) sum += h(n); assert.strictEqual(sum, 171);
+    assert.ok(!BH.firstOf(G, sess(4)), "everybody plays at once — no first player"); assert.strictEqual(G.rounds.leader, false);
+  });
+  t("korova pp.1–2: the deal — 10 cards each and 4 rows; the tactical variant (2–4 only): cards 1 to 10 × players + 4, picked in turn", () => {
+    const txt = (n, o) => BH.setupSteps(sess(n, o)).map(x => x.text).join(" ");
+    assert.match(txt(5), /раздайте всем по \*10\*/); assert.match(txt(5), /Ещё \*4\* карточки выложите лицом вверх/); assert.match(txt(5), /отложите до следующего раунда/);
+    assert.match(txt(3, { tactic: true }), /с \*1\* по \*34\*/); assert.match(txt(4, { tactic: true }), /с \*1\* по \*44\*/); assert.match(txt(3, { tactic: true }), /Оставшиеся на столе \*4\* карточки/);
+    assert.match(txt(5, { tactic: true }), /раздайте всем по \*10\*/, "five players — no tactical variant");
+    const opt = G.options.find(o => o.id === "tactic"); assert.ok(opt.when(cx(4)) && !opt.when(cx(5)));
+  });
+  t("korova p.1: a turn — choose, reveal together, the lowest first; the four rules; a round is 10 turns, then all 104 cards again", () => {
+    const st = BH.stagesOf(G, cx(4), 0, 0), r = st.map(p => p.steps.join(" ")).join(" | ");
+    assert.strictEqual(st.map(p => p.short).join(), "Выбор,Ряды");
+    assert.match(r, /рубашкой вверх/); assert.match(r, /переворачивают одновременно/); assert.match(r, /номер меньше всех/);
+    assert.match(r, /\[шестой\|sixth\]/); assert.match(r, /\[забери любой ряд\|lowest\]/); assert.match(r, /в руку их брать нельзя/);
+    const after = G.rounds.after(cx(4), 1).join(" ");
+    assert.match(after, /\*10\* ходов/); assert.match(after, /\*104\* карточки/); assert.match(after, /\*66\*/);
+    assert.match(G.rounds.after(cx(3, { tactic: true }), 1).join(" "), /с \*1\* по \*34\*/);
+    assert.ok(!/(^|[^а-яё])(набрал|забрал|сыграл|положил|выбрал)([^а-яё]|$)/i.test(BH.plainText(r + after)), "neutral, without -л");
+  });
+  t("korova p.1: the game ends once someone has 66 or more; the fewest points wins; the book says nothing of a tie", () => {
+    assert.strictEqual(G.scoring.target, 66); assert.ok(G.scoring.lowerWins); assert.ok(!G.scoring.tieShare);
+    const s = sess(3); s.status = "playing";
+    s.rounds.push({ scores: { a: 20, b: 30, c: 10 } }); assert.strictEqual(BH.checkEnd(s).over, false);
+    s.rounds.push({ scores: { a: 10, b: 36, c: 15 } });
+    const e = BH.checkEnd(s); assert.strictEqual(e.over, true, "b: 66"); assert.strictEqual(e.winners.join(), "c", "the fewest: c with 25");
+    s.rounds[1] = { scores: { a: 5, b: 36, c: 15 } }; assert.strictEqual(BH.checkEnd(s).tie, true, "a and c both 25");
+    assert.match(G.scoring.roundHint, /голов коров/);
+  });
+  t("korova: rules, groups, questions refer to real sections; pages 1–2", () => {
+    const rid = new Set(G.rules.map(r => r.id));
+    for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(rid.has(id), "group " + id);
+    for (const gr of G.faqGroups) for (const id of gr.refs) assert.ok(rid.has(id), "faq group " + id);
+    for (const f of G.faq) { assert.ok(rid.has(f.ref), "faq ref " + f.ref); if (f.src) assert.ok(BH.FAQ_SRC[f.src], f.src); }
+    assert.ok(G.rules.every(r => r.page >= 1 && r.page <= 2));
+    const grouped = G.ruleGroups.flatMap(gr => gr.ids); for (const id of rid) assert.strictEqual(grouped.filter(x => x === id).length, 1, "rule in one group: " + id);
+    assert.ok(BH.searchRules(G, "шестая корова").slice(0, 3).some(h => /правил|шест/i.test((h.title || "") + (h.q || ""))));
+  });
+  t("korova: every picture is in the repository and in the offline cache", () => {
+    const html = [G.cover, ...BH.setupSteps(sess(4)).map(s => s.art), ...BH.setupSteps(sess(3, { tactic: true })).map(s => s.art), ...BH.stagesOf(G, cx(4), 0, 0).map(p => p.art || ""),
+      ...G.rules.map(r => r.art || ""), ...Object.values(G.terms).map(tm => tm.art || "")].join("");
+    const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+    assert.strictEqual(srcs.length, 11);
+    const list = (sw.match(/const KOROVA_ART = \[([^\]]*)\]/) || [])[1] || "";
+    for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
+      assert.ok(src.includes("covers/") ? sw.includes(`"korova"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
+    assert.match(sw, /"games\/korova\.js"/); assert.match(fs.readFileSync(path.join(__dirname, "../app/index.html"), "utf8"), /games\/korova\.js/);
+  });
+  console.log(`korova: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   // the statistics charts (js/charts.js): the numbers behind the pictures
