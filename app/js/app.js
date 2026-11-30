@@ -311,7 +311,7 @@
     const faces = list => list.slice(0, 3).map(p => BH.avatar(p, "sm")).join("") + (list.length > 3 ? `<span class="more">+${list.length - 3}</span>` : "");
     const names = list => esc(list.map(p => p.name).join(", "));
     return `<div class="sl-people">
-      ${w.length ? `<span class="sl-win" title="${coop ? TW.win : w.length > 1 ? "Ничья" : "Победа"}: ${names(w)}">${IC.trophy}<span class="faces">${faces(w)}</span></span>` : ""}
+      ${w.length ? `<span class="sl-win" title="${coop ? TW.win : w.length > 1 && !BH.manyWin(s) ? "Ничья" : "Победа"}: ${names(w)}">${IC.trophy}<span class="faces">${faces(w)}</span></span>` : ""}
       ${rest.length ? `<span class="sl-rest" title="${finished ? (coop ? TW.lost : "Играли") : "За столом"}: ${names(rest)}">${IC.people}<span class="faces">${faces(rest)}</span></span>` : ""}
     </div>`;
   }
@@ -335,7 +335,7 @@
     const won = meId && s.winners.includes(meId);
     return `<a class="gcard" href="#/s/${esc(s.id)}">
       ${coverOf(g, "gcard-img")}
-      ${won ? `<span class="gcard-win" title="${BH.isTeam(g) ? BH.teamW(g).won : s.winners.length > 1 ? "Ничья — вы среди победителей" : "Вы победили"}">${IC.trophy}</span>` : ""}
+      ${won ? `<span class="gcard-win" title="${BH.isTeam(g) ? BH.teamW(g).won : s.winners.length > 1 && !BH.manyWin(s) ? "Ничья — вы среди победителей" : "Вы победили"}">${IC.trophy}</span>` : ""}
       <span class="gcard-t"><b>${esc(g ? g.name : s.gameId)}</b><span class="gcard-meta"><span>${IC.people}${s.players.length}</span><span>${IC.cal}${shortDate(s.created)}</span></span></span>
     </a>`;
   }
@@ -515,6 +515,14 @@
     if (g.players.only && !g.players.only.includes(n)) return `«${g.name}»: играют ${g.teams ? g.players.only.map(k => (k === 4 ? "4 — двумя парами" : `${k} игрока`)).join(" или ") : `${g.players.only.join(" или ")} игрока`}`;
     return "";
   }
+  // the result of a game played before: a way to end with several winners (Цербер: the boat) needs at least `min` of them
+  // marked; apart from draftProblem, which is about the players — this one only holds the save button
+  function draftResultProblem() {
+    const g = BH.game(draft.gameId);
+    if (!g || !draftPast() || !BH.isRace(g) || !draft.raceHow) return "";
+    const gl = BH.raceGoals(g, { opts: draft.opts || {}, players: draft.players, exp: draft.exp || [] }).find(x => x.how === draft.raceHow);
+    return gl && gl.many && draft.winners.filter(id => draft.players.includes(id)).length < gl.min ? `${gl.chip}: отметьте, ${gl.ask.replace(/\?$/, "").toLowerCase()}` : "";
+  }
   function pickDraftGame(id) {
     if (draft.gameId !== id) {
       const last = lastSessionFor(id);
@@ -637,11 +645,11 @@
       const teamGoal = BH.isTeamRace(g) && goal;
       if (BH.isTeamRace(g)) resultSec = step2("result", "Итог", teamGoal ? esc((teamGoal.win ? BH.teamW(g).won : BH.teamW(g).lost) + ": " + teamGoal.chip) : "Итог — по желанию",
         `<p class="small muted">Чем кончилась партия?</p><div class="chips" style="margin-top:8px">${goals.map(x => howChip(x.how, x.chip)).join("")}</div>`, !!how);
-      else resultSec = step2("result", "Итог", wn.length ? "Победа: " + esc(wn.map(id => (BH.player(id) || { name: "?" }).name).join(", ")) : counting ? esc(how === outHow ? O.chip : sc.count.chip) : "Победитель — по желанию",
+      else resultSec = step2("result", "Итог", wn.length ? "Победа: " + esc(wn.map(id => (BH.player(id) || { name: "?" }).name).join(", ")) : counting ? esc(how === outHow ? O.chip : sc.count.chip) : goal && goal.many ? esc(goal.chip) : "Победитель — по желанию",
         (ask ? `<p class="small muted">Чем кончилась партия?</p>
         <div class="chips" style="margin-top:8px">${goals.map(x => howChip(x.how, x.chip)).join("")}${outHow ? howChip(outHow, O.chip) : ""}${countHow ? howChip(countHow, sc.count.chip) : ""}</div>` : "")
         + (counting ? outSec + (O && how === outHow && !draft.raceOut ? "" : raceRowsHTML(draftCounted(g), g, "counts", draft.raceCounts || {}, "draft-race-count") + `<div id="race-draft-res">${raceDraftResHTML(g)}</div>`)
-          : `<div class="label" style="margin:12px 0 6px">${ask && goal ? esc(goal.ask) : "Победитель"}</div><div class="chips">${chips(draft.players)}</div>`), wn.length > 0 || !!how);
+          : `<div class="label" style="margin:12px 0 6px">${ask && goal ? esc(goal.ask) : "Победитель"}</div>${goal && goal.many ? `<p class="small muted" style="margin:-2px 0 8px">${esc(goal.text)}</p>` : ""}<div class="chips">${chips(draft.players)}</div>`), (wn.length > 0 || !!how) && !draftResultProblem());
     } else if (past && g && cnt && g.teams && g.teams({ players: cnt, opt: () => false, has: () => false, exp: new Set() }) && cnt === 4) {
       const pairs = [[draft.players[0], draft.players[2]], [draft.players[1], draft.players[3]]];
       const nm = sd => sd.map(id => (BH.player(id) || { name: "?" }).name).join(" и ");
@@ -679,7 +687,7 @@
         <div class="chips">${draft.players.map(id => { const p = BH.player(id) || { name: "?" }; return `<button class="chip" data-act="draft-winner" data-id="${id}" aria-pressed="${draft.winners.includes(id)}">${esc(p.name)}</button>`; }).join("")}</div>${padNote}`, draft.winners.length > 0 || scored > 0);
     }
 
-    const problem = draftProblem();
+    const problem = draftProblem() || draftResultProblem();
     const label = draft.editId ? "Сохранить" : past ? "Записать сыгранную партию" : "Создать партию";
     const back = draft.editId ? backLink("#/s/" + draft.editId + "/setup", "Подготовка") : backToOrigin("Отмена");
     return `<div class="stack">
@@ -1251,7 +1259,7 @@
     const dots = list => `<span class="pod-dots" role="img" aria-label="${esc(list.map(col).filter(Boolean).map(c => c.name).join(", "))}">${list.map(col).filter(Boolean).map(c => `<i style="background:${c.hex}" title="${esc(c.name)}"></i>`).join("")}</span>`;
     const podium = P && r.podium ? `<div class="pod-done">${r.podium.map((c, i) => col(c) ? `<span class="mi"><i class="pod-dot" style="background:${col(c).hex}"></i><span>${esc(col(c).name)} +${P.steps[i].points}</span></span>` : "").join("")}</div>` : "";
     const team = BH.isTeamRace(g) && (w.length > 0 || !!r.how), TW = BH.teamW(g), lost = team && !w.length;
-    const sum = `${team ? winCard(esc(lost ? TW.lost : TW.won), `<p class="win-s">${esc(how)}</p>`, lost) : winCard(w.length ? "Победа: " + esc(w.map(p => p.name).join(" и ")) : "Партия окончена", `<p class="win-s">${esc(how)}</p>`)}
+    const sum = `${team ? winCard(esc(lost ? TW.lost : TW.won), `<p class="win-s">${esc(how)}</p>`, lost) : winCard(w.length ? "Победа: " + esc(w.length > 2 ? w.slice(0, -1).map(p => p.name).join(", ") + " и " + w[w.length - 1].name : w.map(p => p.name).join(" и ")) : gl && gl.nobody ? esc(gl.nobody) : "Партия окончена", `<p class="win-s">${esc(how)}</p>`)}
       <section class="panel"><h2 style="margin-bottom:6px">Итог</h2>${podium ? `<div class="label" style="margin:4px 0 6px">${esc(P.done)}</div>${podium}` : ""}
         ${counts || cups ? `<div class="scroll-x"><table class="tbl race-tbl"><thead><tr><th>Игрок</th>${goals ? `<th>${esc(P.cardWord)}</th>` : ""}${cups ? "<th>Корзинки</th>" : ""}${counts ? `<th>${esc((sc.count && sc.count.word) || "Кокосы")}</th>` : ""}</tr></thead><tbody>${order.map(id => { const p = BH.player(id) || { name: "?", color: "#888" }; return `<tr><td><span class="race-who">${BH.avatar(p, "sm")}<b>${esc(p.name)}</b>${s.winners.includes(id) ? `<span class="won">${IC.trophy}</span>` : ""}</span></td>${goals ? `<td>${goals[id] ? dots(goals[id]) : "—"}</td>` : ""}${cups ? `<td class="num">${num(cups, id)}</td>` : ""}${counts ? `<td class="num">${num(counts, id)}</td>` : ""}</tr>`; }).join("")}</tbody></table></div>`
           : `<div class="list">${order.map(id => { const p = BH.player(id) || { name: "?", color: "#888" }; return `<a class="item" href="#/players/${esc(id)}">${BH.avatar(p, "sm")}<div class="t"><b>${esc(p.name)}</b></div>${s.winners.includes(id) ? `<span class="won">${IC.trophy}</span>` : ""}</a>`; }).join("")}</div>`}
@@ -2069,7 +2077,7 @@
     if (dialog) {
       overlayRoot.innerHTML = `<div class="overlay" data-act="overlay-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlg-h" style="max-width:460px">
         <div class="sheet-head"><h2 id="dlg-h">${esc(dialog.title)}</h2></div>
-        <div class="sheet-body">${dialog.html || `<p>${esc(dialog.text)}</p>`}${dialog.choices ? `<div class="list dlg-choices">${dialog.choices.map((c, i) => `<button type="button" class="item dlg-choice" data-act="dlg-choice" data-i="${i}" aria-pressed="${!!c.current}">${c.n !== undefined ? `<span class="dlg-n">${esc(c.n)}</span>` : ""}<div class="t"><b>${esc(c.label)}</b>${c.sub ? `<span class="small muted">${esc(c.sub)}</span>` : ""}${c.hint ? `<span class="dlg-hint">${fmtStep(c.hint)}</span>` : ""}</div>${c.current ? `<span class="pick-on" title="Сейчас">${I.check}</span>` : ""}</button>`).join("")}</div>` : ""}</div>
+        <div class="sheet-body">${dialog.html || `<p>${esc(dialog.text)}</p>`}${dialog.choices ? `<div class="list dlg-choices">${dialog.choices.map((c, i) => `<button type="button" class="item dlg-choice" data-act="dlg-choice" data-i="${i}" aria-pressed="${!!c.current}">${c.n !== undefined ? `<span class="dlg-n">${esc(c.n)}</span>` : ""}<div class="t"><b>${esc(c.label)}</b>${c.sub ? `<span class="small muted">${esc(c.sub)}</span>` : ""}${c.hint ? `<span class="dlg-hint">${fmtStep(c.hint)}</span>` : ""}</div>${c.current ? `<span class="pick-on" title="${dialog.multi ? "Отмечен" : "Сейчас"}">${I.check}</span>` : ""}</button>`).join("")}</div>` : ""}</div>
         <div class="sheet-foot" style="flex-direction:column">${dialog.buttons.map((b, i) => `<button class="btn ${b.primary ? "primary" : b.danger ? "danger" : ""} big block" data-act="dlg" data-i="${i}">${esc(b.label)}</button>`).join("")}</div>
       </div></div>`;
       const f = overlayRoot.querySelector(".btn.primary") || overlayRoot.querySelector(".btn"); if (f) f.focus();
@@ -2316,6 +2324,19 @@
     const sc = g.scoring, goals = BH.raceGoals(g, s);
     const who = (gl, back) => ({ title: gl.ask, text: gl.text + (!back && sc.count ? " " + sc.count.hint : ""),
       choices: s.players.map(id => ({ label: pname(id), run: () => { const c = fresh(s); closeDialog(); c.race = { how: gl.how }; finish(c, [id]); } })) });
+    // several winners one way (Цербер: everyone in the boat): each tap marks or unmarks a player, then «Записать»
+    const many = (gl, picked) => {
+      // after a mark the focus stays on that player, not on «Записать»
+      const again = i => { openDialog(many(gl, picked)); const el = overlayRoot.querySelectorAll('[data-act="dlg-choice"]')[i]; if (el) el.focus(); };
+      return { title: gl.ask, text: gl.text, multi: true, choices: s.players.map((id, i) => ({ label: pname(id), current: picked.includes(id),
+          run: () => { picked = picked.includes(id) ? picked.filter(x => x !== id) : [...picked, id]; again(i); } })),
+        buttons: [
+          { label: "Записать", primary: true, run: () => {
+            if (picked.length < gl.min) { BH.toast(gl.min === 1 ? "Отметьте хотя бы одного игрока" : `Отметьте не меньше ${gl.min}`); return; }
+            const c = fresh(s); closeDialog(); c.race = { how: gl.how }; finish(c, s.players.filter(id => picked.includes(id))); } },
+          ...(goals.length > 1 ? [{ label: "Назад", run: () => { dialog = null; openRaceEnd(s); } }] : []),
+          { label: "Продолжить игру", run: closeDialog }] };
+    };
     // a cooperative race: one tap on the way it ended writes the result of the whole table
     if (BH.isTeamRace(g)) {
       openDialog({ title: sc.endAsk || "Как закончилась партия?", text: sc.endText || "",
@@ -2332,6 +2353,7 @@
         { label: "Удалить партию", danger: true, run: () => confirmDelete(s) }] });
       return;
     }
+    if (goals.length === 1 && goals[0].many) { openDialog(many(goals[0], [])); return; }
     if (goals.length === 1) {
       openDialog(Object.assign(who(goals[0]), { buttons: [...countBtn,
         { label: "Продолжить игру", primary: true, run: closeDialog },
@@ -2339,7 +2361,7 @@
       return;
     }
     openDialog({ title: sc.endAsk || "Как закончилась партия?", text: sc.endText || "",
-      choices: goals.map(gl => ({ label: gl.chip, run: () => { dialog = null; openDialog(Object.assign(who(gl, true), { buttons: [
+      choices: goals.map(gl => ({ label: gl.chip, run: () => { dialog = null; if (gl.many) { openDialog(many(gl, [])); return; } openDialog(Object.assign(who(gl, true), { buttons: [
         { label: "Назад", run: () => { dialog = null; openRaceEnd(s); } },
         { label: "Продолжить игру", primary: true, run: closeDialog }] })); } })),
       buttons: [...countBtn,
@@ -2862,10 +2884,12 @@
         render(); break;
       }
       case "draft-coop": draft.coop = draft.coop === el.dataset.v ? null : el.dataset.v; render(); break;
-      // a race has one winner
+      // a race has one winner — unless the way it ended has several (goal.many: Цербер, everyone in the boat)
       case "draft-one-mini": draft.mini = draft.mini === el.dataset.v ? null : el.dataset.v; draft.winners = []; render(); break;
       case "draft-one-win": draft.winners = draft.winners.includes(el.dataset.id) ? [] : [el.dataset.id]; render(); break;
-      case "draft-race-winner": draft.winners = draft.winners.includes(el.dataset.id) ? [] : [el.dataset.id]; render(); break;
+      case "draft-race-winner": { const g0 = BH.game(draft.gameId), id = el.dataset.id, on = draft.winners.includes(id);
+        const gl = g0 && BH.raceGoals(g0, { opts: draft.opts || {}, players: draft.players, exp: draft.exp || [] }).find(x => x.how === draft.raceHow);
+        draft.winners = gl && gl.many ? (on ? draft.winners.filter(x => x !== id) : [...draft.winners, id]) : on ? [] : [id]; render(); break; }
       case "draft-race-how": draft.raceHow = draft.raceHow === el.dataset.v ? null : el.dataset.v; draft.winners = []; draft.raceEnder = null; draft.raceOut = null; render(); break;
       // who took the third mousetrap (День сырка): out of the count
       case "draft-race-out": draft.raceOut = draft.raceOut === el.dataset.id ? null : el.dataset.id; draft.winners = []; render(); break;
@@ -3459,7 +3483,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.59.2";
+  BH.version = "0.60.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

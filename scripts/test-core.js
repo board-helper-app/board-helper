@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -2638,6 +2638,78 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
       assert.ok(src.includes("covers/") ? sw.includes(`"thunderroad"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
   });
   console.log(`thunderroad: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+{
+  // «Цербер» (Cerberus, Эврикус): docs/rules-check.md, section «Цербер»; pages 1–8 of the Russian book
+  const G = BH.game("cerberus"), before = passed;
+  const sess = n => ({ gameId: "cerberus", players: ["a", "b", "c", "d", "e", "f", "g"].slice(0, n), exp: [], opts: {}, rounds: [], setupDone: {} });
+  const cx = n => BH.ctxOf(sess(n));
+  const term = (id, n) => { const t = G.terms[id]; return typeof t.text === "function" ? t.text(n ? cx(n) : null) : t.text; };
+  t("cerberus p.1: 3–7 players, 10+; the board, Cerberus in his den, the boats face down, the heroes at the Gates of Hell, the die on the rage track", () => {
+    assert.strictEqual(G.players.min, 3); assert.strictEqual(G.players.max, 7); assert.strictEqual(G.age, "10+");
+    const txt = n => BH.setupSteps(sess(n)).map(x => x.text).join(" ");
+    assert.match(txt(4), /стартовый участок, \*2\* любых промежуточных и \[финальный\|finalboard\]/); assert.match(txt(4), /Лишний промежуточный уберите в коробку/); assert.match(txt(4), /\[Логово Цербера\|den\]/);
+    assert.match(txt(4), /Перемешайте \*3\* \[лодки\|boat\] и положите рубашкой вверх/); assert.match(txt(4), /\[Врата ада\|gates\] и берёт \*4\* \[карты действий\|action\] своего цвета/);
+    assert.match(txt(4), /для \*4\* игроков, цифрой \*3\* вверх; 4–6 сделают игру сложнее/); assert.match(txt(3), /для \*3\* игроков, цифрой \*5\* вверх; 6 сделает игру сложнее/);
+    assert.match(txt(4), /Оставшиеся фишки героев/); assert.doesNotMatch(txt(7), /Оставшиеся фишки/);
+    assert.match(txt(4), /Отдельно перемешайте \[карты поддержки\|survival\] и \[карты коварства\|betrayal\]/);
+    assert.match(G.first.hint, /самый добрый/); assert.match(G.first.hint, /по часовой стрелке/);
+    assert.match(term("difficulty", 4), /выше 3/); assert.match(term("difficulty", 3), /начинает с \*5\*/); assert.match(term("difficulty"), /\*10\*/);
+  });
+  t("cerberus pp.3–6: a turn in four stages — the action card, one support or betrayal card, the spaces and the boat, the end and the hunt", () => {
+    const st = BH.stagesOf(G, cx(4), 0, 0), r = st.map(p => p.steps.join(" ")).join(" | ");
+    assert.strictEqual(st.map(p => p.short).join(), "Карта,Бонус,Поле,Конец");
+    assert.match(r, /Разыграй \*1\* \[карту действия\|action\]/); assert.match(r, /Если заплатить нечем, этот эффект выбрать нельзя/);
+    assert.match(r, /можешь сыграть \*одну\* \[карту поддержки\|survival\]/); assert.match(r, /\*одну\* \[карту коварства\|betrayal\]/);
+    assert.match(r, /Фишка \*остановилась\* на \[клетке с эффектом\|effectspace\]/); assert.match(r, /открой ближайшую \[лодку\|boat\]/);
+    assert.match(r, /последней клетке \[шкалы ярости\|rage\] — начинается \[охота\|hunt\]/);
+    assert.ok(!/(^|[^а-яё])(дошёл|остановился|прошёл|поймал|встал)([^а-яё]|$)/i.test(BH.plainText(r)), "neutral, without -л about the player");
+  });
+  t("cerberus p.6: several players win — everyone in the boat, or everyone on Cerberus' side (or nobody); both ends are kept", () => {
+    assert.ok(BH.isRace(G) && !BH.isTeam(G));
+    const goals = BH.raceGoals(G, sess(4));
+    assert.strictEqual(goals.map(x => x.how).join(), "boat,cerberus");
+    assert.ok(goals.every(x => x.many)); assert.strictEqual(goals[0].min, 1); assert.strictEqual(goals[1].min, 0); assert.strictEqual(goals[1].nobody, "Победа Цербера");
+    assert.ok(!BH.raceGoals(BH.game("thunderroad"), sess(3)).some(x => x.many), "other races keep one winner");
+    for (const how of ["boat", "cerberus"]) {
+      const n = BH._normalize({ players: [{ id: "a1", name: "Аня" }, { id: "b2", name: "Боря" }, { id: "c3", name: "Ева" }], sessions: [{ id: "s1", gameId: "cerberus", players: ["a1", "b2", "c3"], status: "finished", created: 1, rounds: [], winners: ["a1", "b2"], race: { how } }] });
+      assert.strictEqual((n.sessions[0].race || {}).how, how, how); assert.strictEqual(n.sessions[0].winners.join(), "a1,b2");
+    }
+    const end = G.scoring.end().join(" ");
+    assert.match(end, /в лодке побеждают/); assert.match(end, /меньше, чем мест в открытой лодке/); assert.match(end, /Пойманные последним ходом на сторону Цербера не переходят/);
+  });
+  t("cerberus pp.4–6: the terms say what the book says — the hunt, the capture, Cerberus' side, the boat", () => {
+    assert.match(term("hunt"), /только в конце хода/); assert.match(term("hunt"), /\+1 \(не больше 8\)/);
+    assert.match(term("captured"), /порядок выбирает действующий игрок/); assert.match(term("captured"), /на предыдущую/); assert.match(term("captured"), /кубик сдвигают на клетку вперёд/);
+    assert.match(term("side"), /\*2\* — если вас поймали на \[Вратах ада\|gates\] или раньше, \*1\* — после Врат/); assert.match(term("side"), /Сбросьте все карты поддержки/);
+    assert.match(term("dark"), /два героя, пойманные последними, сразу проигрывают/);
+    assert.match(term("finalboard"), /сразу проигрывает/); assert.match(term("seat"), /мест нет — фишка останавливается на клетке перед лодкой/i);
+    assert.match(term("cost"), /не ниже \*3\*/); assert.match(term("speed", 3), /цифрой \*5\*/); assert.match(term("rage", 5), /для \*5\* игроков/);
+    assert.match(term("effectspace"), /Цербер эффекты клеток не выполняет/); assert.match(term("bridge"), /рвётся/);
+  });
+  t("cerberus: rules, groups, questions refer to real sections; pages 1–8; search finds the words of the book", () => {
+    const rid = new Set(G.rules.map(r => r.id));
+    for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(rid.has(id), "group " + id);
+    for (const gr of G.faqGroups) for (const id of gr.refs) assert.ok(rid.has(id), "faq group " + id);
+    for (const f of G.faq) assert.ok(rid.has(f.ref), "faq ref " + f.ref);
+    assert.ok(G.rules.every(r => r.page >= 1 && r.page <= 8));
+    const grouped = G.ruleGroups.flatMap(gr => gr.ids); for (const id of rid) assert.strictEqual(grouped.filter(x => x === id).length, 1, "rule in one group: " + id);
+    for (const c of ["Жертва", "Фаворитизм", "Эгоизм", "Беспринципность", "Отчаяние", "Высокомерие", "Малодушие"]) assert.match(G.rules.find(r => r.id === "survivalcards").body, new RegExp(c));
+    for (const c of ["Засада", "Предательство", "Расправа", "Вредительство", "Вероломство", "Уловка"]) assert.match(G.rules.find(r => r.id === "betrayalcards").body, new RegExp(c));
+    assert.ok(BH.searchRules(G, "охота").slice(0, 3).some(h => /Охота/i.test(h.title || h.q || "")));
+    assert.ok(BH.searchRules(G, "лодка").slice(0, 4).some(h => /лодк|Спасение/i.test((h.title || "") + (h.q || ""))));
+  });
+  t("cerberus: every picture is in the repository and in the offline cache", () => {
+    const html = [G.cover, ...BH.setupSteps(sess(4)).map(s => s.art), G.rounds.art, ...BH.stagesOf(G, cx(4), 0, 0).map(p => p.art || ""), ...G.rules.map(r => r.art || ""),
+      ...Object.values(G.terms).map(t => t.art || "")].join("");
+    const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+    assert.strictEqual(srcs.length, 18);
+    const list = (sw.match(/const CERBERUS_ART = \[([^\]]*)\]/) || [])[1] || "";
+    for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
+      assert.ok(src.includes("covers/") ? sw.includes(`"cerberus"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
+    assert.match(sw, /"games\/cerberus\.js"/); assert.match(fs.readFileSync(path.join(__dirname, "../app/index.html"), "utf8"), /games\/cerberus\.js/);
+  });
+  console.log(`cerberus: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   // the statistics charts (js/charts.js): the numbers behind the pictures

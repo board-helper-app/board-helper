@@ -235,8 +235,14 @@
   BH.raceGoals = (g, s) => {
     const sc = (g && g.scoring) || {}, n = BH.raceGoal(g, s), val = v => (typeof v === "function" ? v(n) : v);
     const list = sc.goals || [{ how: sc.goalHow || "goal", chip: sc.goalChip, ask: sc.goalAsk, text: sc.goalText, done: sc.goalDone }];
-    return list.map(x => Object.assign({ how: x.how, chip: val(x.chip) || "", ask: val(x.ask) || "Победитель", text: val(x.text) || "", done: val(x.done) || "" }, x.win !== undefined ? { win: !!x.win } : {}));
+    // many: several players win this way (Цербер: everyone in the boat, everyone on Cerberus' side), at least `min` of them;
+    // nobody: the result when none is marked (Cerberus alone)
+    return list.map(x => Object.assign({ how: x.how, chip: val(x.chip) || "", ask: val(x.ask) || "Победитель", text: val(x.text) || "", done: val(x.done) || "" },
+      x.win !== undefined ? { win: !!x.win } : {}, x.many ? { many: true, min: x.min || 0, nobody: val(x.nobody) || "" } : {}));
   };
+  // several winners by the way the race ended (Цербер: the boat, Cerberus' side) — a shared result, not a tie
+  BH.manyWin = s => { const g = s && BH.game(s.gameId), how = s && s.race && s.race.how;
+    return !!(how && BH.isRace(g) && ((g.scoring && g.scoring.goals) || []).some(x => x.how === how && x.many)); };
   // equal counts: the game's rule — «last»: the one of them who played last wins (Coconuts); «ender»: the one who ended
   // the game loses (Toy Battle, two players) — the winner is the other one; picked: the player chosen for the question
   BH.raceTieWinner = (count, top, picked) => {
