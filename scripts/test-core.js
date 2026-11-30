@@ -2803,16 +2803,16 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
   });
   t("korova pp.1–2: the deal — 10 cards each and 4 rows; the tactical variant (2–4 only): cards 1 to 10 × players + 4, picked in turn", () => {
     const txt = (n, o) => BH.setupSteps(sess(n, o)).map(x => x.text).join(" ");
-    assert.match(txt(5), /раздайте всем по \*10\*/); assert.match(txt(5), /Ещё \*4\* карточки выложите лицом вверх/); assert.match(txt(5), /отложите до следующего раунда/);
-    assert.match(txt(3, { tactic: true }), /с \*1\* по \*34\*/); assert.match(txt(4, { tactic: true }), /с \*1\* по \*44\*/); assert.match(txt(3, { tactic: true }), /Оставшиеся на столе \*4\* карточки/);
+    assert.match(txt(5), /раздайте всем по \*10\*/); assert.match(txt(5), /Выложите ещё \*4\* карточки лицом вверх/); assert.match(txt(5), /отложите до следующего раунда/);
+    assert.match(txt(3, { tactic: true }), /с \*1\* по \*34\*/); assert.match(txt(4, { tactic: true }), /с \*1\* по \*44\*/); assert.match(txt(3, { tactic: true }), /На столе остались \*4\* карточки/);
     assert.match(txt(5, { tactic: true }), /раздайте всем по \*10\*/, "five players — no tactical variant");
     const opt = G.options.find(o => o.id === "tactic"); assert.ok(opt.when(cx(4)) && !opt.when(cx(5)));
   });
   t("korova p.1: a turn — choose, reveal together, the lowest first; the four rules; a round is 10 turns, then all 104 cards again", () => {
     const st = BH.stagesOf(G, cx(4), 0, 0), r = st.map(p => p.steps.join(" ")).join(" | ");
     assert.strictEqual(st.map(p => p.short).join(), "Выбор,Ряды");
-    assert.match(r, /рубашкой вверх/); assert.match(r, /переворачивают одновременно/); assert.match(r, /номер меньше всех/);
-    assert.match(r, /\[шестой\|sixth\]/); assert.match(r, /\[забери любой ряд\|lowest\]/); assert.match(r, /в руку их брать нельзя/);
+    assert.match(r, /рубашкой вверх/); assert.match(r, /переворачивают одновременно/); assert.match(r, /начиная с самой маленькой/);
+    assert.match(r, /\[шестая\|sixth\]/); assert.match(r, /\[забери любой ряд\|lowest\]/); assert.match(r, /не бери их в руку/);
     const after = G.rounds.after(cx(4), 1).join(" ");
     assert.match(after, /\*10\* ходов/); assert.match(after, /\*104\* карточки/); assert.match(after, /\*66\*/);
     assert.match(G.rounds.after(cx(3, { tactic: true }), 1).join(" "), /с \*1\* по \*34\*/);
@@ -2825,7 +2825,7 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     s.rounds.push({ scores: { a: 10, b: 36, c: 15 } });
     const e = BH.checkEnd(s); assert.strictEqual(e.over, true, "b: 66"); assert.strictEqual(e.winners.join(), "c", "the fewest: c with 25");
     s.rounds[1] = { scores: { a: 5, b: 36, c: 15 } }; assert.strictEqual(BH.checkEnd(s).tie, true, "a and c both 25");
-    assert.match(G.scoring.roundHint, /голов коров/);
+    assert.match(G.scoring.roundHint, /головы коров/);
   });
   t("korova: rules, groups, questions refer to real sections; pages 1–2", () => {
     const rid = new Set(G.rules.map(r => r.id));
