@@ -832,7 +832,7 @@
     const next = toWheel ? "дальше: " + esc(F.label.toLowerCase()) : last ? "к игре" : partEnd ? "дальше: " + esc(partNext.short.toLowerCase()) : "дальше";
     // in a part the name is long: no «готово N» (the green dots tell it); the line breaks only before «шаг N из M»
     const where = part ? `${esc(part.name)}&nbsp;· <span class="nw">шаг ${part.idx.indexOf(i) + 1} из ${part.idx.length}</span>`
-      : `Подготовка · шаг ${i + 1} из ${steps.length}${done ? `, готово ${done}` : ""}`;
+      : `Подготовка&nbsp;· <span class="nw">шаг ${i + 1} из ${steps.length}</span>${done ? `, готово ${done}` : ""}`;
     // a dot names its step as the head does: in a part, «шаг 1 из 3» of that part
     const dot = k => { const p = parts && parts.find(x => x.idx.includes(k)), n = p ? `${p.idx.indexOf(k) + 1} из ${p.idx.length}` : k + 1;
       return `<button type="button" class="${s.setupDone[steps[k].id] ? "done" : ""}" data-act="setup-go" data-i="${k}" aria-current="${k === i ? "step" : "false"}" aria-label="Шаг ${n}: ${esc(steps[k].title)}${s.setupDone[steps[k].id] ? ", готово" : ""}"></button>`; };
@@ -3444,7 +3444,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.58.0";
+  BH.version = "0.59.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -2541,6 +2541,93 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
       assert.ok(src.includes("covers/") ? sw.includes(`"outfoxed"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
   });
   console.log(`outfoxed: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+{
+  // «Дорога ярости: Вендетта» (Thunder Road: Vendetta, Hobby World): docs/rules-check.md, section «Дорога ярости: Вендетта»;
+  // pages 2–12 of the Russian book
+  const G = BH.game("thunderroad"), before = passed;
+  const sess = n => ({ gameId: "thunderroad", players: ["a", "b", "c", "d"].slice(0, n), exp: [], opts: {}, rounds: [], setupDone: {} });
+  const cx = n => BH.ctxOf(sess(n));
+  const round = n => BH.stagesOf(G, cx(n), 0, 0).map(p => p.title + ": " + p.steps.join(" ")).join(" | ");
+  const term = (id, n) => { const t = G.terms[id]; return typeof t.text === "function" ? t.text(n ? cx(n) : null) : t.text; };
+  t("thunderroad p.3–4: 2–4 players, 10+; the rear tile 1a or 1b, two more from the pile, the finish line by it; hazards; damage; 5 FX dice; the crews", () => {
+    assert.strictEqual(G.players.min, 2); assert.strictEqual(G.players.max, 4); assert.strictEqual(G.age, "10+"); assert.strictEqual(G.time, "30–75 мин");
+    const txt = n => BH.setupSteps(sess(n)).map(x => x.text).join(" ");
+    assert.match(txt(3), /«1а\. Автостоянка» или «1б\. Дорога к руинам»/); assert.match(txt(3), /Верхний положите перед задним — это средний, следующий — передний/);
+    assert.match(txt(3), /\[Жетон финиша\|finish\] положите у стопки/);
+    assert.match(txt(3), /по \*1\* лицом вниз в каждую \[ячейку опасности\|hazardspace\] трёх фрагментов/);
+    assert.match(txt(3), /На стартовом фрагменте — только в ячейки с числом \*3\*/); assert.match(txt(2), /с числом \*2\*/); assert.match(txt(4), /с числом \*4\*/);
+    assert.match(txt(3), /\[жетоны повреждений\|damage\] и положите стопкой лицом вниз/); assert.match(txt(3), /\*5\* \[кубиков спецэффектов\|fx\]/);
+    assert.match(txt(3), /\*3\* \[приборные панели\|dash\], \*3\* машины, \[вертолёт\|chopper\] и \*4\* \{move\|кубика перемещения\}/);
+    assert.match(txt(3), /Лишние цвета уберите в коробку/); assert.doesNotMatch(txt(4), /Лишние цвета/);
+    assert.match(txt(3), /\*сохраняют\* результат для первого раунда/); assert.match(txt(3), /сумма меньше всех, тот первый игрок/); assert.match(txt(3), /Меньшая сумма у нескольких — перебрасывают все/);
+    assert.match(txt(3), /Первый бросает \[кубик дороги\|roaddie\]/);
+    assert.match(G.first.hint, /меньше всех в сумме/); assert.match(G.first.hint, /сосед слева/);
+  });
+  t("thunderroad pp.8–11: a round of four stages — the die and the command, the move, the shot, the end of the turn", () => {
+    const st = BH.stagesOf(G, cx(3), 0, 0), r = round(3);
+    assert.strictEqual(st.map(p => p.short || p.title).join(), "Кубик,Езда,Огонь,Конец");
+    assert.match(r, /кроме первого, начинается с броска: все — \*4\*/); assert.match(r, /исправной\|operable\] машины, которая ещё не ехала; нет такой — в \[накат\|coast\]/);
+    assert.match(r, /\*Раз в раунд\* положи ещё кубик на \[команду\|command\]: она сработает \*до\* движения/);
+    assert.match(r, /из \[стартовой области\|startarea\] в ячейку \*заднего края\*/); assert.match(r, /тратит все очки кубика \(накат — ровно \*1\* ячейка\), каждый шаг — в \[передний сектор\|arc\]/);
+    assert.match(r, /\[столкновение\|slam\]/); assert.match(r, /Ехала только \[по дороге\|terrain\] с начала хода — можешь добавить все очки \[кубика дороги\|roaddie\]/);
+    assert.match(r, /на финальном — победа, иначе положи \[новый фрагмент\|newtile\]/);
+    assert.match(r, /В первом раунде не стреляют/); assert.match(r, /Можешь выстрелить/); assert.match(r, /Совпал размер — попадание: владелец цели/);
+    assert.match(r, /Второй жетон — машина \[неисправна\|inoperable\]/);
+    assert.match(r, /\[\*«Конец хода»\*\|dash\]/); assert.match(r, /\[вертолётом\|chopper\] \[уничтожены\|destroyed\] — даже твои/);
+    assert.match(r, /к соседу \*слева\*\. Раунд кончается, когда каждый сделал \*3\* хода/); assert.match(r, /передаёт \[кубик дороги\|roaddie\] соседу \*слева\*/);
+    assert.ok(!/(^|[^а-яё])(едь|доедь|едьте)([^а-яё]|$)/i.test(BH.plainText(r)), "no «едь»");
+    assert.ok(!/(^|[^а-яё])(въехал|ехал|съехал|выбыл|бросил)([^а-яё]|$)/i.test(BH.plainText(r)), "neutral, without -л");
+    assert.match(G.rounds.title, /ход/i, "the stages are one turn: the cycle goes back to the start of the turn");
+  });
+  t("thunderroad p.11: the finish line or the only gang with operable cars; nobody wins as a team; both ends are kept", () => {
+    assert.ok(BH.isRace(G) && !BH.isTeam(G) && !BH.isTeamRace(G));
+    assert.strictEqual(BH.raceGoals(G, sess(3)).map(x => x.how).join(), "finish,survivor");
+    const end = G.scoring.end().join(" ");
+    assert.match(end, /\[выбывает\|out\]/); assert.match(end, /передний фрагмент \[финальный\|final\]/); assert.match(end, /Вдвоём, пока все в игре, финальный — \*пятый\*/);
+    const all = BH.plainText([JSON.stringify(G.terms), G.scoring.end().join(" "), G.rules.map(x => x.body).join(" "), G.faq.map(f => f.q + " " + f.a).join(" ")].join(" "));
+    assert.ok(!/(^|[^а-яё])(выбыл|едь|едьте|доедь)([^а-яё]|$)/i.test(all), "neutral and standard verbs everywhere");
+    for (const how of ["finish", "survivor"]) {
+      const n = BH._normalize({ players: [{ id: "a1", name: "Аня" }, { id: "b2", name: "Боря" }], sessions: [{ id: "s1", gameId: "thunderroad", players: ["a1", "b2"], status: "finished", created: 1, rounds: [], winners: ["a1"], race: { how } }] });
+      assert.strictEqual((n.sessions[0].race || {}).how, how, how);
+    }
+  });
+  t("thunderroad p.11: the final tile — two players: the fifth; three or four: once a player is out", () => {
+    assert.match(term("final", 2), /пятый/); assert.doesNotMatch(term("final", 2), /Втроём|Если игрок выбывает/);
+    assert.match(term("final", 3), /Втроём и вчетвером: как только кто-то/); assert.doesNotMatch(term("final", 4), /пятый/);
+    assert.match(term("final"), /пятый/); assert.match(term("final"), /Втроём/);
+  });
+  t("thunderroad pp.6–12: the terms say what the book says — coasting, commands, slams, the shooting die, damage", () => {
+    assert.match(term("coast"), /ровно \*1\* ячейку/); assert.match(term("coast"), /не больше \*2\* раз/); assert.match(term("coast"), /Кубик дороги нельзя, стрелять можно/);
+    for (const c of ["Авиаудар \\(любой кубик\\)", "Нитро \\(1–3\\)", "Дрифт \\(3–5\\)", "Ремонт \\(6\\)"]) assert.match(term("command"), new RegExp(c));
+    assert.match(term("slam"), /\*один раз\* перебросить \*оба\* кубика/); assert.match(term("fx"), /верхняя \(2 грани\) или нижняя \(4 грани\)/);
+    assert.match(term("shootdie"), /В малую машину попадают 2 грани из 6, в среднюю — 3, в большую — 4/);
+    assert.match(term("terrain"), /Грязь — 2 очка; въехать можно и с последним очком/);
+    for (const d of ["Вмятина", "Занос", "Рикошет", "Ступор", "Прыжок"]) assert.match(term("damage"), new RegExp(d));
+    assert.match(term("inoperable"), /Новых повреждений она не получает/); assert.match(term("chopper"), /даже ваша/);
+    assert.match(term("hazardspace"), /где указано число игроков/);
+  });
+  t("thunderroad: rules, groups, questions refer to real sections; pages 2–12; search finds the words of the book", () => {
+    const rid = new Set(G.rules.map(r => r.id));
+    for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(rid.has(id), "group " + id);
+    for (const gr of G.faqGroups) for (const id of gr.refs) assert.ok(rid.has(id), "faq group " + id);
+    for (const f of G.faq) { assert.ok(rid.has(f.ref), "faq ref " + f.ref); if (f.src) assert.ok(BH.FAQ_SRC[f.src], f.src); }
+    assert.ok(G.rules.every(r => r.page >= 2 && r.page <= 12));
+    const grouped = G.ruleGroups.flatMap(gr => gr.ids); for (const id of rid) assert.strictEqual(grouped.filter(x => x === id).length, 1, "rule in one group: " + id);
+    assert.match(G.rules.find(r => r.id === "dice").body, /«L» — большая \(3\)/);
+    assert.ok(BH.searchRules(G, "накат").slice(0, 3).some(h => /Накат|кубика|Кубик дороги/i.test(h.title)));
+    assert.ok(BH.searchRules(G, "вертолёт уничтожает").slice(0, 4).some(h => /вертол|Препятств|Вертол/i.test(h.title + h.text)));
+  });
+  t("thunderroad: every picture is in the repository and in the offline cache", () => {
+    const html = [G.cover, ...BH.setupSteps(sess(3)).map(s => s.art), G.rounds.art, ...BH.stagesOf(G, cx(3), 0, 0).map(p => p.art || ""), ...G.rules.map(r => r.art || ""),
+      ...Object.values(G.terms).map(t => t.art || ""), ...Object.values(G.inlineIcons).map(s => `src="${s}"`)].join("");
+    const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+    assert.strictEqual(srcs.length, 18);
+    const list = (sw.match(/const THUNDERROAD_ART = \[([^\]]*)\]/) || [])[1] || "";
+    for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
+      assert.ok(src.includes("covers/") ? sw.includes(`"thunderroad"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
+  });
+  console.log(`thunderroad: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   // the statistics charts (js/charts.js): the numbers behind the pictures
