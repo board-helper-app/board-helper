@@ -2171,8 +2171,10 @@
     const entries = {};
     for (const id of s.players) {
       const d = editing && s.rounds[index].detail && s.rounds[index].detail[id];
-      entries[id] = d ? JSON.parse(JSON.stringify(d)) : { sel: { picks: {}, flags: {} }, manual: g.calc ? null : 0 };
-      if (editing && !d) entries[id].manual = s.rounds[index].scores[id] || 0;
+      // the field starts empty with a grey «0»: an empty field counts as 0, nothing to erase (the user, 01.12.2026)
+      entries[id] = d ? JSON.parse(JSON.stringify(d)) : { sel: { picks: {}, flags: {} }, manual: null };
+      if (editing && !d) entries[id].manual = s.rounds[index].scores[id] || null;
+      if (!g.calc && Number(entries[id].manual) === 0) entries[id].manual = null;
     }
     sheet = { sid: s.id, index: editing ? index : null, entries, open: g.calc ? s.players[0] : null };
     BH.clearToast();
@@ -3533,7 +3535,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.62.1";
+  BH.version = "0.62.2";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();
