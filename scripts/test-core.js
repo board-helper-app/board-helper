@@ -2196,6 +2196,12 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.match(st("persons"), /Остальные уберите в коробку, а с паромом 5B сложите колодой/); assert.match(st("newchars"), /из каждой пары уберите одного/);
     assert.match(st("tokens"), /лицом вверх/); assert.match(T(BH.setupSteps(sess(3)).find(x => x.id === "tokens").text), /лицом вниз на границы сезонов/);
   });
+  // the user, 30.11.2026: a retired Mounted Samurai at payday — his highest salary (p. 4, 8), the column when he retires
+  t("iki Akebono p. 9: the Mounted Samurai on retirement earns at payday, his column chosen when he retires", () => {
+    const f = G.faq.find(x => /Конный самурай на покое/.test(x.q));
+    assert.ok(f && f.ref === "payday"); assert.match(f.a, /9 Ики/); assert.match(f.a, /сразу, когда уходит на покой/); assert.match(f.a, /4 Ики/);
+    assert.ok(BH.searchRules(G, "конный самурай на покое заработок").slice(0, 3).some(h => /Конный самурай/.test(h.title || h.q || "")), "found by the question");
+  });
   t("iki: rules, groups, questions refer to real sections; pages 1–16 and of Akebono 1–12", () => {
     const ids = new Set(G.rules.map(r => r.id));
     for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(ids.has(id), "group " + id);

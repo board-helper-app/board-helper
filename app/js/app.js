@@ -354,8 +354,8 @@
     // most forgotten first), what we have never played. A much played game not played for a year stands on the first two:
     // the user wants it in «Чаще всего играем» too (20.11.2026)
     // «Давно не играли»: every game not played for a year; fewer than 10 — topped up with the next least recently played
-    // the number by the title: the games not played for a year, not the cards topped up (the user, 30.11.2026)
-    const now = Date.now(), forgotten = BH.forgotten(S().sessions, now, FORGOTTEN_DAYS, 10), nOld = forgotten.filter(x => now - x.last >= FORGOTTEN_DAYS * 864e5).length;
+    // the number by the title: the games on the shelf, 10 or more (the user, 30.11.2026)
+    const now = Date.now(), forgotten = BH.forgotten(S().sessions, now, FORGOTTEN_DAYS, 10);
     const ranked = gamesByPlays(), top = ranked.filter(x => x.n).slice(0, 10), shelf = ranked.filter(x => !x.n);
     const nGames = BH.games.length;
     return `<div class="stack home">
@@ -384,7 +384,7 @@
         <div class="hscroll">${top.map(x => gameCard(x.g, { count: x.n })).join("")}</div>
       </section>` : ""}
       ${forgotten.length ? `<section>
-        <div class="sec-h"><h2>Давно не играли</h2>${nOld ? `<span class="badge" title="Не играли больше года">${nOld}</span>` : ""}</div>
+        <div class="sec-h"><h2>Давно не играли</h2><span class="badge" title="Игр на полке">${forgotten.length}</span></div>
         <div class="hscroll">${forgotten.map(x => gameCard(x.g, { meta: esc(BH.agoText(x.last, now)) })).join("")}</div>
       </section>` : ""}
       <section>
@@ -3459,7 +3459,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.59.1";
+  BH.version = "0.59.2";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

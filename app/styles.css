@@ -1101,17 +1101,28 @@ a.st-hi:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .st-hi-v>span{min-width:0}
 .st-hi-v .avatar{flex:none}
 .st-hi-s{font-size:13px;color:var(--ink);opacity:.8}
-.st-games{display:grid;gap:4px;margin-top:6px}
-.st-game{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 6px;margin:0 -6px;border-radius:12px;color:inherit;text-decoration:none}
+.st-games{display:grid;margin-top:4px}
+.st-game{display:grid;gap:10px;padding:14px 8px;margin:0 -8px;border-radius:14px;color:inherit;text-decoration:none}
+.st-game+.st-game{border-top:1px solid var(--line);border-top-left-radius:0;border-top-right-radius:0}
 .st-game:hover,.st-game:focus-visible{background:var(--sunk)}
+.st-game:hover .st-cell,.st-game:focus-visible .st-cell{background:var(--surface)}
+.st-game:hover .st-cell.win,.st-game:focus-visible .st-cell.win{background:var(--win-soft)}
+.st-game-h{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center}
 .st-game-t{display:flex;flex-direction:column;gap:3px;min-width:0}
-.st-game-t b{overflow-wrap:break-word;line-height:1.25}
-.st-game-t small{color:var(--muted);font-size:12.5px}
-.st-game-t .ch-rate-bar{height:8px}
-.st-game-who{display:flex;align-items:flex-start;gap:5px;font-size:13px;font-weight:600;line-height:1.3}
-.st-game-who svg{flex:none;width:14px;height:14px;margin-top:1px;fill:none;stroke:var(--win);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.st-game-who.team svg{stroke:var(--muted)}
-.st-game-n{font-family:var(--f-display);font-weight:700;font-size:18px;min-width:28px;text-align:right;font-variant-numeric:tabular-nums}
+.st-game-t b{overflow-wrap:break-word;line-height:1.25;font-size:16px}
+.st-game-t small{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12.5px}
+.st-game-t small svg{flex:none;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.st-game-n{display:flex;flex-direction:column;align-items:flex-end;line-height:1}
+.st-game-n b{font-family:var(--f-display);font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
+.st-game-n small{margin-top:3px;font-size:11.5px;color:var(--muted)}
+.st-cells{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:5px}
+.st-cell{display:flex;flex-direction:column;gap:2px;min-width:0;padding:8px 8px;border-radius:10px;background:var(--sunk)}
+.st-cell.win{background:var(--win-soft)}
+.st-cell-l{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.25}
+.st-cell-l .avatar{flex:none}
+.st-cell-v{min-width:0;font-family:var(--f-display);font-size:14px;line-height:1.25;overflow-wrap:break-word}
+.st-cell.who .st-cell-v{font-family:inherit;font-weight:700;font-size:14.5px}
+.st-cell-s{font-size:12px;color:var(--ink);opacity:.75;line-height:1.25;overflow-wrap:anywhere}
 /* a word of the game to tap (docs/ui.md «Игровые слова»): it reads as the text around it, a dotted line under it says
    «tap me»; the window shows the picture and what the word means */
 .term{display:inline;font:inherit;color:inherit;background:none;border:0;margin:0;padding:2px 0;cursor:pointer;text-align:inherit;
