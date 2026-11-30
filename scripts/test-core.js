@@ -1476,6 +1476,10 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.deepStrictEqual([...f.map(x => x.g.id)], ["flip7", "zoo"], "the oldest first; the last game counts; a game going on now is played");
     assert.strictEqual(f[1].last, now - 100 * day);
     assert.strictEqual(BH.forgotten([{ gameId: "zoo", status: "finished", created: now - 89 * day }], now, 90).length, 0, "89 days is not forgotten yet");
+    // fill: fewer forgotten than that — topped up with the next least recently played; more — all the forgotten stay
+    assert.strictEqual(BH.forgotten(ses, now, 90, 3).map(x => x.g.id).join(), "flip7,zoo,faraway", "topped up to 3, the oldest first");
+    assert.strictEqual(BH.forgotten(ses, now, 90, 10).map(x => x.g.id).join(), "flip7,zoo,faraway", "no more games played than that — all of them, but not the one going on now");
+    assert.strictEqual(BH.forgotten(ses, now, 90, 1).map(x => x.g.id).join(), "flip7,zoo", "more forgotten than the fill — all of them");
   });
   t("forgotten games: «N месяцев назад», from a year on — «больше года назад», «больше N лет назад»", () => {
     assert.strictEqual(BH.agoText(now - 100 * day, now), "3 месяца назад");

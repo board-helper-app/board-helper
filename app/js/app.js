@@ -353,8 +353,10 @@
     // three shelves: what we play (the most played of all time first), what we have not played for more than a year (the
     // most forgotten first), what we have never played. A much played game not played for a year stands on the first two:
     // the user wants it in «Чаще всего играем» too (20.11.2026)
-    const now = Date.now(), forgottenAll = BH.forgotten(S().sessions, now, FORGOTTEN_DAYS);
-    const ranked = gamesByPlays(), top = ranked.filter(x => x.n).slice(0, 10), shelf = ranked.filter(x => !x.n), forgotten = forgottenAll.slice(0, 10);
+    // «Давно не играли»: every game not played for a year; fewer than 10 — topped up with the next least recently played
+    // the number by the title: the games not played for a year, not the cards topped up (the user, 30.11.2026)
+    const now = Date.now(), forgotten = BH.forgotten(S().sessions, now, FORGOTTEN_DAYS, 10), nOld = forgotten.filter(x => now - x.last >= FORGOTTEN_DAYS * 864e5).length;
+    const ranked = gamesByPlays(), top = ranked.filter(x => x.n).slice(0, 10), shelf = ranked.filter(x => !x.n);
     const nGames = BH.games.length;
     return `<div class="stack home">
       <a class="profile" href="#/players${me ? "/" + esc(me.id) : ""}">
@@ -382,7 +384,7 @@
         <div class="hscroll">${top.map(x => gameCard(x.g, { count: x.n })).join("")}</div>
       </section>` : ""}
       ${forgotten.length ? `<section>
-        <div class="sec-h"><h2>Давно не играли</h2><span class="badge" title="Не играли больше года">${forgottenAll.length}</span></div>
+        <div class="sec-h"><h2>Давно не играли</h2>${nOld ? `<span class="badge" title="Не играли больше года">${nOld}</span>` : ""}</div>
         <div class="hscroll">${forgotten.map(x => gameCard(x.g, { meta: esc(BH.agoText(x.last, now)) })).join("")}</div>
       </section>` : ""}
       <section>
@@ -1791,7 +1793,20 @@
       const g0 = statsGame ? BH.playerStats(p.id, fin).games[0] : null, best = g0 && g0.best !== null ? g0.best : null;   // one game: lowest wins where it should
       return { p, played: mine.length, wins, rate: mine.length ? wins / mine.length : 0, best };
     }).filter(x => x.played);
-    const byGame = BH.games.map(g => { const gs = fin.filter(s => s.gameId === g.id); return { g, n: gs.length, last: gs.reduce((m, s) => Math.max(m, BH.sessionDate(s) || 0), 0) }; }).filter(x => x.n);
+    // a row per game played: the games, the last one, who wins it most (in a cooperative game — the team's wins), the record
+    // score and the average game (the user found the count and the date alone dull, 30.11.2026)
+    const byGame = BH.games.map(g => { const gs = fin.filter(s => s.gameId === g.id);
+      if (!gs.length) return { n: 0 };
+      // only players still on the list; a cooperative race recorded without its end (Коварный Лис) has no result to count;
+      // the record as on the game's page: none where the winner always has the target (Fastrack), 0 only where lowest wins
+      const gst = BH.gameStats(g.id, gs), known = gst.players.filter(e => BH.player(e.id)), top = known[0] && known[0].wins;
+      const decided = gs.filter(s => s.winners.length || !BH.isTeamRace(g) || (s.race && s.race.how)), rec = gst.bestScore;
+      const low = !!(g.scoring && g.scoring.lowerWins), pickTo = BH.isPick(g) && !!g.scoring.target;
+      return { g, n: gs.length, last: gst.last, avgTime: gst.avgTime,
+        team: BH.isTeam(g) ? { word: BH.teamW(g).won, wins: gs.filter(s => s.winners.length).length, of: decided.length } : null,
+        leader: top ? { ids: known.filter(e => e.wins === top).map(e => e.id), wins: top } : null,
+        record: rec && !pickTo && (rec.v || low) && BH.player(rec.id) ? { v: rec.v, id: rec.id, perGame: BH.isPick(g) } : null };
+    }).filter(x => x.n);
     const byPlace = [...S().places, { id: null, name: "Место не указано" }].map(p => ({ name: p.name, n: fin.filter(s => (s.placeId || null) === p.id).length })).filter(x => x.n);
     // the filters: what to count (a game or all of them) and over which time
     const gOpts = `<option value="">Все игры</option>${BH.games.map(g => `<option value="${g.id}" ${g.id === statsGame ? "selected" : ""}>${esc(g.name)}</option>`).join("")}`;
@@ -1813,7 +1828,7 @@
     const tabs = [
       { id: "overview", label: "Обзор", html: overview },
       { id: "players", label: "Игроки", html: players },
-      { id: "games", label: "Игры", html: BH.charts.gamesHTML(byGame, g => coverOf(g, "mini")) },
+      { id: "games", label: "Игры", html: BH.charts.gamesHTML(byGame, g => coverOf(g, "mini"), IC) },
       { id: "year", label: "Итоги года" },
     ];
     const cur = pickTab(tabs, statsTab);
@@ -3444,7 +3459,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.59.0";
+  BH.version = "0.59.1";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

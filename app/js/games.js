@@ -185,15 +185,20 @@
 
   /* games not played for a long time (the home shelf «Давно не играли»): played at least once, the last game more than
      `days` ago, the most forgotten first; a game still going counts as played now. A rolling span, not the calendar year:
-     on the 1st of January every game would turn forgotten at once */
-  BH.forgotten = (sessions, now, days) => {
+     on the 1st of January every game would turn forgotten at once. fill: fewer forgotten games than that — the shelf is
+     topped up with the next least recently played ones (the user, 30.11.2026), so it holds `fill` games or all the forgotten */
+  BH.forgotten = (sessions, now, days, fill) => {
     const last = new Map();
     for (const s of sessions || []) {
       if (!BH.game(s.gameId)) continue;
       const t = s.status === "finished" ? BH.sessionDate(s) : now;
       if (t > (last.get(s.gameId) || 0)) last.set(s.gameId, t);
     }
-    return [...last.entries()].filter(([, t]) => now - t >= days * 864e5).sort((a, b) => a[1] - b[1]).map(([id, t]) => ({ g: BH.game(id), last: t }));
+    // the oldest first, so the forgotten lead the list; a game going on now never tops it up (it is no forgotten game,
+    // and one only started would stand on «Полка позора» too)
+    const all = [...last.entries()].filter(([, t]) => t < now).sort((a, b) => a[1] - b[1]).map(([id, t]) => ({ g: BH.game(id), last: t }));
+    const old = all.filter(x => now - x.last >= days * 864e5).length;
+    return all.slice(0, Math.max(old, fill || 0));
   };
   // how long ago, in whole months, then «больше года назад», «больше 2 лет назад»
   BH.agoText = (t, now) => {

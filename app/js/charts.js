@@ -129,14 +129,24 @@
     return `<section class="panel ch"><h2>Где играем</h2><div class="ch-rates" role="list">${rows.slice().sort((a, b) => b.n - a.n).map(r => `<div class="ch-bar-row" role="listitem"><span class="ch-rate-n"><b>${esc(r.name)}</b></span>
       <span class="ch-rate-bar" aria-hidden="true"><i style="width:${(100 * r.n) / max}%;background:var(--accent)"></i></span><span class="ch-rate-pct" aria-label="${games(r.n)}">${r.n}</span></div>`).join("")}</div></section>`;
   };
-  // the games played: cover, name, the last game, a bar of the number of games; a row opens the game
-  C.gamesHTML = (rows, cover) => {
+  // the games played: cover, name, who wins it most (a cooperative game — how often the team won), the record score, the
+  // average game and the last one, a bar of the number of games; a row opens the game
+  C.gamesHTML = (rows, cover, IC) => {
     if (!rows.length) return "";
     const max = Math.max(...rows.map(r => r.n));
-    return `<section class="panel ch"><h2>Во что играем</h2><div class="st-games">${rows.slice().sort((a, b) => b.n - a.n || b.last - a.last).map(r => `<a class="st-game" href="#/games/${esc(r.g.id)}" aria-label="${esc(r.g.name)}: ${games(r.n)}${r.last ? ", последняя партия " + esc(BH.fmtDate(r.last)) : ""}">
-      ${cover(r.g)}<span class="st-game-t"><b>${esc(r.g.name)}</b><small>${r.last ? "последняя партия " + esc(BH.fmtDate(r.last)) : ""}</small>
+    // a cooperative game: «Банда победила: 2 из 3» (its own word, BH.teamW); otherwise the leader, a tie — «у каждого»
+    const who = r => (r.team ? (r.team.of ? `${esc(r.team.word)}: ${r.team.wins} из ${r.team.of}` : "")
+      : r.leader ? `${esc(names(r.leader.ids))} — ${wins(r.leader.wins)}${r.leader.ids.length > 1 ? " у каждого" : ""}` : "");
+    const facts = r => [r.record && `${r.record.perGame ? "больше всех за партию" : "рекорд"} ${esc(r.record.v)} (${esc(name(r.record.id))})`,
+      r.avgTime && `партия в среднем ${esc(BH.fmtDuration(r.avgTime))}`, r.last && `последняя ${esc(BH.fmtDate(r.last))}`].filter(Boolean);
+    return `<section class="panel ch"><h2>Во что играем</h2><div class="st-games">${rows.slice().sort((a, b) => b.n - a.n || b.last - a.last).map(r => {
+      const w = who(r), f = facts(r), cup = r.team ? r.team.wins : 1;
+      const say = w ? ", " + (r.team ? "" : r.leader.ids.length > 1 ? "чаще всех побеждают " : "чаще всех побеждает ") + w : "";
+      return `<a class="st-game" href="#/games/${esc(r.g.id)}" aria-label="${esc(r.g.name)}: ${games(r.n)}${say}${f.length ? ", " + f.join(", ") : ""}">
+      ${cover(r.g)}<span class="st-game-t"><b>${esc(r.g.name)}</b>${w ? `<span class="st-game-who${r.team ? " team" : ""}">${cup ? IC.trophy : ""}<span>${w}</span></span>` : ""}
+      ${f.length ? `<small>${f.join(" · ")}</small>` : ""}
       <span class="ch-rate-bar" aria-hidden="true"><i style="width:${Math.max(3, (100 * r.n) / max)}%;background:var(--accent)"></i></span></span>
-      <span class="st-game-n" aria-hidden="true">${r.n}</span></a>`).join("")}</div></section>`;
+      <span class="st-game-n" aria-hidden="true">${r.n}</span></a>`; }).join("")}</div></section>`;
   };
 
   // the race of wins: a step line per player over the games in the order played; tap for the numbers after a game
