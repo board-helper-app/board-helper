@@ -78,6 +78,14 @@
     const first = Math.max(0, s.players.indexOf(s.first));
     const rot = (g && g.rounds && g.rounds.rotate) || "left";
     if (rot === "none") return first;
+    // a round of guessing keeps its guesser (his point is in the scores, Скоростные каракули): a written round — its own
+    // guesser; the next one — the neighbour on the left of the last written guesser, even after a round in the middle is deleted
+    if (g && g.scoring && g.scoring.guess && s.rounds) {
+      const rec = s.rounds[r] ? s.players.indexOf(s.rounds[r].leader) : -1;
+      if (rec >= 0) return rec;
+      const prev = r > 0 && s.rounds[r - 1] ? s.players.indexOf(s.rounds[r - 1].leader) : -1;
+      if (prev >= 0) return (prev + 1) % n;
+    }
     return (first + r) % n;
   };
   BH.leaderAt = (s, r) => s.players[BH.leaderIndex(s, r)];
@@ -104,6 +112,12 @@
     rec: "Записать раунд", saved: "записан", after: "После раунда", noneYet: "Ещё не записано ни одного раунда.", pts: "очков",
     dat: ["раунду", "раундам", "раундам"], eight: "8 записанных раундов", byScore: "по очкам", fromFirst: "с первого раунда партии" };
   BH.roundW = g => Object.assign({}, ROUND_W, (g && g.rounds && g.rounds.word) || {});
+  // a round of guessing (Скоростные каракули, scoring.guess): a point to each artist whose drawing was guessed and one to
+  // the guesser (the round's leader) when anybody was; nobody guessed — no points. The guesser is never an artist
+  BH.guessScores = (players, lead, got) => {
+    const hit = (got || []).filter(id => id !== lead && players.includes(id));
+    return Object.fromEntries(players.map(id => [id, hit.includes(id) || (id === lead && hit.length) ? 1 : 0]));
+  };
   // a round with one winner and nothing to count (Dobble: who won the mini-game) — a point to the winner
   BH.isPick = g => !!(g && g.scoring && g.scoring.pick);
   /* a game of one mini-game (Dobble with the option «single»): which one was played and how many cards each has; the winner
@@ -241,7 +255,9 @@
       x.win !== undefined ? { win: !!x.win } : {}, x.many ? { many: true, min: x.min || 0, nobody: val(x.nobody) || "" } : {}));
   };
   // several winners by the way the race ended (Цербер: the boat, Cerberus' side) — a shared result, not a tie
+  // — and a game whose rule shares the victory on equal points (Скоростные каракули: scoring.tieShare)
   BH.manyWin = s => { const g = s && BH.game(s.gameId), how = s && s.race && s.race.how;
+    if (g && g.scoring && g.scoring.tieShare) return true;
     return !!(how && BH.isRace(g) && ((g.scoring && g.scoring.goals) || []).some(x => x.how === how && x.many)); };
   // equal counts: the game's rule — «last»: the one of them who played last wins (Coconuts); «ender»: the one who ended
   // the game loses (Toy Battle, two players) — the winner is the other one; picked: the player chosen for the question
@@ -480,6 +496,8 @@
       winners = winners.filter(id => lv(id) === top);
       return { over: true, winners, tie: false, byLast: true, shared: winners.length > 1 };
     }
+    // equal totals and the game's rule «they share the victory» (Скоростные каракули, p. 4): no tie to settle, no extra round
+    if (sc.tieShare && winners.length > 1) return { over: true, winners, tie: false, shared: true };
     // partners share one score: a tie only between different sides
     const sides = BH.sidesOf(s).filter(sd => sd.some(id => winners.includes(id))).length;
     return { over: true, winners, tie: sides > 1 };

@@ -1391,7 +1391,7 @@
     const team = BH.isTeamGame(s), sidesW = BH.sidesOf(s).filter(sd => sd.some(id => s.winners.includes(id)));
     const sideName = sd => sd.map(id => (BH.player(id) || { name: "?" }).name).join(" и ");
     const title = team ? (sidesW.length > 1 ? "Ничья" : sidesW.length ? "Победа: " + esc(sideName(sidesW[0])) : "Партия окончена")
-      : w.length > 1 ? (BH.oneFixed(g) && BH.oneFixed(g).share ? "Общая победа: " : "Ничья: ") + esc(w.map(p => p.name).join(" и ")) : w.length ? "Победа: " + esc(w[0].name) : "Партия окончена";
+      : w.length > 1 ? ((BH.oneFixed(g) && BH.oneFixed(g).share) || (g.scoring && g.scoring.tieShare) ? "Общая победа: " : "Ничья: ") + esc(w.map(p => p.name).join(" и ")) : w.length ? "Победа: " + esc(w[0].name) : "Партия окончена";
     const hasBust = !!(g.calc && g.calc.flags && g.calc.flags.some(f => f.id === "bust"));
     const fn = g.finishNote && g.finishNote(s), note = fn ? (typeof fn === "string" ? { text: fn, ok: true } : fn) : null;
     const mk = s.mini && BH.miniOf(g, s.mini), fixed = BH.oneFixed(g);
@@ -2164,6 +2164,7 @@
     const g = BH.game(s.gameId);
     if (g.sideScore) return openSidesSheet(s, index);
     if (BH.isPick(g)) return openPickSheet(s, index);
+    if (g.scoring && g.scoring.guess) return openGuessSheet(s, index);
     const editing = index !== null && index !== undefined && s.rounds[index];
     const entries = {};
     for (const id of s.players) {
@@ -2505,6 +2506,47 @@
     afterRoundChange(s, isNew);
   }
 
+  /* a round of guessing (Скоростные каракули, scoring.guess): the round's leader guesses; tap the artists whose drawing was
+     guessed — one, or all the last ones shown together — and each of them and the guesser get a point; or «nobody» */
+  function openGuessSheet(s, index) {
+    const rd = index !== null && index !== undefined ? s.rounds[index] : null;
+    const lead = rd ? (s.players.includes(rd.leader) ? rd.leader : BH.leaderAt(s, index)) : BH.leaderAt(s, s.rounds.length);
+    const got = rd ? s.players.filter(id => id !== lead && Number(rd.scores[id]) > 0) : [];
+    sheet = { kind: "guess", sid: s.id, index: rd ? index : null, lead, got, none: !!rd && !got.length };
+    BH.clearToast(); ovOpen(); renderOverlay();
+  }
+  function guessSheetHTML() {
+    const s = BH.session(sheet.sid), g = BH.game(s.gameId), G = g.scoring.guess, W = BH.roundW(g), idx = sheet.index !== null ? sheet.index : s.rounds.length;
+    const lead = BH.player(sheet.lead), artists = s.players.filter(id => id !== sheet.lead);
+    const names = ids => (ids.length > 1 ? ids.slice(0, -1).map(pname).join(", ") + " и " + pname(ids[ids.length - 1]) : ids.map(pname).join(""));
+    const res = sheet.got.length ? `По очку: ${names([...sheet.got, sheet.lead])}` : sheet.none ? "В этом раунде никто не получает очков" : G.wait;
+    return `<div class="overlay" data-act="overlay-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h">
+      <div class="sheet-head"><div class="sheet-t"><h2 id="sheet-h">${sheet.index !== null ? "Исправить: " + W.lc + " " + (idx + 1) : W.one + " " + (idx + 1)}</h2>${lead ? `<span class="mi accent">${BH.avatar(lead, "xs")}<span>${esc(g.rounds.leaderLabel || "Начинает")}: ${esc(lead.name)}</span></span>` : ""}</div>
+        <div class="row" style="gap:4px">${sheet.index !== null ? `<button class="icon-btn danger-ic" data-act="delete-round" aria-label="Удалить" title="Удалить">${I.trash}</button>` : ""}<button class="icon-btn" data-act="close-sheet" aria-label="Закрыть">${I.x}</button></div></div>
+      <div class="sheet-body">
+        <div class="label" style="margin:0 0 6px">${esc(G.ask)}</div>
+        <div class="chips">${artists.map(id => `<button type="button" class="chip" data-act="guess-artist" data-v="${esc(id)}" aria-pressed="${sheet.got.includes(id)}">${esc(pname(id))}</button>`).join("")}
+          <button type="button" class="chip" data-act="guess-none" aria-pressed="${sheet.none}">${esc(G.none)}</button></div>
+        <p class="small race-auto" style="margin-top:12px" aria-live="polite">${esc(res)}</p>
+        ${G.hint ? `<p class="small muted" style="margin-top:8px">${esc(G.hint)}</p>` : ""}
+      </div>
+      <div class="sheet-foot"><button class="btn primary big" data-act="save-round" ${sheet.got.length || sheet.none ? "" : "disabled"}>${I.check}Сохранить</button></div>
+    </div></div>`;
+  }
+  function saveGuessRound() {
+    const s = BH.session(sheet.sid);
+    if (!sheet.got.length && !sheet.none) return;
+    const idx = sheet.index !== null ? sheet.index : s.rounds.length;
+    const round = { at: Date.now(), leader: sheet.lead, scores: {}, detail: {}, flags: {} };
+    round.scores = BH.guessScores(s.players, sheet.lead, sheet.got);
+    for (const id of s.players) round.flags[id] = { bust: false, flip7: false };
+    const isNew = sheet.index === null;
+    if (isNew) s.rounds.push(round); else { round.at = s.rounds[idx].at; s.rounds[idx] = round; }
+    sheet = null;
+    BH.saveNow();
+    afterRoundChange(s, isNew);
+  }
+
   /* the result of a game of one mini-game: which one, the cards of each; the winner follows its goal (the most or the
      fewest cards), equal ones — who won the duel. After «Вернуться к партии» the sheet opens with the mini-game and the
      cards written before (who won a duel is asked again: going back clears the winners) */
@@ -2718,6 +2760,7 @@
     if (sheet.kind === "show") return showSheetHTML();
     if (sheet.kind === "one") return oneSheetHTML();
     if (sheet.kind === "pick") return pickSheetHTML();
+    if (sheet.kind === "guess") return guessSheetHTML();
     if (sheet.kind === "race") return raceSheetHTML();
     if (sheet.kind === "end") return endSheetHTML();
     if (sheet.kind === "sides") return sidesSheetHTML();
@@ -2779,6 +2822,7 @@
   function saveRound() {
     if (sheet.kind === "sides") return saveSidesRound();
     if (sheet.kind === "pick") return savePickRound();
+    if (sheet.kind === "guess") return saveGuessRound();
     const s = BH.session(sheet.sid), g = BH.game(s.gameId);
     const idx = sheet.index !== null ? sheet.index : s.rounds.length;
     const round = { at: Date.now(), leader: BH.leaderAt(s, idx), scores: {}, detail: {}, flags: {} };
@@ -3134,6 +3178,9 @@
       case "one-win": if (sheet && sheet.kind === "one") { sheet.win = el.dataset.v; renderOverlay(); } break;
       case "one-save": if (sheet && sheet.kind === "one") saveOne(); break;
       case "pick-win": sheet.win = sheet.win === el.dataset.v ? null : el.dataset.v; renderOverlay(); break;
+      // Скоростные каракули: the artists whose drawing was guessed (several when shown together), or nobody
+      case "guess-artist": { const id = el.dataset.v; sheet.got = sheet.got.includes(id) ? sheet.got.filter(x => x !== id) : [...sheet.got, id]; sheet.none = false; renderOverlay(); break; }
+      case "guess-none": sheet.none = !sheet.none; if (sheet.none) sheet.got = []; renderOverlay(); break;
       case "side-count": {
         const s = BH.session(sheet.sid), g = BH.game(s.gameId), Z = g.sideScore, e = sheet.entries[el.dataset.p], z = el.dataset.z, d = +el.dataset.d;
         const used = Z.zones.reduce((a, x) => a + (e.counts[x.z] || 0), 0);
@@ -3141,8 +3188,9 @@
         e.counts[z] = Math.max(0, (e.counts[z] || 0) + d); e.manual = null;
         renderOverlay(); break;
       }
-      case "delete-round": { const i = sheet.index, dg = BH.game(s.gameId), dw = BH.roundW(dg); openDialog({ title: "Удалить " + dw.acc + " " + (i + 1) + "?", text: "Остальные " + dw.many.toLowerCase() + " сохранятся." + (dg.rounds.leader === false ? "" : " Кто сдаёт или начинает следующие раунды, приложение пересчитает."), buttons: [
-        { label: "Удалить", danger: true, run: () => { const c = fresh(s); c.rounds.splice(i, 1); c.rounds.forEach((rd, j) => { rd.leader = BH.leaderAt(c, j); }); sheet = null; dialog = null; BH.saveNow(); afterRoundChange(c, false); } }, { label: "Отмена", run: () => { dialog = null; renderOverlay(); } }] }); break; }
+      case "delete-round": { const i = sheet.index, dg = BH.game(s.gameId), dw = BH.roundW(dg); openDialog({ title: "Удалить " + dw.acc + " " + (i + 1) + "?", text: "Остальные " + dw.many.toLowerCase() + " сохранятся." + (dg.rounds.leader === false ? "" : dg.scoring && dg.scoring.guess ? " Отгадывающие и очки остальных раундов не изменятся." : " Кто сдаёт или начинает следующие раунды, приложение пересчитает."), buttons: [
+        // a round of guessing keeps its guesser: his point is in the round's scores (Скоростные каракули)
+        { label: "Удалить", danger: true, run: () => { const c = fresh(s); c.rounds.splice(i, 1); if (!(dg.scoring && dg.scoring.guess)) c.rounds.forEach((rd, j) => { rd.leader = BH.leaderAt(c, j); }); sheet = null; dialog = null; BH.saveNow(); afterRoundChange(c, false); } }, { label: "Отмена", run: () => { dialog = null; renderOverlay(); } }] }); break; }
       case "dlg-choice": { const c = dialog && dialog.choices && dialog.choices[+el.dataset.i]; if (c) c.run(); break; }
       case "dlg": { const b = dialog && dialog.buttons[+el.dataset.i]; if (b) b.run(); break; }
 
@@ -3483,7 +3531,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.60.0";
+  BH.version = "0.61.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

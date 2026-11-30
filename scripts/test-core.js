@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -2710,6 +2710,83 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.match(sw, /"games\/cerberus\.js"/); assert.match(fs.readFileSync(path.join(__dirname, "../app/index.html"), "utf8"), /games\/cerberus\.js/);
   });
   console.log(`cerberus: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+{
+  // «Скоростные каракули» (Doodle Dash, Звезда): docs/rules-check.md, section «Скоростные каракули»; pages 1–4 of the book
+  const G = BH.game("doodledash"), before = passed;
+  const ids = ["a", "b", "c", "d", "e", "f", "g"];
+  const sess = n => ({ gameId: "doodledash", players: ids.slice(0, n), exp: [], opts: {}, rounds: [], setupDone: {}, first: "a" });
+  const cx = n => BH.ctxOf(sess(n));
+  t("doodledash p.1: 3–7 players, 10+; the stack — 2 cards a player, three or four — 12; boards, tokens aside, the pawn and the die (three: no pawn)", () => {
+    assert.strictEqual(G.players.min, 3); assert.strictEqual(G.players.max, 7); assert.strictEqual(G.age, "10+");
+    assert.strictEqual([3, 4, 5, 6, 7].map(n => BH.roundsOf(G, cx(n))).join(), "12,12,10,12,14");
+    const txt = n => BH.setupSteps(sess(n)).map(x => x.text).join(" ");
+    assert.match(txt(5), /\[стопку\|stack\] из \*10\* лицом вниз/); assert.match(txt(3), /из \*12\* лицом вниз на край стола\./); assert.match(txt(5), /по 2 на каждого игрока/);
+    assert.match(txt(4), /Лишние планшеты и маркеры уберите в коробку/); assert.doesNotMatch(txt(7), /Лишние планшеты/);
+    assert.match(txt(3), /Втроём \[фишку\|token\] уберите в коробку/); assert.match(txt(4), /Положите \[фишку\|token\] и \[кубик\|die\]/);
+    assert.match(G.first.hint, /самый старший/); assert.match(G.first.hint, /сосед слева/);
+  });
+  t("doodledash pp.2–3: a round in three stages — the word, the drawing, the guessing; three players: the die instead of the pawn", () => {
+    const r = n => BH.stagesOf(G, cx(n), 0, 0).map(p => p.steps.join(" ")).join(" | ");
+    assert.strictEqual(BH.stagesOf(G, cx(4), 0, 0).map(p => p.short).join(), "Слово,Рисунок,Угадать");
+    assert.match(r(4), /называет цифру от \*1\* до \*7\*/); assert.match(r(4), /хватает \[фишку\|token\]/); assert.match(r(4), /\[остальные показывают разом|showing]. Догадка верна — очко им всем и отгадывающему\|showing\]: угадали — очко им всем и отгадывающему/);
+    assert.match(r(4), /Все планшеты лежат лицом вниз\?/);
+    assert.match(r(3), /Втроём фишки нет/); assert.doesNotMatch(r(3), /\|token\]/);
+    assert.match(r(4), /\*одна\* \[догадка\|guess\]/);
+    assert.ok(!/(^|[^а-яё])(закончил|угадал|успел|нарисовал|ошибся|взял)([^а-яё]|$)/i.test(BH.plainText(r(4) + r(3))), "neutral, without -л");
+    assert.strictEqual(G.rounds.leaderLabel, "Отгадывающий"); assert.strictEqual(BH.leaderAt(sess(4), 1), "b", "the guesser moves to the left");
+    // a round deleted in the middle: the written rounds keep their guessers, the next one is the left neighbour of the last
+    const d = sess(5); d.rounds = ["a", "b", "c", "d", "e"].map(l => ({ leader: l, scores: BH.guessScores(d.players, l, []) }));
+    d.rounds.splice(1, 1);
+    assert.strictEqual(d.rounds.map((rd, j) => BH.leaderAt(d, j)).join(), "a,c,d,e", "written rounds keep their guessers");
+    assert.strictEqual(BH.leaderAt(d, d.rounds.length), "a", "after «e» — «a», not «e» again");
+    assert.ok(BH.manyWin({ gameId: "doodledash", winners: ["a", "b"] }), "equal points share the victory — not a tie");
+  });
+  t("doodledash p.3: a point to the guessed artist(s) and one to the guesser; nobody guessed — no points; the guesser is never an artist", () => {
+    const P = ["a", "b", "c", "d", "e"];
+    assert.deepStrictEqual({ ...BH.guessScores(P, "a", ["c"]) }, { a: 1, b: 0, c: 1, d: 0, e: 0 });
+    assert.deepStrictEqual({ ...BH.guessScores(P, "a", ["d", "e"]) }, { a: 1, b: 0, c: 0, d: 1, e: 1 }, "the last show together: each of them and the guesser");
+    assert.deepStrictEqual({ ...BH.guessScores(P, "a", []) }, { a: 0, b: 0, c: 0, d: 0, e: 0 });
+    assert.deepStrictEqual({ ...BH.guessScores(P, "a", ["a"]) }, { a: 0, b: 0, c: 0, d: 0, e: 0 }, "the guesser marked as an artist does not count");
+    assert.ok(G.scoring.guess && G.scoring.guess.ask && G.scoring.guess.none);
+  });
+  t("doodledash p.4: the game ends after the round with the last card; the most points wins, equal — a shared victory", () => {
+    // three players: the guesser in turn guesses the next one, four times round — everybody 8 points
+    const s = sess(3); s.status = "playing";
+    for (let i = 0; i < 11; i++) s.rounds.push({ scores: BH.guessScores(s.players, BH.leaderAt(s, i), [BH.leaderAt(s, i + 1)]) });
+    assert.strictEqual(BH.checkEnd(s).over, false, "11 of 12 rounds");
+    s.rounds.push({ scores: BH.guessScores(s.players, BH.leaderAt(s, 11), [BH.leaderAt(s, 12)]) });
+    const e = BH.checkEnd(s); assert.strictEqual(e.over, true); assert.strictEqual(BH.totals(s).a, 8);
+    assert.strictEqual(e.winners.length, 3, "everybody 8 points"); assert.strictEqual(e.tie, false, "no tie to settle: the book shares the victory"); assert.strictEqual(e.shared, true);
+    s.rounds[11] = { scores: BH.guessScores(s.players, BH.leaderAt(s, 11), []) };
+    assert.strictEqual(BH.checkEnd(s).winners.join(), ["a", "b", "c"].filter(id => id !== BH.leaderAt(s, 11) && id !== BH.leaderAt(s, 12)).join(), "nobody guessed last: the one who scored then is ahead");
+    assert.match(G.scoring.tieNote, /делят победу/);
+  });
+  t("doodledash: rules, groups, questions refer to real sections; pages 1–4; the terms say what the book says", () => {
+    const rid = new Set(G.rules.map(r => r.id));
+    for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(rid.has(id), "group " + id);
+    for (const gr of G.faqGroups) for (const id of gr.refs) assert.ok(rid.has(id), "faq group " + id);
+    for (const f of G.faq) assert.ok(rid.has(f.ref), "faq ref " + f.ref);
+    assert.ok(G.rules.every(r => r.page >= 1 && r.page <= 4));
+    const grouped = G.ruleGroups.flatMap(gr => gr.ids); for (const id of rid) assert.strictEqual(grouped.filter(x => x === id).length, 1, "rule in one group: " + id);
+    const term = (id, n) => { const tm = G.terms[id]; return typeof tm.text === "function" ? tm.text(n ? cx(n) : null) : tm.text; };
+    assert.match(term("forbidden"), /буквы и цифры/); assert.match(term("forbidden"), /стрелки, знаки валют, ноты/);
+    assert.match(term("token"), /самый младший/); assert.match(term("token", 3), /Втроём фишку убирают в коробку/);
+    assert.match(term("die", 3), /\*первым\*/); assert.match(term("die", 4), /\*вторым\*/);
+    assert.match(term("guess"), /множественное число/); assert.match(term("stack", 6), /\*12\*/);
+    assert.ok(BH.searchRules(G, "стрелки").slice(0, 3).some(h => /Пояснения|стрелки/i.test((h.title || "") + (h.q || ""))));
+  });
+  t("doodledash: every picture is in the repository and in the offline cache", () => {
+    const html = [G.cover, ...BH.setupSteps(sess(4)).map(s => s.art), ...BH.setupSteps(sess(3)).map(s => s.art), ...BH.stagesOf(G, cx(4), 0, 0).map(p => p.art || ""), ...G.rules.map(r => r.art || ""),
+      ...Object.values(G.terms).map(tm => tm.art || "")].join("");
+    const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+    assert.strictEqual(srcs.length, 13);
+    const list = (sw.match(/const DOODLEDASH_ART = \[([^\]]*)\]/) || [])[1] || "";
+    for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
+      assert.ok(src.includes("covers/") ? sw.includes(`"doodledash"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
+    assert.match(sw, /"games\/doodledash\.js"/); assert.match(fs.readFileSync(path.join(__dirname, "../app/index.html"), "utf8"), /games\/doodledash\.js/);
+  });
+  console.log(`doodledash: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   // the statistics charts (js/charts.js): the numbers behind the pictures

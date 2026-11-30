@@ -696,6 +696,9 @@ details.hint[open]>summary{color:var(--accent)}
 .obj-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
 .obj-t h1{font-size:24px;overflow-wrap:anywhere}
 .sheet-t{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+/* a long name of the round's leader wraps in the title; the buttons on the right stay on screen */
+.sheet-head>.sheet-t{flex:1 1 0}
+.sheet-head>.row{flex:none}
 /* in the round sheet: "Карты" opens the cards (an action), "Перебор" is a mark (a toggle) */
 .flag-open{display:inline-flex;align-items:center;gap:6px;border-style:dashed;color:var(--accent);border-color:var(--accent)}
 .flag-open svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
