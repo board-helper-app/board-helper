@@ -2292,7 +2292,7 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     const txt = n => BH.setupSteps(sess(n)).map(x => x.title + " " + x.text).join(" ");
     assert.match(txt(5), /\*45\* карт котов достоинством от \*1\* до \*9\*/); assert.match(txt(4), /\*40\* карт.*до \*8\*/); assert.match(txt(3), /\*30\* карт.*до \*6\*/); assert.match(txt(2), /\*25\* карт.*до \*5\*/);
     assert.match(txt(5), /стороной «4 5»/); assert.match(txt(4), /стороной «4 5»/); assert.match(txt(3), /стороной «2 3»/); assert.match(txt(2), /стороной «2 3»/);
-    assert.match(txt(5), /\*4\* карты исследования \*фиолетовой\*/); assert.match(txt(4), /\*4\* карты.*в первой партии — \*белой\*/); assert.match(txt(3), /\*2\* карты.*в первой партии — \*белой\*/); assert.match(txt(2), /\*2\* карты исследования \*белой\*/);
+    assert.match(txt(5), /\*4\* карты исследования \*фиолетовой\*/); assert.match(txt(4), /\*4\* карты.*В первой партии используйте \*белую\*/); assert.match(txt(3), /\*2\* карты.*В первой партии используйте \*белую\*/); assert.match(txt(2), /\*2\* карты исследования \*белой\*/);
     assert.ok(!/наблюдения/.test(txt(5)) && !/наблюдения/.test(txt(3)));
     assert.match(txt(4), /с числом \*9\*/); assert.match(txt(2), /с числом \*6\*/);
     assert.match(txt(4), /\*12\* фишек/); assert.match(txt(4), /\*все крестики\*/); assert.match(txt(4), /последним \*видел кота\*/);
@@ -2308,7 +2308,7 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
   });
   t("cat in the box p.4, 10: deal 10 (9 for five), discard 1; hypotheses 1–3, for three 1/3/4, none for two", () => {
     const st = (n, i) => BH.stagesOf(G, cx(n), 1, n)[i].steps.join(" ");
-    assert.match(st(5, 0), /по \*9\* карт/); assert.match(st(4, 0), /по \*10\* карт/); assert.match(st(3, 0), /только \*1\*, \*3\* или \*4\*/); assert.match(st(2, 0), /Гипотезы вдвоём не выдвигают/); assert.match(st(3, 0), /а \*2\* — нельзя/);
+    assert.match(st(5, 0), /по \*9\* карт/); assert.match(st(4, 0), /по \*10\* карт/); assert.match(st(3, 0), /только \*1\*, \*3\* или \*4\*/); assert.match(st(2, 0), /Вдвоём \[гипотезы\|hypothesis\] не выдвигают/); assert.match(st(4, 0), /забрать: \*1\*, \*2\* или \*3\*/);
     assert.match(st(4, 0), /сбрось \*1\* карту взакрытую/); assert.match(st(2, 0), /сбрось \*1\* карту/);
     const items = (n, id) => { const g = BH.calcGroups(G, cx(n), pick(1, 1)).find(x => x.id === id); return g ? BH.calcItems(g, cx(n)).join(",") : null; };
     assert.strictEqual(items(4, "bid"), "1,2,3"); assert.strictEqual(items(5, "bid"), "1,2,3"); assert.strictEqual(items(3, "bid"), "1,3,4"); assert.strictEqual(items(2, "bid"), null);
@@ -2317,15 +2317,15 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
   });
   t("cat in the box p.5–7: declaring a colour — the two rules, the leader and red, the colour off the lead, the trick", () => {
     const r = BH.stagesOf(G, cx(4), 1, 4).map(p => p.steps.join(" ")).join(" | ");
-    assert.match(r, /\*красный\*, синий, жёлтый или зелёный/); assert.match(r, /\*достоинства\* на шкале должно быть свободно/); assert.match(r, /накрывает \*твоя фишка\*/);
-    assert.match(r, /\*красный\* можно, только когда в красном ряду есть фишка игрока или нет выбора/);
-    assert.match(r, /убери свою фишку из ячейки \*ведущего\* цвета/); assert.match(r, /у стороны своего планшета того же цвета/);
-    assert.match(r, /старшая \*красная\*, иначе — старшая карта \*ведущего\* цвета/); assert.match(r, /кладёт её перед собой \*отдельной\* стопкой и ведёт следующий кон/);
+    assert.match(r, /\*красный\*, синий, жёлтый или зелёный/); assert.match(r, /в его ряду на \[шкале\|scale\] \*свободно\* деление с достоинством карты/); assert.match(r, /накрывает \*твоя фишка\*/);
+    assert.match(r, /\[начинаешь кон\|leader\], объявляй \*красный\*, только когда в красном ряду есть фишка игрока или выбора нет/);
+    assert.match(r, /убери свою фишку из ячейки \*ведущего\* цвета/); assert.match(r, /у стороны своего планшета этого цвета/);
+    assert.match(r, /старшая \*красная\* карта кона, а если красных нет — старшая карта \*ведущего\* цвета/); assert.match(r, /положи её лицом вниз \*отдельной\* стопкой перед собой и начни следующий кон/);
     assert.match(G.faq.find(f => /красный/.test(f.q)).a, /фишка наблюдения не в счёт/); assert.match(G.rules.find(r => r.id === "red-lead").body, /фишка наблюдения не в счёт/);
   });
   t("cat in the box p.8: a paradox ends the tricks at once; without one — until 1 card is left", () => {
     const r = BH.stagesOf(G, cx(4), 1, 4)[3].steps.join(" ");
-    assert.match(r, /\*парадокс\*: открой руку/); assert.match(r, /карты этого кона сбрось, фишки на шкале не трогай/); assert.match(r, /не останется \*1\* карта/);
+    assert.match(r, /покажи всем карты в руке и объяви \[\*парадокс\*\|paradox\]/); assert.match(r, /никто не забирает: его карты сбрасывают, а фишки на шкале остаются/); assert.match(r, /не останется по \*1\* карте/);
   });
   t("cat in the box p.9: 1 a trick; the hypothesis came true — plus the largest group; a paradox — minus a trick, no bonus", () => {
     assert.strictEqual(sc(4, pick(2, 2, 5)).score, 7, "Anna: 2 tricks + group of 5 (fig. 3.9, 3.11)");
@@ -2351,7 +2351,7 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.strictEqual(sc(2, pick(0, null, 2)).score, 2);
     assert.strictEqual(sc(2, pick(3, null, 3, true)).score, -3);
     assert.ok(Object.is(sc(4, pick(0, 1, null, true)).score, 0), "a paradox with no tricks is 0, not −0");
-    assert.match(G.calc.hint(cx(2)), /^Отметьте у каждого взятки —/); assert.match(G.calc.hint(cx(4)), /только у того, кто его вызвал/);
+    assert.match(G.calc.hint(cx(2)), /^Отметьте у каждого взятки, и приложение посчитает очки/); assert.match(G.calc.hint(cx(4)), /только у того, кто его вызвал/);
     const st = BH.stagesOf(G, cx(2), 1, 2)[0].steps.join(" ");
     assert.match(st, /раздай по \*10\* карт котов, а оставшиеся \*5\*/); assert.match(st, /Открой \*3\* карты/); assert.match(st, /\*зелёного\* ряда/); assert.match(st, /вторую фишку положи в \*жёлтый\* ряд, третью — в \*синий\*/);
   });
