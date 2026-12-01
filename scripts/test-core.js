@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js", "games/ttreurope.js", "games/slywolf.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js", "games/ttreurope.js", "games/slywolf.js", "games/carcassonne.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -3269,6 +3269,84 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.match(sw, /"games\/slywolf\.js"/); assert.match(fs.readFileSync(path.join(__dirname, "../app/index.html"), "utf8"), /games\/slywolf\.js/);
   });
   console.log(`slywolf: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+{
+  // «Каркассон: Big Box» («Мир Хобби», rules 1.1): docs/rules-check.md, section «Каркассон»; pages 2–28 of the book
+  const G = BH.game("carcassonne"), before = passed;
+  const ids = ["a", "b", "c", "d", "e", "f"];
+  const ALL = ["river", "abbot", "inns", "traders", "flyers", "messengers", "ferries", "gold", "magic", "robbers", "circles"];
+  const sess = (n, exp, opts) => ({ gameId: "carcassonne", players: ids.slice(0, n), exp: exp || [], opts: opts || {}, rounds: [], setupDone: {}, first: null });
+  const words = s => BH.plainText(String(s)).split(/\s+/).filter(Boolean).length;
+  const txt = s => BH.setupSteps(s).map(st => BH.plainText(typeof st.text === "function" ? st.text(BH.ctxOf(s)) : st.text)).join(" ");
+  const sheet = o => Object.assign({ cards: [] }, o);
+  t("carcassonne pp.2–3, 9: 2–6 players; 11 expansions to choose; the start tile or the river; followers and pieces by the expansions", () => {
+    assert.strictEqual(G.players.min, 2); assert.strictEqual(G.players.max, 6);
+    assert.strictEqual(G.expansions.map(e => e.id).join(), ALL.join());
+    assert.strictEqual(BH.setupSteps(sess(3)).map(s => s.id).join(), "start,tiles,meeples,track");
+    assert.strictEqual(BH.setupSteps(sess(3, ALL)).map(s => s.id).join(), "start,tiles,meeples,track,supply");
+    assert.match(txt(sess(3)), /тёмный оборот/); assert.match(txt(sess(3)), /Квадраты реки уберите в коробку/); assert.match(txt(sess(3, ["gold"])), /значку/); assert.match(txt(sess(3, ["river"])), /источником/); assert.match(txt(sess(3, ["river"])), /озером — под низ/);
+    assert.match(txt(sess(3)), /8 подданных своего цвета: 7 в запас/); assert.ok(!/крупного/.test(txt(sess(3))));
+    const all = txt(sess(3, ALL));
+    for (const k of ["крупного подданного", "аббата", "зодчего", "свинью и грабителя", "гонца", "жетоны товаров", "особый кубик", "паромы", "золотые слитки", "мага и ведьмы"]) assert.ok(all.includes(k), k);
+    for (const s of [sess(6), sess(6, ALL)]) for (const st of BH.setupSteps(s)) assert.ok(words(typeof st.text === "function" ? st.text(BH.ctxOf(s)) : st.text) <= 30, st.id);
+  });
+  t("carcassonne pp.4–6, 28: a turn of three steps; the expansions add their lines; stages of at most 4 lines", () => {
+    assert.ok(BH.isEndScored(G)); assert.ok(G.rounds.turns);
+    const st = (exp, opts) => BH.stagesOf(G, BH.ctxOf(sess(3, exp, opts)), 0, 0);
+    assert.strictEqual(st().map(p => p.short).join(), "Квадрат,Подданный,Очки");
+    assert.strictEqual(st(ALL).map(p => p.short).join(), "Квадрат,Подданный,Очки,После");
+    const flat = (exp, opts) => st(exp, opts).map(p => BH.plainText(p.steps.join(" "))).join(" | ");
+    assert.match(flat(), /хотя бы одной стороной/); assert.match(flat(), /убери его в коробку/); assert.match(flat(), /или на поле/);
+    assert.ok(!/или на поле/.test(flat([], { nofields: true })), "the first game without fields");
+    assert.match(flat(), /Нельзя ставить на объект, где уже есть подданный/); assert.match(flat(), /поровну — все/);
+    const a = flat(ALL);
+    for (const k of ["реки", "слиток", "шляпа", "мешок", "аббата", "крупного подданного", "зодчего", "свинью", "аппарате", "паром", "таверна", "собор", "Товары", "послание", "ограбление", "круг на поле", "слитки"]) assert.ok(a.includes(k), k);
+    for (const exp of [[], ALL]) for (const o of [{}, { nofields: true }]) for (const p of st(exp, o)) { assert.ok(p.steps.length <= 4, p.title); for (const l of p.steps) assert.ok(words(l) <= 16, l); }
+  });
+  t("carcassonne p.7 and the expansions: the final scoring — the track, unfinished objects, fields ×3 (+1 with a pig), goods 10 for a majority, gold by the table", () => {
+    const c = exp => BH.ctxOf(sess(3, exp));
+    assert.strictEqual(BH.endExtra(G, c([])).map(x => x.id).join(), "track,roads,cities,cloisters,fields");
+    assert.strictEqual(BH.endExtra(G, BH.ctxOf(sess(3, [], { nofields: true }))).map(x => x.id).join(), "track,roads,cities,cloisters");
+    assert.strictEqual(BH.endExtra(G, c(ALL)).map(x => x.id).join(), "track,roads,cities,cloisters,fields,pigs,mage,witch,wine,grain,cloth,gold");
+    assert.strictEqual(BH.endTotal(G, sheet({ track: 60, roads: 3, cities: 3, cloisters: 4, fields: 3 }), c([])), 60 + 3 + 3 + 4 + 9, "the book's examples p. 7–8");
+    // goods: a majority of each kind — 10; equal — each (p. 13: you 20, blue 30)
+    const sheets = { a: sheet({ wine: 2, grain: 1, cloth: 1 }), b: sheet({ wine: 2, grain: 2, cloth: 1 }) };
+    const tot = BH.endWinners(G, ["a", "b"], sheets, c(["traders"])).totals;
+    assert.strictEqual(tot.a, 20); assert.strictEqual(tot.b, 30);
+    assert.strictEqual(BH.endRowPoints(G, G.endScore.extra.find(x => x.id === "wine"), sheet({ wine: 0 }), { a: sheet({ wine: 0 }), b: sheet({ wine: 0 }) }), 0, "no tokens — no points");
+    // gold (p. 20): 7 bars — 3 each, 21
+    assert.strictEqual(BH.endTotal(G, sheet({ gold: 7 }), c(["gold"])), 21);
+    assert.strictEqual(BH.endTotal(G, sheet({ gold: 3 }), c(["gold"])), 3); assert.strictEqual(BH.endTotal(G, sheet({ gold: 10 }), c(["gold"])), 40);
+    // a pig: 2 cities with the pig — 8 instead of 6 (p. 15)
+    assert.strictEqual(BH.endTotal(G, sheet({ fields: 2, pigs: 2 }), c(["traders"])), 8);
+    assert.strictEqual(BH.endTotal(G, sheet({ witch: 5 }), c(["magic"])), -2, "the witch: 5 points become 3 (p. 21)"); assert.strictEqual(BH.endTotal(G, sheet({ mage: 3 }), c(["magic"])), 3);
+  });
+  t("carcassonne p.7: equal points — the victory is shared", () => {
+    assert.ok(G.scoring.tieShare);
+    const r = BH.endWinners(G, ["a", "b"], { a: sheet({ track: 50 }), b: sheet({ track: 50 }) }, BH.ctxOf(sess(2)));
+    assert.strictEqual(r.winners.join(), "a,b");
+    assert.ok(BH.manyWin({ gameId: "carcassonne", players: ["a", "b"], winners: ["a", "b"] }));
+  });
+  t("carcassonne: rules, groups, questions refer to real sections; the disputed gold table is marked", () => {
+    const rid = new Set(G.rules.map(r => r.id));
+    for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(rid.has(id), "group " + id);
+    for (const gr of G.faqGroups) for (const id of gr.refs) assert.ok(rid.has(id), "faq group " + id);
+    for (const f of G.faq) { assert.ok(rid.has(f.ref), "faq ref " + f.ref); if (f.src) assert.ok(BH.FAQ_SRC[f.src], f.src); }
+    const grouped = G.ruleGroups.flatMap(gr => gr.ids); for (const id of rid) assert.strictEqual(grouped.filter(x => x === id).length, 1, "rule in one group: " + id);
+    assert.ok(G.faq.some(f => f.src === "disputed" && /слитк/.test(f.q)));
+    assert.ok(BH.searchRules(G, "рыцарь занят город").length > 0);
+  });
+  t("carcassonne: every picture is in the repository and in the offline cache", () => {
+    const html = [G.cover, ...BH.setupSteps(sess(3)).map(s => s.art), ...BH.setupSteps(sess(3, ALL)).map(s => s.art), ...BH.stagesOf(G, BH.ctxOf(sess(3, ALL)), 0, 0).map(p => p.art || ""), G.rounds.art,
+      ...G.rules.map(r => r.art || ""), ...Object.values(G.terms).map(tm => tm.art || "")].join("");
+    const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+    const list = (sw.match(/const CARCASSONNE_ART = \[([^\]]*)\]/) || [])[1] || "";
+    assert.strictEqual(srcs.length, 25);
+    for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
+      assert.ok(src.includes("covers/") ? sw.includes(`"carcassonne"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
+    assert.match(sw, /"games\/carcassonne\.js"/); assert.match(fs.readFileSync(path.join(__dirname, "../app/index.html"), "utf8"), /games\/carcassonne\.js/);
+  });
+  console.log(`carcassonne: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   // the statistics charts (js/charts.js): the numbers behind the pictures

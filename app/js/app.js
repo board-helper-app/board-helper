@@ -1380,7 +1380,7 @@
     const head = s.players.map(id => { const p = BH.player(id) || { name: "?", color: "#888" }; return `<th title="${esc(p.name)}">${BH.avatar(p, "sm")}<span class="hist-n">${esc(p.name)}</span></th>`; }).join("");
     const rows = Array.from({ length: e.rows }, (_, j) => e.rows - j).map(k => `<tr><td>${esc(e.rowLabel(k))}</td>${s.players.map(id => `<td>${cell(fd[id] && fd[id].cards ? fd[id].cards[k - 1] : null)}</td>`).join("")}</tr>`).join("")
       // a row counted by the rule shows what it brought (Iki: 4 types — 16); a tick — its points, or a dash
-      + extra.map(x => `<tr><td>${esc(x.label)}</td>${s.players.map(id => `<td>${!fd[id] ? "—" : x.points || x.picks ? (x.check && !fd[id][x.id] ? "—" : BH.endRowPoints(g, x, fd[id])) : cell(fd[id][x.id])}</td>`).join("")}</tr>`).join("");
+      + extra.map(x => `<tr><td>${esc(x.label)}</td>${s.players.map(id => `<td>${!fd[id] ? "—" : x.points || x.picks || x.majority ? (x.check && !fd[id][x.id] ? "—" : BH.endRowPoints(g, x, fd[id], fd)) : cell(fd[id][x.id])}</td>`).join("")}</tr>`).join("");
     const winTie = s.winners.length === 1 && s.players.filter(id => tot[id] === tot[s.winners[0]]).length > 1;
     return `<section class="panel"><h2 style="margin-bottom:6px">${esc(BH.endW(g).pad)}</h2><div class="scroll-x"><table class="hist pad">
         <thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody>
@@ -2242,9 +2242,9 @@
   // a game stopped before its last round: fewer cards, so the checks of a full game do not apply
   const endOpts = (s, g) => ({ partial: s.rounds.length < ((g.rounds && g.rounds.count) || 0) });
   // a row counted by the game's rule shows what it brings (Iki: «4» types — «+16»); a tick shows it only when ticked
-  const endPtsText = (g, x, d) => {
-    if ((!x.points && !x.picks) || x.info) return "";
-    const p = BH.endRowPoints(g, x, d), filled = x.check ? !!d[x.id] : x.picks ? BH.endPicked(x, d).length > 0 : d[x.id] !== "" && d[x.id] !== undefined;
+  const endPtsText = (g, x, d, all) => {
+    if ((!x.points && !x.picks && !x.majority) || x.info) return "";
+    const p = BH.endRowPoints(g, x, d, all), filled = x.check ? !!d[x.id] : x.picks ? BH.endPicked(x, d).length > 0 : d[x.id] !== "" && d[x.id] !== undefined;
     return filled ? (p >= 0 ? "+" : "−") + Math.abs(p) : "";
   };
   // the tie-breaker in words: the lowest value wins (Faraway), or the highest (Iki)
@@ -2258,7 +2258,7 @@
       const t = overlayRoot.querySelector(`[data-tot="${id}"]`); if (t) { t.textContent = res.totals[id]; t.classList.toggle("lead", res.winners.includes(id) && f > 0); }
       const fl = overlayRoot.querySelector(`[data-fill="${id}"]`); if (fl) fl.textContent = cells < 2 ? "" : f < cells ? `вписано ${f} из ${cells}` : "всё вписано";
       const pr = overlayRoot.querySelector(`[data-probs="${id}"]`); if (pr) { pr.hidden = !probs.length; pr.innerHTML = probs.map(esc).join("<br>"); }
-      for (const x of BH.endExtra(g, ctx)) { const el = overlayRoot.querySelector(`[data-pts="${id}:${x.id}"]`); if (el) el.textContent = endPtsText(g, x, d); }
+      for (const x of BH.endExtra(g, ctx)) { const el = overlayRoot.querySelector(`[data-pts="${id}:${x.id}"]`); if (el) el.textContent = endPtsText(g, x, d, sheet.entries); }
     }
     const tn = overlayRoot.querySelector("#end-tie");
     if (tn) {
@@ -2284,9 +2284,9 @@
     const body = s.players.map((id, i) => {
       const p = BH.player(id) || { name: "?", color: "#888" }, d = sheet.entries[id], open = sheet.open === id;
       const f = BH.endFilled(g, d, ctx), probs = BH.endProblems(g, d, endOpts(s, g), ctx);
-      const label = (text, hint, x) => `<span class="end-l"><b>${esc(text)}</b>${hint ? `<small>${esc(hint)}</small>` : ""}</span>${x && x.points ? `<span class="end-pts num" data-pts="${id}:${x.id}">${esc(endPtsText(g, x, d))}</span>` : ""}`;
+      const label = (text, hint, x) => `<span class="end-l"><b>${esc(text)}</b>${hint ? `<small>${esc(hint)}</small>` : ""}</span>${x && (x.points || x.majority) ? `<span class="end-pts num" data-pts="${id}:${x.id}">${esc(endPtsText(g, x, d, sheet.entries))}</span>` : ""}`;
       const lo = x => (x && x.min !== undefined ? x.min : 0);
-      const row = (text, hint, key, value, x) => `<label class="end-row${x && x.points ? " pts" : ""}">${label(text, hint, x)}<input class="input score-in" type="number" inputmode="numeric" min="${lo(x)}" step="1" data-act="end-in" data-p="${id}" data-k="${key}" value="${esc(value)}" placeholder="0" aria-label="${esc(p.name + ": " + text)}"></label>`;
+      const row = (text, hint, key, value, x) => `<label class="end-row${x && (x.points || x.majority) ? " pts" : ""}">${label(text, hint, x)}<input class="input score-in" type="number" inputmode="numeric" min="${lo(x)}" step="1" data-act="end-in" data-p="${id}" data-k="${key}" value="${esc(value)}" placeholder="0" aria-label="${esc(p.name + ": " + text)}"></label>`;
       const tick = x => `<label class="end-row end-tick${x.points ? " pts" : ""}">${label(x.label, x.hint, x)}<input class="end-check" type="checkbox" data-act="end-in" data-p="${id}" data-k="${x.id}" ${d[x.id] ? "checked" : ""} aria-label="${esc(p.name + ": " + x.label)}"></label>`;
       // a list of cards (Ticket to Ride: the tickets): what is added, a tap takes it away; below — the values to add
       const picks = x => { const got = BH.endPicked(x, d);
@@ -3613,7 +3613,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.72.0";
+  BH.version = "0.73.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

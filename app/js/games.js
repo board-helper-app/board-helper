@@ -542,18 +542,24 @@
   // how many cells a player fills in: the cards and the numbers (a tick or a list of picks is not a cell — it may stay empty)
   BH.endCells = (g, ctx) => (g.endScore ? g.endScore.rows + BH.endExtra(g, ctx).filter(x => !x.check && !x.picks).length : 0);
   // what a row brings: the number typed, or the game's rule applied to it
-  BH.endRowPoints = (g, x, d) => {
+  // all: every player's sheet — a row of a majority (x.majority, Каркассон: the goods) brings its points to whoever has the
+  // most of it (equal — to each), so it compares with the others
+  BH.endRowPoints = (g, x, d, all) => {
     const get = id => { const n = intOrNull(d && d[id]); return Number.isFinite(n) ? n : 0; };
+    if (x.majority) {
+      const mine = get(x.id), others = Object.values(all || {}).map(s => { const n = intOrNull(s && s[x.id]); return Number.isFinite(n) ? n : 0; });
+      return mine > 0 && mine >= Math.max(mine, ...others) ? x.majority : 0;
+    }
     if (x.picks) { const sum = BH.endPicked(x, d).reduce((a, b) => a + b, 0); return x.minus ? -sum : sum; }
     const v = get(x.id);
     // a row for information only (Саграда alone: the points of the Old Master) brings nothing to the total
     if (x.info) return 0;
     return x.points ? x.points(v, get) : v;
   };
-  BH.endTotal = (g, d, ctx) => {
+  BH.endTotal = (g, d, ctx, all) => {
     const e = g.endScore; if (!e || !d) return 0;
     const cards = (d.cards || []).slice(0, e.rows).reduce((a, v) => a + (Number.isFinite(intOrNull(v)) ? intOrNull(v) : 0), 0);
-    return BH.endExtra(g, ctx).reduce((a, x) => a + BH.endRowPoints(g, x, d), cards);
+    return BH.endExtra(g, ctx).reduce((a, x) => a + BH.endRowPoints(g, x, d, all), cards);
   };
   // what in a sheet breaks the rules: fame is a whole number from 0; the tie-breaker within its range
   BH.endProblems = (g, d, o, ctx) => {
@@ -578,7 +584,7 @@
   // ask for it. Still equal and the game decides it by a stack (Iki: whose marker lies higher on the shared space) —
   // stackOpen asks who that is; the answer is kept in the sheet as stack: 1
   BH.endWinners = (g, players, sheets, ctx) => {
-    const tot = Object.fromEntries(players.map(id => [id, BH.endTotal(g, sheets[id], ctx)]));
+    const tot = Object.fromEntries(players.map(id => [id, BH.endTotal(g, sheets[id], ctx, sheets)]));
     const best = Math.max(...players.map(id => tot[id]));
     let top = players.filter(id => tot[id] === best);
     const e = g.endScore || {}, tie = e.tie;
@@ -598,7 +604,7 @@
       for (const rid of e.tieRows) {
         const x = BH.endExtra(g, ctx).find(r => r.id === rid); if (!x) continue;
         // a row for information only (Ticket to Ride: how many routes are complete) compares the number typed
-        const v = id => (x.tieCount && x.picks ? BH.endPicked(x, sheets[id]).length : x.info ? Number(intOrNull(sheets[id] && sheets[id][rid])) || 0 : BH.endRowPoints(g, x, sheets[id])), m = Math.max(...top.map(v));
+        const v = id => (x.tieCount && x.picks ? BH.endPicked(x, sheets[id]).length : x.info ? Number(intOrNull(sheets[id] && sheets[id][rid])) || 0 : BH.endRowPoints(g, x, sheets[id], sheets)), m = Math.max(...top.map(v));
         top = top.filter(id => v(id) === m);
         if (top.length === 1) { decidedBy = rid; break; }
       }
