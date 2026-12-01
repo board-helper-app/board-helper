@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js", "games/ttreurope.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js", "games/ttreurope.js", "games/slywolf.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -3213,6 +3213,62 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.match(sw, /"games\/ttreurope\.js"/); assert.match(fs.readFileSync(path.join(__dirname, "../app/index.html"), "utf8"), /games\/ttreurope\.js/);
   });
   console.log(`ttreurope: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+{
+  // «Коварный волк и пропавшая нота» («Стиль Жизни»): docs/rules-check.md, section «Коварный волк»; pages 4–8 of the book
+  const G = BH.game("slywolf"), before = passed;
+  const ids = ["a", "b", "c", "d"];
+  const sess = (n, opts) => ({ gameId: "slywolf", players: ids.slice(0, n), exp: [], opts: opts || {}, rounds: [], setupDone: {}, first: null });
+  const words = s => BH.plainText(String(s)).split(/\s+/).filter(Boolean).length;
+  const txt = (s, st) => BH.plainText(typeof st.text === "function" ? st.text(BH.ctxOf(s)) : st.text);
+  t("slywolf pp.4–5: 2–4 players, 7+; one code card unseen; 4 stacks of 4 sheep; 16 wolves; the counter side by the option", () => {
+    assert.strictEqual(G.players.min, 2); assert.strictEqual(G.players.max, 4); assert.strictEqual(G.age, "7+");
+    assert.strictEqual(BH.setupSteps(sess(3)).map(s => s.id).join(), "code,translator,sheep,wolves,bag,track");
+    const all = o => BH.setupSteps(sess(3, o)).map(st => txt(sess(3, o), st)).join(" ");
+    assert.match(all(), /простые кодовые карты/); assert.match(all({ hard: true }), /сложные кодовые карты/);
+    assert.match(all(), /не глядя, вытяните одну/); assert.match(all(), /4 стопки по 4/); assert.match(all(), /16 карт волков/);
+    assert.match(all(), /с одной звездой вверх/); assert.match(all({ short: true }), /с двумя звёздами вверх/); assert.ok(!/10 клет/.test(all({ short: true })), "the book gives no number for ★★");
+    for (const o of [{}, { hard: true, short: true }]) for (const st of BH.setupSteps(sess(4, o))) assert.ok(words(txt(sess(4, o), st)) <= 30, st.id);
+    assert.ok(BH.firstOf(G, sess(3)));
+  });
+  t("slywolf pp.5–6: the wolf moves 1, a sheep is called by a vegetable it likes, up to three; a rotten or wrong one ends the turn", () => {
+    const st = o => BH.stagesOf(G, BH.ctxOf(sess(3, o)), 0, 0);
+    assert.strictEqual(st().map(p => p.short).join(), "Вызов,Риск,Опрос,Думаем");
+    const flat = o => st(o).map(p => BH.plainText(p.steps.join(" "))).join(" | ");
+    assert.match(flat(), /на 1 клетку вперёд/); assert.match(flat(), /какую из 4 видимых овец/); assert.match(flat(), /Не глядя, нащупай/);
+    assert.match(flat(), /Третья должна любить оба/); assert.match(flat(), /не тот или гнилой, ход сразу окончен/); assert.match(flat(), /гнилой оставь на столе/);
+    assert.match(flat(), /блокнотом вверх и вставь стрелкой вперёд/); assert.match(flat(), /какой музыкант стоял на сцене перед этой овцой/); assert.match(flat({ hard: true }), /друг на друга/); assert.match(flat(), /Закрой крышку, потом вынь/); assert.match(flat(), /на сообщниц не указывает никто/);
+    assert.match(flat({ special: true }), /каким овощем/); assert.match(flat({ picky: true }), /планшет этой овцы — в коробку/); assert.ok(!/(^|[^а-яё])(ошибся|достал|взял)([^а-яё]|$)/i.test(flat({ special: true, picky: true }) + flat()), "neutral, without -л");
+    for (const o of [{}, { special: true, picky: true }]) for (const p of st(o)) { assert.ok(p.steps.length <= 4); for (const l of p.steps) assert.ok(words(l) <= 16, l); }
+  });
+  t("slywolf p.8: the team wins or loses together — one wolf left, or the last guess at the train", () => {
+    assert.ok(BH.isRace(G)); assert.ok(BH.isTeamRace(G));
+    const goals = BH.raceGoals(G, sess(3));
+    assert.strictEqual(goals.map(x => x.how + (x.win ? "+" : "-")).join(), "last+,lastWrong-,train+,trainWrong-");
+    const end = o => BH.plainText(G.scoring.end(null, BH.ctxOf(sess(3, o))).join(" "));
+    assert.match(end(), /правом нижнем углу/); assert.match(end(), /на последней клетке, 14-й,/); assert.ok(!/10-й/.test(end({ short: true })));
+    assert.match(end({ picky: true }), /Все свидетели опрошены/);
+  });
+  t("slywolf: rules, groups, questions refer to real sections; pages 4–8", () => {
+    const rid = new Set(G.rules.map(r => r.id));
+    for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(rid.has(id), "group " + id);
+    for (const gr of G.faqGroups) for (const id of gr.refs) assert.ok(rid.has(id), "faq group " + id);
+    for (const f of G.faq) assert.ok(rid.has(f.ref), "faq ref " + f.ref);
+    assert.ok(G.rules.every(r => r.page >= 4 && r.page <= 8));
+    const grouped = G.ruleGroups.flatMap(gr => gr.ids); for (const id of rid) assert.strictEqual(grouped.filter(x => x === id).length, 1, "rule in one group: " + id);
+    assert.ok(BH.searchRules(G, "гнилой овощ").length > 0);
+  });
+  t("slywolf: every picture is in the repository and in the offline cache", () => {
+    const html = [G.cover, ...BH.setupSteps(sess(3)).map(s => s.art), ...BH.stagesOf(G, BH.ctxOf(sess(3)), 0, 0).map(p => p.art || ""), G.rounds.art,
+      ...G.rules.map(r => r.art || ""), ...Object.values(G.terms).map(tm => tm.art || "")].join("");
+    const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+    assert.strictEqual(srcs.length, 12);
+    const list = (sw.match(/const SLYWOLF_ART = \[([^\]]*)\]/) || [])[1] || "";
+    for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
+      assert.ok(src.includes("covers/") ? sw.includes(`"slywolf"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
+    assert.match(sw, /"games\/slywolf\.js"/); assert.match(fs.readFileSync(path.join(__dirname, "../app/index.html"), "utf8"), /games\/slywolf\.js/);
+  });
+  console.log(`slywolf: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   // the statistics charts (js/charts.js): the numbers behind the pictures
