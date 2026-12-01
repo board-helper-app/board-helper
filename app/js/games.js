@@ -29,6 +29,16 @@
       const i = s.first ? s.players.indexOf(s.first) : -1; if (i < 0) return null;
       const p = BH.player && BH.state ? BH.player(s.players[(i + k) % s.players.length]) : null;
       return p ? p.name : null;
+    },
+    // the cards on the table the end score depends on (Саграда: the 3 public objectives), marked in the score pad
+    table: (s.endTable || []).slice(),
+    // the last round played (0 for a game recorded afterwards)
+    lastRound: (s.rounds || []).length,
+    // the order of the turns in round r (1-based) from its first player; null when nobody was chosen as the first
+    turnOrder: r => {
+      if (!s.first || s.players.indexOf(s.first) < 0) return null;
+      const i = BH.leaderIndex(s, r - 1), n = s.players.length;
+      return s.players.map((_, k) => s.players[(i + k) % n]);
     } });
 
   /* game options offered when creating a game (e.g. Flip 7's solo challenge): the ones that apply now */
@@ -460,13 +470,15 @@
     // a game scored in rounds may break a tie by its rounds (Кот в коробке: the points of the last round; Совпадение: the
     // bonus points) — only once all its rounds are played, as the book does at the end of the game (ended early: a tie)
     const roundTb = !useTb && !BH.hasFinal(s) ? BH.roundTie(g, s) : null;
-    const tbOf = id => { if (roundTb) return -roundTb(id); const d = useTb && s.finalDetail[id]; return d && Number.isInteger(d.tie) ? (tie.high ? -(d.tie * 2 + (tie.stack && d.stack === 1 ? 1 : 0)) : d.tie) : null; };
+    // a chain of the pad's rows (Саграда): the score pad already chose the winners, they come first among the equal
+    const rowsTb = !useTb && BH.isEndScored(g) && g.endScore && g.endScore.tieRows && s.finalDetail && s.winners && s.winners.length ? id => (s.winners.includes(id) ? 0 : 1) : null;
+    const tbOf = id => { if (rowsTb) return rowsTb(id); if (roundTb) return -roundTb(id); const d = useTb && s.finalDetail[id]; return d && Number.isInteger(d.tie) ? (tie.high ? -(d.tie * 2 + (tie.stack && d.stack === 1 ? 1 : 0)) : d.tie) : null; };
     const list = s.players.map((id, seat) => ({ id, seat, total: t[id], tb: tbOf(id) }));
     // one mini-game with equal cards: the duel decided it — its winner comes first and alone in first place
     const duel = id => (s.mini && s.winners.length === 1 && s.winners[0] === id ? 1 : 0);
     list.sort((a, b) => (high ? b.total - a.total : a.total - b.total) || duel(b.id) - duel(a.id) || a.seat - b.seat);
     const topN = list.filter(x => list.length && x.total === list[0].total).length;
-    const split = (useTb || roundTb) && topN > 1 && list.slice(0, topN).every(x => x.tb !== null);
+    const split = (useTb || roundTb || rowsTb) && topN > 1 && list.slice(0, topN).every(x => x.tb !== null);
     if (split) list.splice(0, topN, ...list.slice(0, topN).sort((a, b) => a.tb - b.tb || a.seat - b.seat));
     let place = 0, prev = null;
     list.forEach((x, i) => {
@@ -520,13 +532,16 @@
      another row's value; a row with check is a tick (a pipe doubles the tobacco); a row with when(ctx) needs an expansion
      (Iki: the Personalities of Akebono); min and max of a row narrow the game's range (a fish bonus may be negative). */
   const intOrNull = v => (v === "" || v === null || v === undefined || v === false ? null : v === true ? 1 : Number(v));
-  BH.endExtra = (g, ctx) => ((g.endScore && g.endScore.extra) || []).filter(x => !x.when || !ctx || x.when(ctx));
+  // a row of a card on the table (x.table, Саграда: a public objective) — only when that card is marked in ctx.table
+  BH.endExtra = (g, ctx) => ((g.endScore && g.endScore.extra) || []).filter(x => (!x.when || !ctx || x.when(ctx)) && (!x.table || !ctx || (ctx.table || []).includes(x.table)));
   // how many cells a player fills in: the cards and the numbers (a tick is not a cell — it may stay empty)
   BH.endCells = (g, ctx) => (g.endScore ? g.endScore.rows + BH.endExtra(g, ctx).filter(x => !x.check).length : 0);
   // what a row brings: the number typed, or the game's rule applied to it
   BH.endRowPoints = (g, x, d) => {
     const get = id => { const n = intOrNull(d && d[id]); return Number.isFinite(n) ? n : 0; };
     const v = get(x.id);
+    // a row for information only (Саграда alone: the points of the Old Master) brings nothing to the total
+    if (x.info) return 0;
     return x.points ? x.points(v, get) : v;
   };
   BH.endTotal = (g, d, ctx) => {
@@ -560,7 +575,31 @@
     const tot = Object.fromEntries(players.map(id => [id, BH.endTotal(g, sheets[id], ctx)]));
     const best = Math.max(...players.map(id => tot[id]));
     let top = players.filter(id => tot[id] === best);
-    const tie = g.endScore && g.endScore.tie;
+    const e = g.endScore || {}, tie = e.tie;
+    // one player against a number (Саграда alone: more points than the Old Master, p. 7): a row holds that number;
+    // not typed yet — the player stands as the winner, the note asks for it
+    if (e.solo && players.length === 1 && (!ctx || ctx.players === 1)) {
+      const rival = intOrNull(sheets[players[0]] && sheets[players[0]][e.solo.row]);
+      if (rival === null) return { winners: [], totals: tot, tieOpen: [], solo: { rival: null } };
+      const won = tot[players[0]] > rival;
+      return { winners: won ? top : [], totals: tot, tieOpen: [], solo: { rival, won } };
+    }
+    // equal points and the book's chain of rows (Саграда, p. 6: the private objective, then the favor tokens), the most
+    // wins; still equal — the one whose first turn in the last round came later (needs the first player chosen)
+    if (top.length > 1 && e.tieRows) {
+      // decidedBy: the row that left one player, or "turn"; null — still equal (they share the victory)
+      let decidedBy = null;
+      for (const rid of e.tieRows) {
+        const x = BH.endExtra(g, ctx).find(r => r.id === rid); if (!x) continue;
+        const v = id => BH.endRowPoints(g, x, sheets[id]), m = Math.max(...top.map(v));
+        top = top.filter(id => v(id) === m);
+        if (top.length === 1) { decidedBy = rid; break; }
+      }
+      // the last round played: a game stopped early counts its own last round (ctx.lastRound), a full one — the last of the game
+      const order = top.length > 1 && e.tieLastTurn && ctx && ctx.turnOrder ? ctx.turnOrder(ctx.lastRound || (g.rounds && g.rounds.count) || 1) : null;
+      if (order) { top = [top.reduce((a, b) => (order.indexOf(b) > order.indexOf(a) ? b : a))]; decidedBy = "turn"; }
+      return { winners: top, totals: tot, tieOpen: [], byTie: true, decidedBy, shared: top.length > 1 };
+    }
     if (top.length < 2 || !tie) return { winners: top, totals: tot, tieOpen: [] };
     const tv = id => intOrNull(sheets[id] && sheets[id].tie);
     const missing = top.filter(id => tv(id) === null);

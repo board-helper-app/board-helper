@@ -140,6 +140,8 @@
         })(),
         final: (() => { if (!isObj(x.final)) return undefined; const f = {}; for (const id of pl) if (x.final[id] !== undefined && x.final[id] !== null && x.final[id] !== "") f[id] = num(x.final[id]); return Object.keys(f).length ? f : undefined; })(),
         continueTie: Number.isInteger(x.continueTie) && x.continueTie > 0 ? x.continueTie : undefined,
+        // the cards on the table the end score depends on (Саграда: the public objectives marked in the score pad)
+        ...(ids(x.endTable).length ? { endTable: ids(x.endTable).slice(0, 12) } : {}),
         // a game of one mini-game (Dobble): which one, an id of the game's tiles; the cards of each are in final
         ...(typeof x.mini === "string" && ID.test(x.mini) ? { mini: x.mini } : {}),
       });

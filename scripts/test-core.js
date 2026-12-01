@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -148,9 +148,11 @@ t("words of the game to tap lead to their terms", () => {
   const cs = [{ players: 4, opt: () => true, has: () => true, exp: new Set() }, { players: 2, opt: () => false, has: () => false, exp: new Set() },
     { players: 2, opt: () => true, has: () => true, exp: new Set() }, null];
   const val = (v, c) => (typeof v === "function" ? v(c) : v);
+  // a game for one too (Саграда alone: the Old Master) has words of its own
+  const one = { players: 1, opt: () => false, has: () => false, exp: new Set() };
   for (const game of BH.games) {
     const texts = [], terms = game.terms || {}, R = game.rounds || {}, last = R.count || 8;
-    for (const c of cs.slice(0, 3)) {
+    for (const c of cs.slice(0, 3).concat(game.players && game.players.min === 1 ? [one] : [])) {
       for (const st of game.setup || []) texts.push(val(st.text, c));
       texts.push(...(val(R.reminder, c) || []));
       for (let r = 1; r <= last; r++) {
@@ -2947,6 +2949,126 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.match(sw, /"games\/sixes\.js"/); assert.match(fs.readFileSync(path.join(__dirname, "../app/index.html"), "utf8"), /games\/sixes\.js/);
   });
   console.log(`sixes: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+{
+  // «Саграда» (Crowd Games, second edition 2026): docs/rules-check.md, section «Саграда»; pages 2–7 of the book
+  const G = BH.game("sagrada"), before = passed;
+  const ids = ["a", "b", "c", "d"];
+  const sess = (n, first) => ({ gameId: "sagrada", players: ids.slice(0, n), exp: [], opts: {}, rounds: [], setupDone: {}, first: first || null });
+  const words = s => BH.plainText(String(s)).split(/\s+/).filter(Boolean).length;
+  const sheet = o => Object.assign({ cards: [] }, o);
+  const textOf = (n, st) => BH.plainText(typeof st.text === "function" ? st.text(BH.ctxOf(sess(n))) : st.text);
+  t("sagrada p.3: 1–4 players, 10+; the table, then each player; dice in the bag by the number of players; the first player by the wheel, alone none", () => {
+    assert.strictEqual(G.players.min, 1); assert.strictEqual(G.players.max, 4); assert.strictEqual(G.age, "10+");
+    assert.strictEqual(BH.setupSteps(sess(3)).map(s => s.id).join(), "track,tools,goals,dice,frame,private,window,favor");
+    assert.strictEqual(BH.setupSteps(sess(3)).filter(s => s.part === "players").length, 4);
+    const txt = n => BH.setupSteps(sess(n)).map(st => textOf(n, st)).join(" ");
+    assert.match(txt(2), /50 кубиков — по 10/); assert.match(txt(3), /70 кубиков — по 14/); assert.match(txt(4), /все 90 кубиков/);
+    assert.match(txt(1), /как игра вдвоём\. Положите в мешочек 50/); assert.match(txt(1), /от 1 до 5/); assert.match(txt(3), /выложите 3 лицом вверх/);
+    assert.match(txt(4), /правом нижнем углу/); assert.match(txt(4), /2 случайные карты витражей/); assert.match(txt(4), /1 из 4 сторон/);
+    assert.ok(BH.firstOf(G, sess(3)), "the wheel chooses the first player"); assert.ok(!BH.firstOf(G, sess(1)), "alone: nobody to choose");
+    for (const n of [1, 2, 3, 4]) for (const st of BH.setupSteps(sess(n))) assert.ok(words(textOf(n, st)) <= 30, `setup ${st.id} for ${n}`);
+  });
+  t("sagrada pp.4–5: 10 rounds, the reserve of 2 a player + 1 (alone 4), two turns in a snake, the bag passes to the left", () => {
+    assert.strictEqual(G.rounds.count, 10); assert.strictEqual(G.rounds.rotate, "left"); assert.ok(BH.isEndScored(G));
+    const st = (n, r) => BH.stagesOf(G, BH.ctxOf(sess(n)), r || 1, 10);
+    assert.strictEqual(st(3).map(p => p.short).join(), "Резерв,Ходы,Кубик");
+    const flat = (n, r) => st(n, r).map(p => BH.plainText(p.steps.join(" "))).join(" | ");
+    assert.match(flat(2), /достаёт из мешочка 5 случайных/); assert.match(flat(3), / 7 случайных/); assert.match(flat(4), / 9 случайных/); assert.match(flat(1), /4 случайных кубика/);
+    assert.match(flat(3), /по часовой стрелке/); assert.match(flat(3), /в обратном порядке/); assert.match(flat(3), /дважды подряд/); assert.match(flat(1), /кубиком резерва/);
+    assert.match(flat(3), /крайнюю или угловую/); assert.match(flat(3), /по диагонали/); assert.match(flat(3), /не касаются сторонами/);
+    for (const n of [1, 2, 3, 4]) for (let r = 1; r <= 10; r++) {
+      for (const p of st(n, r)) { assert.ok(p.steps.length <= 4); for (const l of p.steps) assert.ok(words(l) <= 16, l); }
+      for (const l of G.rounds.after(BH.ctxOf(sess(n)), r)) assert.ok(words(l) <= 16, l);
+    }
+    const after = (n, r) => BH.plainText(G.rounds.after(BH.ctxOf(sess(n)), r).join(" "));
+    assert.match(after(3, 4), /накрыв номер 4/); assert.match(after(3, 4), /к игроку слева/); assert.match(after(3, 10), /последний/);
+    assert.ok(!/слева/.test(after(3, 10))); assert.match(after(1, 4), /одним из маркеров очков/); assert.ok(!/слева/.test(after(1, 4)));
+    // the order of round 10 from the first player chosen by the wheel and the bag passing left (p. 5)
+    assert.strictEqual(BH.ctxOf(sess(3, "b")).turnOrder(10).join(), "b,c,a", "round 10: 9 passes of 3 seats — b leads again");
+    assert.strictEqual(BH.ctxOf(sess(4, "a")).turnOrder(10).join(), "b,c,d,a");
+    assert.strictEqual(BH.ctxOf(sess(3)).turnOrder(10), null, "no first player — no order");
+    const all = [1, 4, 10].map(r => flat(3, r) + " " + after(3, r)).join(" ");
+    assert.ok(!/(^|[^а-яё])(взял|положил|сделал|выбрал)([^а-яё]|$)/i.test(all), "neutral, without -л");
+  });
+  t("sagrada p.6: the public objectives marked on the table, 3 VP a die of the private colour, 1 a favor token, −1 an empty cell; the book's example is 32", () => {
+    const ctx = table => Object.assign(BH.ctxOf(sess(2)), { table });
+    assert.strictEqual(BH.endExtra(G, ctx([])).map(x => x.id).join(), "private,favor,empty", "no objective marked — no rows");
+    const c3 = ctx(["colColor", "light", "colors"]);
+    assert.strictEqual(BH.endExtra(G, c3).map(x => x.id).join(), "colColor,light,colors,private,favor,empty");
+    assert.strictEqual(BH.endTotal(G, sheet({ colColor: 2, light: 2, colors: 3, private: 3, favor: 0, empty: 3 }), c3), 32, "10 + 4 + 12 + 9 − 3");
+    assert.strictEqual(BH.endTotal(G, sheet({ colColor: 2, light: 2, colors: 3, private: 3, favor: 2, empty: 0 }), c3), 37);
+    const vp = Object.fromEntries(G.endScore.table.items.map(it => [it.id, it.pts]));
+    assert.deepStrictEqual(vp, { rowColor: "6 ПО", colColor: "5 ПО", rowShade: "5 ПО", colShade: "4 ПО", light: "2 ПО", medium: "2 ПО", deep: "2 ПО", shades: "5 ПО", colors: "4 ПО", diag: "1 ПО за кубик" });
+    const cd = ctx(["rowColor", "diag", "shades"]);
+    assert.strictEqual(BH.endTotal(G, sheet({ rowColor: 1, diag: 7, shades: 2, private: 4, favor: 1, empty: 2 }), cd), 6 + 7 + 10 + 12 + 1 - 2);
+    assert.ok(BH.endProblems(G, sheet({ rowColor: 5 }), {}, cd).length, "only 4 rows");
+    assert.strictEqual(BH.endProblems(G, sheet({ colColor: 5 }), {}, c3).length, 0, "5 columns");
+    assert.strictEqual(G.endScore.table.count, 3);
+  });
+  t("sagrada p.6: equal points — the private objective, then the favor tokens, then the later first turn in round 10", () => {
+    const s = sess(3, "a"), c = Object.assign(BH.ctxOf(s), { table: ["colColor"] });
+    const w = sheets => BH.endWinners(G, s.players, sheets, c);
+    // a 5 + 12 + 3 = 20, b 5 + 15 + 0 = 20, c 6 + 4 = 10
+    let r = w({ a: sheet({ colColor: 1, private: 4, favor: 3 }), b: sheet({ colColor: 1, private: 5, favor: 0 }), c: sheet({ private: 2, favor: 4 }) });
+    assert.strictEqual(r.totals.a, 20); assert.strictEqual(r.totals.b, 20); assert.strictEqual(r.winners.join(), "b"); assert.strictEqual(r.decidedBy, "private");
+    // a 10 + 12 + 2 = 24, b 10 + 12 + 1 = 23 — no tie
+    r = w({ a: sheet({ colColor: 2, private: 4, favor: 2 }), b: sheet({ colColor: 2, private: 4, favor: 1 }), c: sheet({}) });
+    assert.strictEqual(r.winners.join(), "a"); assert.ok(!r.byTie);
+    // 24 each, the private objective equal — b has more favor tokens
+    r = w({ a: sheet({ colColor: 2, private: 4, favor: 2 }), b: sheet({ colColor: 2, private: 4, favor: 3, empty: 1 }), c: sheet({}) });
+    assert.strictEqual(r.winners.join(), "b"); assert.strictEqual(r.decidedBy, "favor");
+    // all equal: three players, the bag goes left 9 times — round 10 starts with a again, the order a, b, c: c is the latest
+    r = w({ a: sheet({ colColor: 2, private: 4, favor: 2 }), b: sheet({ colColor: 2, private: 4, favor: 2 }), c: sheet({ colColor: 2, private: 4, favor: 2 }) });
+    assert.strictEqual(r.winners.join(), "c"); assert.strictEqual(r.decidedBy, "turn");
+    r = BH.endWinners(G, s.players, { a: sheet({ private: 4 }), b: sheet({ private: 4 }), c: sheet({}) }, c);
+    assert.strictEqual(r.winners.join(), "b", "of a and b, b moves later in round 10");
+    const s2 = sess(3); r = BH.endWinners(G, s2.players, { a: sheet({ private: 4 }), b: sheet({ private: 4 }), c: sheet({}) }, BH.ctxOf(s2));
+    assert.strictEqual(r.winners.join(), "a,b", "no first player: still equal"); assert.ok(r.shared);
+    // the places of a finished game: the winner first, alone
+    const done = Object.assign(sess(3, "a"), { status: "finished", endTable: ["colColor"], winners: ["b"], final: { a: 20, b: 20, c: 10 },
+      finalDetail: { a: { cards: [], colColor: 1, private: 4, favor: 3 }, b: { cards: [], colColor: 1, private: 5, favor: 0 }, c: { cards: [], private: 2, favor: 4 } } });
+    assert.strictEqual(BH.standings(done).map(x => x.id + x.place).join(), "b1,a2,c3");
+    assert.match(String((G.finishNote(done) || {}).text || ""), /за личную цель больше/);
+  });
+  t("sagrada p.7: alone — beat the Old Master, the sum of the dice on the round track; −3 VP an empty cell", () => {
+    const s = sess(1), c = Object.assign(BH.ctxOf(s), { table: ["colColor"] });
+    assert.strictEqual(BH.endExtra(G, c).map(x => x.id).join(), "colColor,private,favor,emptySolo,master");
+    const me = o => ({ a: sheet(o) });
+    let r = BH.endWinners(G, ["a"], me({ colColor: 3, private: 6, favor: 2, emptySolo: 2, master: 38 }), c);
+    assert.strictEqual(r.totals.a, 15 + 18 + 2 - 6, "the Old Master brings nothing to the total"); assert.strictEqual(r.winners.join(), ""); assert.ok(!r.solo.won);
+    r = BH.endWinners(G, ["a"], me({ colColor: 3, private: 6, favor: 2, emptySolo: 0, master: 34 }), c);
+    assert.strictEqual(r.totals.a, 35); assert.strictEqual(r.winners.join(), "a"); assert.ok(r.solo.won);
+    r = BH.endWinners(G, ["a"], me({ colColor: 3, private: 6, favor: 2, emptySolo: 1, master: 32 }), c);
+    assert.strictEqual(r.totals.a, 32); assert.strictEqual(r.winners.join(), "", "equal is not more");
+    r = BH.endWinners(G, ["a"], me({ colColor: 3, private: 6 }), c);
+    assert.strictEqual(r.winners.join(), "", "the Old Master not typed — nobody to compare with, no winner");
+    // the marked objectives survive the storage (reload and sync go through normalize)
+    const st = BH._normalize({ players: [{ id: "a", name: "Аня" }], sessions: [Object.assign(sess(1), { id: "sg1", status: "finished", endTable: ["colColor", "light", "bad id"], finalDetail: { a: { cards: [], colColor: 2 } } })] });
+    assert.strictEqual((st.sessions[0].endTable || []).join(), "colColor,light");
+    assert.match(G.endScore.solo.say(41, 38), /Победа/); assert.match(G.endScore.solo.say(30, 38), /Старый мастер победил/);
+    assert.match(G.endScore.steps(BH.ctxOf(s)).join(" "), /Старого мастера/); assert.ok(!/мастер/.test(G.endScore.steps(BH.ctxOf(sess(3))).join(" ")));
+  });
+  t("sagrada: rules, groups, questions refer to real sections; pages 2–7", () => {
+    const rid = new Set(G.rules.map(r => r.id));
+    for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(rid.has(id), "group " + id);
+    for (const gr of G.faqGroups) for (const id of gr.refs) assert.ok(rid.has(id), "faq group " + id);
+    for (const f of G.faq) { assert.ok(rid.has(f.ref), "faq ref " + f.ref); if (f.src) assert.ok(BH.FAQ_SRC[f.src], f.src); }
+    assert.ok(G.rules.every(r => r.page >= 2 && r.page <= 7));
+    const grouped = G.ruleGroups.flatMap(gr => gr.ids); for (const id of rid) assert.strictEqual(grouped.filter(x => x === id).length, 1, "rule in one group: " + id);
+    assert.ok(BH.searchRules(G, "диагональ красный").length > 0);
+  });
+  t("sagrada: every picture is in the repository and in the offline cache", () => {
+    const html = [G.cover, ...[1, 3].flatMap(n => BH.setupSteps(sess(n)).map(s => s.art)), ...[1, 3].flatMap(n => BH.stagesOf(G, BH.ctxOf(sess(n)), 1, 10).map(p => p.art || "")),
+      ...G.rules.map(r => r.art || ""), ...Object.values(G.terms).map(tm => tm.art || "")].join("");
+    const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+    assert.strictEqual(srcs.length, 15);
+    const list = (sw.match(/const SAGRADA_ART = \[([^\]]*)\]/) || [])[1] || "";
+    for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
+      assert.ok(src.includes("covers/") ? sw.includes(`"sagrada"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
+    assert.match(sw, /"games\/sagrada\.js"/); assert.match(fs.readFileSync(path.join(__dirname, "../app/index.html"), "utf8"), /games\/sagrada\.js/);
+  });
+  console.log(`sagrada: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   // the statistics charts (js/charts.js): the numbers behind the pictures

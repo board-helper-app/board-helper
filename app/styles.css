@@ -775,6 +775,12 @@ body:has(.setup-screen.tight) .topbar{display:none}
 .end-l b{font-weight:600}
 .end-l small{display:block;font-size:12.5px;color:var(--muted)}
 .end-row.pts{grid-template-columns:minmax(0,1fr) auto auto}
+/* the cards on the table in the score pad (Саграда: the public objectives), marked before the players */
+.end-table{display:flex;flex-direction:column;gap:8px;margin:2px 0 10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.end-table-chips{gap:6px}
+.end-table-chips .chip{min-height:36px;padding:6px 12px;font-size:14px;text-align:left;line-height:1.25}
+.end-table-chips .chip span{min-width:0;overflow-wrap:anywhere}
+.end-table-chips .chip b{flex:none;font-weight:700;color:var(--accent)}
 .end-pts{min-width:36px;text-align:right;font-weight:700;color:var(--good)}
 .end-tick{min-height:44px}
 .end-check{width:26px;height:26px;margin:0 33px;accent-color:var(--accent)}

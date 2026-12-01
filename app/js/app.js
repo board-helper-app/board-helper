@@ -1078,9 +1078,12 @@
   function viewPlayEnd(s, g) {
     const last = g.rounds.count || 8, r = s.rounds.length, over = r >= last, cur = Math.min(r + 1, last), ctx = BH.ctxOf(s);
     const W = BH.roundW(g), E = BH.endW(g);
+    // a game whose first player changes each round (Саграда: the bag passes to the left) shows that player, like a game
+    // scored in rounds; the others show who is at the table
+    const leader = g.rounds.leaderLabel && g.rounds.leader !== false && !over && s.players.length > 1 ? BH.player(BH.leaderAt(s, r)) : null;
     const round = `<div class="status-row">
         <div class="stat-tile"><span class="label">${esc(W.one)}</span><span class="round-no">${over ? last : cur}<small> из ${last}</small></span></div>
-        <div class="stat-tile at-table"><div class="leader-t"><span class="label">За столом</span><span class="faces">${s.players.map(id => BH.avatar(BH.player(id) || { name: "?", color: "#888" }, "sm")).join("")}</span></div></div>
+        ${leader ? `<div class="stat-tile leader">${BH.avatar(leader)}<div class="leader-t"><span class="label">${esc(g.rounds.leaderLabel)}</span><b>${esc(leader.name)}</b>${r || !BH.firstOf(g, s) ? "" : `<a class="btn sm leader-wheel" href="#/s/${esc(s.id)}/first" aria-label="${esc("Колесо: " + ((g.first && g.first.label) || "первый игрок").toLowerCase())}">${I.wheel}Колесо</a>`}</div></div>` : `<div class="stat-tile at-table"><div class="leader-t"><span class="label">За столом</span><span class="faces">${s.players.map(id => BH.avatar(BH.player(id) || { name: "?", color: "#888" }, "sm")).join("")}</span></div></div>`}
       </div>
       ${over ? `<section class="note good end-ready">${I.check}<span>${esc(E.allPlayed(last))}. ${esc(E.ready)}</span></section>`
         : `<section class="panel st-panel"><div class="sec-h"><h2>${esc(W.one)} ${cur}: что делать</h2></div>${stagesHTML(s, g, ctx, cur, last, { after: afterOf(g, ctx, cur, last) })}</section>`}`;
@@ -1427,7 +1430,8 @@
     }
     const pad = BH.isEndScored(g) ? endPadHTML(s, g) : "";
     return doneScreen(s, g, [
-      { id: "sum", label: "Итог", html: winCard(title, more) + places + kpis },
+      // nobody won and the game says it was lost (Саграда alone: the Old Master won) — the card of a loss, not a crown
+      { id: "sum", label: "Итог", html: winCard(title, more, !w.length && !!note && note.ok === false) + places + kpis },
       pad && { id: "pad", label: "Подсчёт", html: pad },
       !BH.isEndScored(g) && s.rounds.length && { id: "rounds", label: BH.roundW(g).tab, n: BH.isPick(g) ? 0 : s.rounds.length, html: `<section class="panel"><h2 style="margin-bottom:6px">${BH.roundW(g).tab}</h2>${BH.isPick(g) ? pickHistory(s, g, false) : roundsTable(s, g, false)}</section>` },
       byPlayers && { id: "players", label: "По игрокам", html: byPlayers },
@@ -2091,6 +2095,8 @@
     const top = scroll ? scroll.scrollTop : 0;
     overlayRoot.innerHTML = sheetHTML();
     const body = overlayRoot.querySelector(".sheet-body"); if (body) body.scrollTop = top;
+    // the score pad: the note on a tie or on the rival is filled in at once, not only after typing
+    if (sheet.kind === "end") endLive();
   }
   const openDialog = d => { dialog = d; BH.clearToast(); ovOpen(); renderOverlay(); };
   const closeDialog = () => { dialog = null; renderOverlay(); };
@@ -2200,21 +2206,28 @@
   function openEndSheet(s) {
     const g = BH.game(s.gameId), e = g.endScore, entries = {}, ctx = BH.ctxOf(s);
     const v = x => (x === null || x === undefined ? "" : String(x));
+    // every row, the cards on the table not marked yet too: marking one later opens its row with a cell ready
+    const allRows = (e.extra || []).filter(x => !x.when || x.when(ctx));
     for (const id of s.players) {
       const d = (s.finalDetail && s.finalDetail[id]) || {};
       // the stack is asked again on every save: an old answer must not decide a new tie
       entries[id] = { cards: Array.from({ length: e.rows }, (_, i) => v(d.cards ? d.cards[i] : null)), tie: v(d.tie), stack: 0 };
-      for (const x of BH.endExtra(g, ctx)) entries[id][x.id] = x.check ? d[x.id] === 1 : v(d[x.id]);
+      for (const x of allRows) entries[id][x.id] = x.check ? d[x.id] === 1 : v(d[x.id]);
     }
-    sheet = { kind: "end", sid: s.id, entries, open: s.players[0] };
+    // the cards on the table (Саграда: the public objectives): marked once for everybody, before the players
+    sheet = { kind: "end", sid: s.id, entries, open: e.table && !(s.endTable || []).length ? null : s.players[0], table: (s.endTable || []).slice() };
     BH.clearToast(); ovOpen(); renderOverlay();
   }
   const pname = id => (BH.player(id) || { name: "?" }).name;
+  // the context of the score pad: the cards on the table as marked in it, not yet saved
+  const endCtx = s => Object.assign(BH.ctxOf(s), sheet && sheet.kind === "end" && sheet.table ? { table: sheet.table.slice() } : {});
+  // how many cards on the table the game needs marked (Саграда: 3 public objectives)
+  const tableNeed = (g, ctx) => { const t = g.endScore && g.endScore.table; return t ? (typeof t.count === "function" ? t.count(ctx) : t.count) : 0; };
   // a game stopped before its last round: fewer cards, so the checks of a full game do not apply
   const endOpts = (s, g) => ({ partial: s.rounds.length < ((g.rounds && g.rounds.count) || 0) });
   // a row counted by the game's rule shows what it brings (Iki: «4» types — «+16»); a tick shows it only when ticked
   const endPtsText = (g, x, d) => {
-    if (!x.points) return "";
+    if (!x.points || x.info) return "";
     const p = BH.endRowPoints(g, x, d), filled = x.check ? !!d[x.id] : d[x.id] !== "" && d[x.id] !== undefined;
     return filled ? (p >= 0 ? "+" : "−") + Math.abs(p) : "";
   };
@@ -2222,7 +2235,7 @@
   const tieWord = e => (e.tie.high ? "большее" : "меньшее");
   // the parts of the sheet that change while typing, without redrawing (the cursor stays where it is)
   function endLive() {
-    const s = BH.session(sheet.sid), g = BH.game(s.gameId), e = g.endScore, ctx = BH.ctxOf(s), res = BH.endWinners(g, s.players, sheet.entries, ctx);
+    const s = BH.session(sheet.sid), g = BH.game(s.gameId), e = g.endScore, ctx = endCtx(s), res = BH.endWinners(g, s.players, sheet.entries, ctx);
     const cells = BH.endCells(g, ctx);
     for (const id of s.players) {
       const d = sheet.entries[id], f = BH.endFilled(g, d, ctx), probs = BH.endProblems(g, d, endOpts(s, g), ctx);
@@ -2234,16 +2247,24 @@
     const tn = overlayRoot.querySelector("#end-tie");
     if (tn) {
       const any = s.players.some(id => BH.endFilled(g, sheet.entries[id], ctx));
+      // one player against a number (Саграда alone: the Old Master) — the game says who is ahead
+      if (res.solo) { tn.hidden = !any || res.solo.rival === null; tn.className = "note " + (res.solo.won ? "good" : ""); tn.textContent = res.solo.rival === null ? "" : e.solo.say(res.totals[s.players[0]], res.solo.rival); return; }
       tn.hidden = !any || !(res.tieOpen.length || res.byTie);
       tn.className = "note " + (res.byTie && !res.stackOpen ? "good" : "");
+      // a chain of rows (Саграда): the game's words for the step that decided, or for a shared victory
+      if (res.byTie && e.tieRows) { tn.textContent = `${BH.endW(g).even} — ${res.shared ? e.tieSay.shared(res.winners.map(pname).join(" и ")) : "побеждает " + pname(res.winners[0]) + ": " + e.tieSay[res.decidedBy]}`; return; }
       tn.textContent = res.tieOpen.length ? `${BH.endW(g).even} у игроков: ${res.winners.map(pname).join(", ")}. Впишите им «${e.tie.label}» — побеждает ${tieWord(e)} число.`
         : res.stackOpen ? `${BH.endW(g).even}, и «${e.tie.label}» тоже: ${res.winners.map(pname).join(", ")}. ${e.tie.stack.note}`
         : res.byTie ? `${BH.endW(g).even} — побеждает ${res.winners.map(pname).join(", ")}: ${res.byStack ? e.tie.stack.won : `в строке «${e.tie.label}» число ${e.tie.high ? "больше" : "меньше"}.`}` : "";
     }
   }
   function endSheetHTML() {
-    const s = BH.session(sheet.sid), g = BH.game(s.gameId), e = g.endScore, ctx = BH.ctxOf(s);
+    const s = BH.session(sheet.sid), g = BH.game(s.gameId), e = g.endScore, ctx = endCtx(s);
     const res = BH.endWinners(g, s.players, sheet.entries, ctx), cells = BH.endCells(g, ctx), extra = BH.endExtra(g, ctx);
+    // the cards on the table, marked once for everybody before the players (docs/ui.md «Подсчёт итога удобный»)
+    const T = e.table, need = tableNeed(g, ctx);
+    const tableHTML = T ? `<section class="end-table"><div class="end-l"><b>${esc(T.label)}</b><small>${esc(sheet.table.length === need ? T.done : `отмечено ${sheet.table.length} из ${need}`)}</small></div>
+        <div class="chips end-table-chips">${T.items.filter(it => sheet.table.length < need || sheet.table.includes(it.id)).map(it => `<button type="button" class="chip" data-act="end-table" data-id="${esc(it.id)}" aria-pressed="${sheet.table.includes(it.id)}"><span>${esc(it.name)}</span><b class="num">${esc(it.pts)}</b></button>`).join("")}</div></section>` : "";
     const body = s.players.map((id, i) => {
       const p = BH.player(id) || { name: "?", color: "#888" }, d = sheet.entries[id], open = sheet.open === id;
       const f = BH.endFilled(g, d, ctx), probs = BH.endProblems(g, d, endOpts(s, g), ctx);
@@ -2265,14 +2286,23 @@
       <div class="sheet-head"><div class="sheet-t"><h2 id="sheet-h">${esc(BH.endW(g).title)}</h2></div><button class="icon-btn" data-act="close-sheet" aria-label="Закрыть">${I.x}</button></div>
       <div class="sheet-body">
         <details class="note info small end-how"${s.players.some(id => BH.endFilled(g, sheet.entries[id], ctx)) ? "" : " open"}><summary>Как считать</summary><ol>${(typeof e.steps === "function" ? e.steps(ctx) : e.steps).map(t => `<li>${fmtStep(t, g.id)}</li>`).join("")}</ol></details>
+        ${tableHTML}
         ${body}
         <div class="note" id="end-tie" hidden></div>
       </div>
       <div class="sheet-foot"><button class="btn primary big" data-act="end-save">${I.check}Записать итог</button></div>
     </div></div>`;
   }
-  function saveEnd() {
-    const s = BH.session(sheet.sid), g = BH.game(s.gameId), e = g.endScore, ctx = BH.ctxOf(s);
+  function saveEnd(tableOk) {
+    const s = BH.session(sheet.sid), g = BH.game(s.gameId), e = g.endScore, ctx = endCtx(s);
+    // the cards on the table not all marked: their rows are missing — ask before saving without them
+    const need = tableNeed(g, ctx);
+    if (need && !tableOk && sheet.table.length < need) {
+      openDialog({ title: e.table.ask, text: `Отмечено ${sheet.table.length} из ${need}. ${e.table.askNote}`, buttons: [
+        { label: "Отметить", primary: true, run: () => { dialog = null; sheet.open = null; renderOverlay(); } },
+        { label: "Записать как есть", run: () => { dialog = null; saveEnd(true); } }] });
+      return;
+    }
     const probs = s.players.flatMap(id => BH.endProblems(g, sheet.entries[id], endOpts(s, g), ctx).map(t => pname(id) + ": " + t));
     if (probs.length) { BH.toast("Исправьте: " + probs[0]); return; }
     const cells = BH.endCells(g, ctx), scored = s.players.filter(id => BH.endFilled(g, sheet.entries[id], ctx) > 0);
@@ -2290,6 +2320,7 @@
         if (better(best, top)) winners = kept.filter(id => prev[id] === best);
         else if (best === top) winners = winners.concat(kept.filter(id => prev[id] === best));
       }
+      if (e.table) c.endTable = sheet.table.slice();
       c.finalDetail = Object.fromEntries(scored.map(id => {
         const d = sheet.entries[id], o = { cards: d.cards.map(n) };
         for (const x of BH.endExtra(g, ctx)) o[x.id] = x.check ? (d[x.id] ? 1 : 0) : n(d[x.id]);
@@ -3118,6 +3149,15 @@
       case "end-open": openEndSheet(s); break;
       case "end-entry": sheet.open = sheet.open === el.dataset.p ? null : el.dataset.p; renderOverlay(); { const n = overlayRoot.querySelector(`[data-entry="${el.dataset.p}"]`); if (n) n.scrollIntoView({ block: "nearest" }); } break;
       case "end-save": saveEnd(); break;
+      // a card on the table (Саграда: a public objective): a tap marks it or takes the mark away; all marked — the first
+      // player opens by himself (one tap less)
+      case "end-table": {
+        const s2 = BH.session(sheet.sid), g2 = BH.game(s2.gameId), need = tableNeed(g2, endCtx(s2)), id = el.dataset.id, t = sheet.table;
+        if (t.includes(id)) t.splice(t.indexOf(id), 1);
+        else if (t.length >= need) { BH.toast(`Отмечено уже ${need}: сначала снимите лишнюю`); break; }
+        else { t.push(id); if (t.length === need && !sheet.open) sheet.open = s2.players[0]; }
+        renderOverlay(); break;
+      }
       case "undo-round": { const coop = BH.isCoop(BH.game(s.gameId)), word = coop ? "ограбление" : BH.roundW(BH.game(s.gameId)).acc;
         openDialog({ title: `Отменить ${word} ${s.rounds.length}?`, text: coop ? "Счётчик вернётся к ограблению " + s.rounds.length + ", карты — как были." : BH.isEndScored(BH.game(s.gameId)) ? "Счётчик вернётся к " + BH.roundW(BH.game(s.gameId)).dat[0] + " " + s.rounds.length + "." : BH.roundW(BH.game(s.gameId)).undo, buttons: [
         { label: `Отменить ${word}`, danger: true, run: () => { const c = fresh(s), last = c.rounds.pop(); if (last && last.coop) c.coop = last.coop; BH.saveNow(); dialog = null; afterRoundChange(c, false); } }, { label: "Оставить", run: closeDialog }] }); break; }
@@ -3542,7 +3582,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.68.0";
+  BH.version = "0.69.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();
