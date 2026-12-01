@@ -1,0 +1,153 @@
+{
+  "version": "0.76.0",
+  "approved": "2026-12-02",
+  "sourceDirectory": "sources/slywolf-approved-20261202",
+  "outputDirectory": "app/games/slywolf-art",
+  "quality": 92,
+  "scenes": [
+    {
+      "key": "code",
+      "file": "code.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "1df447bb7605b2a99a3e0feab8ad93b28521aa88ba2625b7e5794e95ec1a58cb",
+      "sha256": "0d678b0b65b4812f858025e9d3b352d9f66f9d32a41cd8e765d53a4e06e430a3",
+      "bytes": 420892,
+      "caption": "Закрытый бубл-переводчик лежит крышкой с рисунком овцы вверх. Рядом простые кодовые карты с синими рубашками."
+    },
+    {
+      "key": "sheep",
+      "file": "sheep.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "eb7efd8efc84a33f3cb7c88138144b08141e864e61a150b3e149500e799b1b4d",
+      "sha256": "9697651ab268e8f35a23955e53b546b397c9f897ec5ae55b191b0be9f4f88bcf",
+      "bytes": 474466,
+      "caption": "Четыре стопки планшетов видны сбоку. В каждой четыре планшета, всего шестнадцать."
+    },
+    {
+      "key": "wolves",
+      "file": "wolves.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "76472dfdd10f2c96c4236aa5aba869590eb1878bafa3b6634c00a66588e6cf3a",
+      "sha256": "25a1f13462596759b8e4f0f50ed24b832a2c3fdb049a3353592795c9bb97f5b6",
+      "bytes": 500872,
+      "caption": "Четыре приметы подозреваемых на вешалке. Слева направо — цилиндр, пиджак, брюки и бабочка."
+    },
+    {
+      "key": "track",
+      "file": "track.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "bfc4e792ef324072310696b88abded009706785852539f45b542577d5deb328f",
+      "sha256": "0fb46ef44a03305599bd2ccd57275df4e223063bca12ef705c7983d914494146",
+      "bytes": 614556,
+      "caption": "Волк идёт по дороге от концертного зала к поезду. В начале хода его фигурка продвигается на одну клетку."
+    },
+    {
+      "key": "bag",
+      "file": "bag.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "415ea8e53176b9c7da1bd57cc4dc91cacc1310bbe301e34c478810d88c46115f",
+      "sha256": "1feced53888712908f7292fca5832c1f02e5229d08a0d56c4b77d6856aacd120",
+      "bytes": 511348,
+      "caption": "У мешочка лежат жетоны овощей. Из двух оранжевых тыкв одна спелая, на другой видны тёмные пятна гнили."
+    },
+    {
+      "key": "feel",
+      "file": "feel.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "edb382749625d1bcce55fdce203db212b41ca6c0b00cbf35c479a03ecf1246b1",
+      "sha256": "5806a91531ffee5b7dc8b39ced1e9f94ec875b8e752147e49e8d302c67f28047",
+      "bytes": 458548,
+      "caption": "Игрок ищет жетон одной рукой в мешочке. Овца с аккордеоном думает о моркови — одном из любимых овощей."
+    },
+    {
+      "key": "chain",
+      "file": "chain.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "2f48cf56b27e91922915cc65d812ce1bc7ab97879d1df569c990371ca682ca1a",
+      "sha256": "79a965c4f47f0fc1c414653cf50730813bf76a5b7ccc27e67e19768f9b322b75",
+      "bytes": 492270,
+      "caption": "После спелых моркови и баклажана попалась гнилая тыква. В этом ходу опросить овец не удастся."
+    },
+    {
+      "key": "translator",
+      "file": "translator.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "7005847c1456da589cc3f8b20bcc7aae703abb8a9a5ed606a80116fa93a55231",
+      "sha256": "9593d49d79ddf68932639a507661b8237cf91193a4a235c5e9b1510e0ae1a9ab",
+      "bytes": 479560,
+      "caption": "Крышка переводчика открыта влево. В окошке планшета аккордеонистки виден ксилофон, в блокноте справа внизу — синий цилиндр."
+    },
+    {
+      "key": "notebook",
+      "file": "notebook.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "4c40ad977e6ae6012e4dccc9eeb59214443e2ad4cba52283677f85a226cdf791",
+      "sha256": "747195ece7dd24278076cc19703874f6e1ad1b71083ba04060a80e5bb11916b1",
+      "bytes": 329284,
+      "caption": "На планшете трубачки в отверстии справа вверху лежит жетон кларнета. В блокноте нарисованы жёлтые брюки."
+    },
+    {
+      "key": "circle",
+      "file": "circle.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "a6028df8b363e593c28154ed55da964a830adb20391255797b46d3398e66bdfc",
+      "sha256": "8deb1558a6c01869008d3fc4e77d677c17db91376dec1d649c5a814b82ad0bbe",
+      "bytes": 454374,
+      "caption": "Двенадцать овец были на сцене, четыре сообщницы отсутствовали. На простых картах на сообщниц никто не указывает, на сложных они могут указывать друг на друга."
+    },
+    {
+      "key": "end",
+      "file": "end.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "ff4fa5a82c8627275dd25878e17440b19cfc189dd32016a28e0576cf0f8b517a",
+      "sha256": "14b2fbf07ef16026dffb8335cce31bed03c806fe521d1764ac4d0b25cfedb02d",
+      "bytes": 484114,
+      "caption": "Лупа выделяет правый нижний угол схемы кодовой карты. Здесь команда проверяет свою догадку."
+    }
+  ],
+  "references": [
+    "https://lifestyleltd.ru/games/kovarnyij-volk-i-propavshaya-nota/"
+  ],
+  "previewAudit": "PASS",
+  "cover": {
+    "file": "cover.png",
+    "width": 576,
+    "height": 576,
+    "sourceSha256": "245e677cd3e80d23819c25341e8a2b9f8de158c189bcaaff22e954b20e91507f",
+    "sha256": "476884986961860fb45e83404501aad0ec886c024449b16953ea5310e9be31a4",
+    "bytes": 138022,
+    "quality": 95,
+    "output": "app/games/covers/slywolf.webp",
+    "original": "https://lifestyleltd.ru/assets/images/products/1543/lifestyleltd-kovarnyy-volk-00.jpg",
+    "originalSha256": "eed267216654472dbdf5b7ad89a2bb2783f00763d7d1644f3691b4ae0c003e16",
+    "frontCorners": [
+      [
+        164,
+        48
+      ],
+      [
+        741,
+        23
+      ],
+      [
+        741,
+        714
+      ],
+      [
+        162,
+        682
+      ]
+    ]
+  }
+}
