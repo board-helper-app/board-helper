@@ -162,3 +162,21 @@ save("grey", sheet(W, H, BG, x => {
   text(x, "Но в каждом ряду и в каждом столбце цвет встречается только раз: синий во второй ряд под синим (крест) — нельзя, красный — можно.", 560, 230, { font: UI(16), color: INK, maxW: 320, lh: 21 });
   text(x, "Некуда положить — все плитки этой линии узора уходят на пол.", 560, 340, { font: UI(16), color: BAD, maxW: 320, lh: 21 });
 }));
+
+// the inline icons of the texts (schematic, 96 px; the user may replace them with generated art at the same paths, 02.12.2026)
+import fs from "node:fs";
+import { createCanvas } from "./compose-kit.mjs";
+const ICONS = {
+  board: x => { x.fillStyle = PANEL; roundRect(x, 8, 8, 80, 80, 10); x.fill(); x.strokeStyle = "#B9A57E"; x.lineWidth = 3; x.stroke();
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) tile(x, 46 + c * 13, 30 + r * 13, 11, wallColor(r, c), { ghost: r + c > 2 }); for (let i = 0; i < 3; i++) slot(x, 16 + i * 9, 30 + i * 13, 9); },
+  factory: x => factory(x, 48, 48, 42, ["r", "b", "y", "k"]),
+  tile: x => tile(x, 14, 14, 68, "b"),
+  firsttoken: x => firstToken(x, 14, 14, 68),
+  bag: x => { x.fillStyle = "#C9DCEB"; x.beginPath(); x.moveTo(30, 30); x.quadraticCurveTo(8, 84, 48, 88); x.quadraticCurveTo(88, 84, 66, 30); x.closePath(); x.fill(); x.strokeStyle = "#2D6FB5"; x.lineWidth = 3; x.stroke();
+    x.beginPath(); x.moveTo(30, 30); x.lineTo(66, 30); x.stroke(); x.fillStyle = "#2D6FB5"; x.fillRect(34, 22, 28, 8); text(x, "AZUL", 48, 66, { font: UIB(16), color: "#2D6FB5" }); },
+  lid: x => { x.fillStyle = "#E9DFCB"; roundRect(x, 10, 30, 76, 46, 8); x.fill(); x.strokeStyle = "#9C8A66"; x.lineWidth = 3; x.stroke(); tile(x, 22, 38, 18, "r"); tile(x, 44, 46, 18, "k"); tile(x, 62, 36, 16, "y"); },
+};
+for (const [k, draw] of Object.entries(ICONS)) {
+  const c = createCanvas(96, 96), x = c.getContext("2d"); draw(x);
+  fs.writeFileSync(path.join(root, "app", "games", "azul-art", "ic-" + k + ".webp"), c.toBuffer("image/webp", 90)); console.log("ic-" + k);
+}

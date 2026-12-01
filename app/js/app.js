@@ -1014,7 +1014,8 @@
     .replace(/\{([a-z0-9-]+)\|([^}]+)\}/g, (m, name, word) => {
       const icons = gid && BH.game(gid)?.inlineIcons, src = icons && Object.prototype.hasOwnProperty.call(icons, name) && icons[name];
       if (src) {
-        const space = word.indexOf(" "), first = space < 0 ? word : word.slice(0, space), rest = space < 0 ? "" : word.slice(space);
+        // a word to tap inside ({car|[машины|car]}) stays whole next to its icon: its marks must not be cut
+        const space = word.startsWith("[") ? -1 : word.indexOf(" "), first = space < 0 ? word : word.slice(0, space), rest = space < 0 ? "" : word.slice(space);
         return '<span class="ic-word"><span class="ic-local" aria-hidden="true"><img src="' + esc(src) + '" alt="" width="24" height="24" decoding="async"></span>' + first + '</span>' + rest;
       }
       return gid ? '<span class="ic-inline" role="img" aria-label="' + word + '" title="' + word + '" data-asset="' + gid + '/ic-' + name + '@icon">' + word + '</span>' : word;
@@ -3621,7 +3622,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.77.0";
+  BH.version = "0.77.1";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

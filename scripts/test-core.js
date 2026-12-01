@@ -2568,29 +2568,30 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
   t("thunderroad p.3–4: 2–4 players, 10+; the rear tile 1a or 1b, two more from the pile, the finish line by it; hazards; damage; 5 FX dice; the crews", () => {
     assert.strictEqual(G.players.min, 2); assert.strictEqual(G.players.max, 4); assert.strictEqual(G.age, "10+"); assert.strictEqual(G.time, "30–75 мин");
     const txt = n => BH.setupSteps(sess(n)).map(x => x.text).join(" ");
-    assert.match(txt(3), /«1а\. Автостоянка» или «1б\. Дорога к руинам»/); assert.match(txt(3), /Верхний положите перед задним — это средний, следующий — передний/);
-    assert.match(txt(3), /\[Жетон финиша\|finish\] положите у стопки/);
-    assert.match(txt(3), /по \*1\* лицом вниз в каждую \[ячейку опасности\|hazardspace\] трёх фрагментов/);
-    assert.match(txt(3), /На стартовом фрагменте — только в ячейки с числом \*3\*/); assert.match(txt(2), /с числом \*2\*/); assert.match(txt(4), /с числом \*4\*/);
-    assert.match(txt(3), /\[жетоны повреждений\|damage\] и положите стопкой лицом вниз/); assert.match(txt(3), /\*5\* \[кубиков спецэффектов\|fx\]/);
-    assert.match(txt(3), /\*3\* \[приборные панели\|dash\], \*3\* машины, \[вертолёт\|chopper\] и \*4\* \{move\|кубика перемещения\}/);
-    assert.match(txt(3), /Лишние цвета уберите в коробку/); assert.doesNotMatch(txt(4), /Лишние цвета/);
-    assert.match(txt(3), /\*сохраняют\* результат для первого раунда/); assert.match(txt(3), /сумма меньше всех, тот первый игрок/); assert.match(txt(3), /Меньшая сумма у нескольких — перебрасывают все/);
-    assert.match(txt(3), /Первый бросает \[кубик дороги\|roaddie\]/);
+    assert.match(txt(3), /«1а\. Автостоянка» или «1б\. Дорога к руинам»/); assert.match(txt(3), /Верхний приложите к заднему: это средний фрагмент\. Следующий приложите к среднему: это передний/);
+    assert.match(txt(3), /\{finish\|\[жетон финиша\|finish\]\}: он понадобится в конце игры/);
+    assert.match(txt(3), /по одному лицом вниз в каждую \[ячейку опасности\|hazardspace\] с красным двойным треугольником/);
+    assert.match(txt(3), /На заднем фрагменте кладите только в ячейки с числом \*3\*/); assert.match(txt(2), /с числом \*2\*/); assert.match(txt(4), /с числом \*4\*/);
+    assert.match(txt(3), /\[жетоны повреждений\|damage\]\} и положите стопкой лицом вниз/); assert.match(txt(3), /\*5\* \{fx\|\[кубиков спецэффектов\|fx\]\}/);
+    assert.match(txt(3), /\*3\* \{dash\|\[приборные панели\|dash\]\}, \*3\* \{car\|машины\}, \{chopper\|\[вертолёт\|chopper\]\} и \*4\* \{move\|кубика перемещения\}/);
+    assert.match(txt(3), /Лишние цвета уберите/); assert.doesNotMatch(txt(4), /Лишние цвета/);
+    assert.match(txt(3), /кубика перемещения\}: эти числа пойдут в первый раунд/); assert.match(txt(3), /у кого сумма меньше всех/); assert.match(txt(3), /Ничья\? Перебрасывают все/);
+    assert.match(txt(3), /Первый игрок бросает \{roaddie\|\[кубик дороги\|roaddie\]\}/);
     assert.match(G.first.hint, /меньше всех в сумме/); assert.match(G.first.hint, /сосед слева/);
   });
   t("thunderroad pp.8–11: a round of four stages — the die and the command, the move, the shot, the end of the turn", () => {
     const st = BH.stagesOf(G, cx(3), 0, 0), r = round(3);
     assert.strictEqual(st.map(p => p.short || p.title).join(), "Кубик,Езда,Огонь,Конец");
-    assert.match(r, /кроме первого, начинается с броска: все — \*4\*/); assert.match(r, /исправной\|operable\] машины, которая ещё не ехала; нет такой — в \[накат\|coast\]/);
-    assert.match(r, /\*Раз в раунд\* положи ещё кубик на \[команду\|command\]: она сработает \*до\* движения/);
-    assert.match(r, /из \[стартовой области\|startarea\] в ячейку \*заднего края\*/); assert.match(r, /тратит все очки кубика \(накат — ровно \*1\* ячейка\), каждый шаг — в \[передний сектор\|arc\]/);
-    assert.match(r, /\[столкновение\|slam\]/); assert.match(r, /Ехала только \[по дороге\|terrain\] с начала хода — можешь добавить все очки \[кубика дороги\|roaddie\]/);
-    assert.match(r, /на финальном — победа, иначе положи \[новый фрагмент\|newtile\]/);
-    assert.match(r, /В первом раунде не стреляют/); assert.match(r, /Можешь выстрелить/); assert.match(r, /Совпал размер — попадание: владелец цели/);
-    assert.match(r, /Второй жетон — машина \[неисправна\|inoperable\]/);
-    assert.match(r, /\[\*«Конец хода»\*\|dash\]/); assert.match(r, /\[вертолётом\|chopper\] \[уничтожены\|destroyed\] — даже твои/);
-    assert.match(r, /к соседу \*слева\*\. Раунд кончается, когда каждый сделал \*3\* хода/); assert.match(r, /передаёт \[кубик дороги\|roaddie\] соседу \*слева\*/);
+    assert.match(r, /Каждый раунд, кроме первого, начинается так: все бросают \*4\*/); assert.match(r, /исправной\|operable\] машины, не ехавшей в раунде. Нет таких\? Клади в ячейку \[наката\|coast\]/);
+    assert.match(r, /\*Раз в раунд\* можешь положить второй кубик на \{command\|\[команду\|command\]\} планшета: она сработает \*до\* движения/);
+    assert.match(r, /из \[стартовой области\|startarea\] в любую ячейку у заднего края/); assert.match(r, /Веди машину на все очки кубика: каждый шаг в одну из трёх ячеек \[впереди\|arc\]/);
+    assert.match(r, /\[столкновение\|slam\]/); assert.match(r, /весь ход ехала только \[по дороге\|terrain\], можешь проехать ещё очки/);
+    assert.match(r, /Убери задний фрагмент, добавь \[новый\|newtile\] спереди\. На \[финальном\|final\] это финиш и победа/);
+    assert.match(r, /В первом раунде никто не стреляет/); assert.match(r, /Можешь выстрелить/); assert.match(r, /Выпал размер цели\? Её владелец берёт/);
+    assert.match(r, /От второго жетона машина \[неисправна\|inoperable\]/);
+    assert.match(r, /\[«Конец хода»\|dash\]/); assert.match(r, /\[вертолётом\|chopper\]\} \[уничтожены\|destroyed\], даже твои/);
+    assert.match(r, /к соседу \*слева\*\. Раунд кончается после \*3\* ходов каждого игрока/); assert.match(r, /передаёт \{roaddie\|\[кубик дороги\|roaddie\]\} соседу \*слева\*/);
+    assert.ok(!/—\s/.test(r.split("|").find(s => /Положи кубик/.test(s)) || ""), "no dash in place of a verb in the die line");
     assert.ok(!/(^|[^а-яё])(едь|доедь|едьте)([^а-яё]|$)/i.test(BH.plainText(r)), "no «едь»");
     assert.ok(!/(^|[^а-яё])(въехал|ехал|съехал|выбыл|бросил)([^а-яё]|$)/i.test(BH.plainText(r)), "neutral, without -л");
     assert.match(G.rounds.title, /ход/i, "the stages are one turn: the cycle goes back to the start of the turn");
@@ -2598,9 +2599,10 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
   t("thunderroad p.11: the finish line or the only gang with operable cars; nobody wins as a team; both ends are kept", () => {
     assert.ok(BH.isRace(G) && !BH.isTeam(G) && !BH.isTeamRace(G));
     assert.strictEqual(BH.raceGoals(G, sess(3)).map(x => x.how).join(), "finish,survivor");
-    const end = G.scoring.end().join(" ");
-    assert.match(end, /\[выбывает\|out\]/); assert.match(end, /передний фрагмент \[финальный\|final\]/); assert.match(end, /Вдвоём, пока все в игре, финальный — \*пятый\*/);
-    const all = BH.plainText([JSON.stringify(G.terms), G.scoring.end().join(" "), G.rules.map(x => x.body).join(" "), G.faq.map(f => f.q + " " + f.a).join(" ")].join(" "));
+    const end = G.scoring.end(null).join(" ");
+    assert.match(end, /\[выбывает\|out\]/); assert.match(end, /передний фрагмент становится \[финальным\|final\]/); assert.match(end, /Вдвоём, пока оба игрока в игре, финальным становится \*пятый\*/);
+    assert.doesNotMatch(G.scoring.end(null, cx(3)).join(" "), /Вдвоём/, "three players: no line for two"); assert.doesNotMatch(G.scoring.end(null, cx(2)).join(" "), /Втроём/, "two players: no line for three");
+    const all = BH.plainText([JSON.stringify(G.terms), G.scoring.end(null).join(" "), G.rules.map(x => x.body).join(" "), G.faq.map(f => f.q + " " + f.a).join(" ")].join(" "));
     assert.ok(!/(^|[^а-яё])(выбыл|едь|едьте|доедь)([^а-яё]|$)/i.test(all), "neutral and standard verbs everywhere");
     for (const how of ["finish", "survivor"]) {
       const n = BH._normalize({ players: [{ id: "a1", name: "Аня" }, { id: "b2", name: "Боря" }], sessions: [{ id: "s1", gameId: "thunderroad", players: ["a1", "b2"], status: "finished", created: 1, rounds: [], winners: ["a1"], race: { how } }] });
@@ -2609,15 +2611,15 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
   });
   t("thunderroad p.11: the final tile — two players: the fifth; three or four: once a player is out", () => {
     assert.match(term("final", 2), /пятый/); assert.doesNotMatch(term("final", 2), /Втроём|Если игрок выбывает/);
-    assert.match(term("final", 3), /Втроём и вчетвером: как только кто-то/); assert.doesNotMatch(term("final", 4), /пятый/);
+    assert.match(term("final", 3), /Втроём и вчетвером передний фрагмент становится финальным сразу, как только кто-то/); assert.doesNotMatch(term("final", 4), /пятый/);
     assert.match(term("final"), /пятый/); assert.match(term("final"), /Втроём/);
   });
   t("thunderroad pp.6–12: the terms say what the book says — coasting, commands, slams, the shooting die, damage", () => {
-    assert.match(term("coast"), /ровно \*1\* ячейку/); assert.match(term("coast"), /не больше \*2\* раз/); assert.match(term("coast"), /Кубик дороги нельзя, стрелять можно/);
-    for (const c of ["Авиаудар \\(любой кубик\\)", "Нитро \\(1–3\\)", "Дрифт \\(3–5\\)", "Ремонт \\(6\\)"]) assert.match(term("command"), new RegExp(c));
+    assert.match(term("coast"), /ровно \*1\* ячейку/); assert.match(term("coast"), /не больше \*2\* раз/); assert.match(term("coast"), /Кубик дороги не действует, стрелять можно/);
+    for (const c of ["Авиаудар\\* \\(кубик с любым числом\\)", "Нитро\\* \\(кубик 1–3\\)", "Дрифт\\* \\(кубик 3–5\\)", "Ремонт\\* \\(кубик 6\\)"]) assert.match(term("command"), new RegExp(c));
     assert.match(term("slam"), /\*один раз\* перебросить \*оба\* кубика/); assert.match(term("fx"), /верхняя \(2 грани\) или нижняя \(4 грани\)/);
     assert.match(term("shootdie"), /В малую машину попадают 2 грани из 6, в среднюю — 3, в большую — 4/);
-    assert.match(term("terrain"), /Грязь — 2 очка; въехать можно и с последним очком/);
+    assert.match(term("terrain"), /\*Грязь\*: въезд стоит 2 очка, но въехать можно и последним оставшимся очком/);
     for (const d of ["Вмятина", "Занос", "Рикошет", "Ступор", "Прыжок"]) assert.match(term("damage"), new RegExp(d));
     assert.match(term("inoperable"), /Новых повреждений она не получает/); assert.match(term("chopper"), /даже ваша/);
     assert.match(term("hazardspace"), /где указано число игроков/);
@@ -2637,7 +2639,7 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     const html = [G.cover, ...BH.setupSteps(sess(3)).map(s => s.art), G.rounds.art, ...BH.stagesOf(G, cx(3), 0, 0).map(p => p.art || ""), ...G.rules.map(r => r.art || ""),
       ...Object.values(G.terms).map(t => t.art || ""), ...Object.values(G.inlineIcons).map(s => `src="${s}"`)].join("");
     const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
-    assert.strictEqual(srcs.length, 18);
+    assert.strictEqual(srcs.length, 29);
     const list = (sw.match(/const THUNDERROAD_ART = \[([^\]]*)\]/) || [])[1] || "";
     for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
       assert.ok(src.includes("covers/") ? sw.includes(`"thunderroad"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
@@ -3467,7 +3469,7 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.strictEqual(BH.setupSteps(sess(3)).map(s => s.id).join(), "boards,factories,bag,fill");
     assert.strictEqual(G.first.at, "fill");
     assert.match(txt(sess(2)), /5 складов/); assert.match(txt(sess(3)), /7 складов/); assert.match(txt(sess(4)), /9 складов/);
-    assert.match(txt(sess(3)), /100 плиток — по 20/); assert.match(txt(sess(3)), /по 4 плитки/);
+    assert.match(txt(sess(3)), /все 100 цветных плиток, по 20/); assert.match(txt(sess(3)), /Жетон с цифрой «1» в мешок не кладите/); assert.match(txt(sess(3)), /по 4 плитки/);
     assert.match(txt(sess(3)), /цветной стеной/); assert.match(txt(sess(3, { grey: true })), /серой стеной/);
     for (const n of [2, 3, 4]) for (const st of BH.setupSteps(sess(n))) assert.ok(words(typeof st.text === "function" ? st.text(BH.ctxOf(sess(n))) : st.text) <= 30, st.id);
   });
@@ -3476,10 +3478,10 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     const st = o => BH.stagesOf(G, BH.ctxOf(sess(3, o)), 0, 0);
     assert.strictEqual(st().map(p => p.short).join(), "Взять,Узор,Стена,Раунд");
     const flat = o => st(o).map(p => BH.plainText(p.steps.join(" "))).join(" | ");
-    assert.match(flat(), /все плитки одного цвета с одного склада/); assert.match(flat(), /справа налево/); assert.match(flat(), /слева направо/);
-    assert.match(flat(), /клетку её цвета/); assert.match(flat(), /не ниже 0/); assert.match(flat(), /полный горизонтальный ряд/);
-    assert.match(flat({ grey: true }), /в столбец без этого цвета/); assert.match(flat({ grey: true }), /переложи все плитки этой линии на пол/); assert.match(flat(), /тот же ряд стены/);
-    { const g3 = st({ grey: true })[2].steps.map(BH.plainText); assert.ok(g3.findIndex(l => /переложи/.test(l)) < g3.findIndex(l => /штрафы/.test(l)), "the grey special case before the floor penalty (p. 6)"); }
+    assert.match(flat(), /с одного склада все плитки одного цвета, а остальные сдвинь в центр/); assert.match(flat(), /Берёшь из центра, а там лежит жетон «1»\? Забери его на свою линию пола/); assert.match(flat(), /жетон «1» оставь у себя/); assert.match(flat(), /справа налево/); assert.match(flat(), /слева направо/);
+    assert.match(flat(), /клетку её цвета/); assert.match(flat(), /но не ниже 0/); assert.match(flat(), /полный горизонтальный ряд/);
+    assert.match(flat({ grey: true }), /в столбец без её цвета/); assert.match(flat({ grey: true }), /переложи все плитки этой линии на линию пола/); assert.match(flat(), /тот же ряд стены/);
+    { const g3 = st({ grey: true }).flatMap(p => p.steps).map(BH.plainText); assert.ok(g3.findIndex(l => /переложи/.test(l)) >= 0 && g3.findIndex(l => /переложи/.test(l)) < g3.findIndex(l => /Вычти очки за плитки и жетон/.test(l)), "the grey special case before the floor penalty (p. 6)"); }
     for (const o of [{}, { grey: true }]) for (const p of st(o)) { assert.ok(p.steps.length <= 4, p.title); for (const l of p.steps) assert.ok(words(l) <= 16, l); }
   });
   t("azul p.6: the track + 2 a row, 7 a column, 10 a colour; equal — the most rows, then a draw", () => {

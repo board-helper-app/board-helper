@@ -489,5 +489,24 @@ for (const [k, f] of Object.entries(plates)) {
   console.log(k);
 }
 if (!only.length || only.includes("ic-move")) fs.writeFileSync(path.join(OUT, "ic-move.webp"), icon().toBuffer("image/webp", 90));
+// the other inline icons of the texts (schematic; the user may replace them with generated art at the same paths, 02.12.2026)
+const ICONS = {
+  car: x => { x.save(); x.translate(48, 48); x.rotate(-Math.PI / 2); x.restore(); car(x, 48, 50, 3, CREW.orange, { k: 1.45 }); },
+  chopper: x => chopper(x, 54, 48, 70, CREW.green),
+  roaddie: x => roadDie(x, 48, 48, 80, 3),
+  shootdie: x => shootDie(x, 48, 48, 80, "M"),
+  fx: x => { dirDie(x, 36, 60, 54); stuntDie(x, 62, 34, 54, 4); },
+  damage: x => damageBack(x, 48, 48, 80),
+  hazard: x => faceDown(x, 48, 48, 80),
+  dash: x => { rrect(x, 8, 22, 80, 52, 8, "#2E2A29", "#1E1716", 2.5); rrect(x, 8, 22, 80, 12, 6, CREW.orange); moveDie(x, 42, 56, 28, 5); circle(x, 70, 52, 4, C.white); circle(x, 70, 64, 4, C.white); },
+  command: x => { rrect(x, 8, 14, 80, 68, 8, "#2E2A29", "#1E1716", 2.5); [[30, 36], [66, 36], [30, 62], [66, 62]].forEach(([a, b], i) => rrect(x, a - 13, b - 10, 26, 20, 4, [C.red, C.yellow, C.purple, C.good][i])); },
+  finish: x => { for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { x.fillStyle = (r + c) % 2 ? "#1E1716" : C.white; x.fillRect(16 + c * 16, 16 + r * 16, 16, 16); } x.strokeStyle = "#1E1716"; x.lineWidth = 3; x.strokeRect(16, 16, 64, 64); },
+  wreck: x => wreck(x, 48, 48, 2),
+};
+for (const [k, draw] of Object.entries(ICONS)) {
+  if (only.length && !only.includes("ic-" + k)) continue;
+  const c = createCanvas(96, 96), x = c.getContext("2d"); x.lineJoin = "round"; x.lineCap = "round"; draw(x);
+  fs.writeFileSync(path.join(OUT, "ic-" + k + ".webp"), c.toBuffer("image/webp", 90)); console.log("ic-" + k);
+}
 if (!only.length || only.includes("cover")) fs.writeFileSync(path.join(root, "app", "games", "covers", "thunderroad.webp"), (await cover()).toBuffer("image/webp", 82));
 console.log("done");
