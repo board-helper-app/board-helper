@@ -685,6 +685,7 @@ details.hint[open]>summary{color:var(--accent)}
 .stat-tile:not(.leader){flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:84px}
 .round-no{font-family:var(--f-display);font-weight:700;font-size:34px;line-height:1}
 .round-no small{font-family:var(--f-ui);font-size:14px;font-weight:600;color:var(--muted)}
+.round-kind{font-size:14px;font-weight:700;color:var(--accent);line-height:1.2}
 .stat-tile.leader{background:var(--accent-soft);border-color:transparent}
 .leader-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .leader-t .label{color:var(--accent)}

@@ -457,17 +457,16 @@
     const useTb = BH.isEndScored(g) && g.endScore && g.endScore.tie && s.finalDetail;
     // the tie-breaker as one key, smaller first: the lowest value (Faraway), or the highest (Iki), then the marker on top
     const tie = useTb ? g.endScore.tie : null;
-    // a game scored in rounds may break a tie by the points of the last round (Кот в коробке): more is better — only once
-    // all its rounds are played, as the book does at the end of the game (a game ended early keeps the tie)
-    const allPlayed = g && g.scoring && g.scoring.tieLast && s.rounds.length && s.rounds.length >= (BH.roundsOf(g, BH.ctxOf(s)) || Infinity);
-    const lastRd = !useTb && allPlayed && !BH.hasFinal(s) ? s.rounds[s.rounds.length - 1].scores || {} : null;
-    const tbOf = id => { if (lastRd) return -(Number(lastRd[id]) || 0); const d = useTb && s.finalDetail[id]; return d && Number.isInteger(d.tie) ? (tie.high ? -(d.tie * 2 + (tie.stack && d.stack === 1 ? 1 : 0)) : d.tie) : null; };
+    // a game scored in rounds may break a tie by its rounds (Кот в коробке: the points of the last round; Совпадение: the
+    // bonus points) — only once all its rounds are played, as the book does at the end of the game (ended early: a tie)
+    const roundTb = !useTb && !BH.hasFinal(s) ? BH.roundTie(g, s) : null;
+    const tbOf = id => { if (roundTb) return -roundTb(id); const d = useTb && s.finalDetail[id]; return d && Number.isInteger(d.tie) ? (tie.high ? -(d.tie * 2 + (tie.stack && d.stack === 1 ? 1 : 0)) : d.tie) : null; };
     const list = s.players.map((id, seat) => ({ id, seat, total: t[id], tb: tbOf(id) }));
     // one mini-game with equal cards: the duel decided it — its winner comes first and alone in first place
     const duel = id => (s.mini && s.winners.length === 1 && s.winners[0] === id ? 1 : 0);
     list.sort((a, b) => (high ? b.total - a.total : a.total - b.total) || duel(b.id) - duel(a.id) || a.seat - b.seat);
     const topN = list.filter(x => list.length && x.total === list[0].total).length;
-    const split = (useTb || lastRd) && topN > 1 && list.slice(0, topN).every(x => x.tb !== null);
+    const split = (useTb || roundTb) && topN > 1 && list.slice(0, topN).every(x => x.tb !== null);
     if (split) list.splice(0, topN, ...list.slice(0, topN).sort((a, b) => a.tb - b.tb || a.seat - b.seat));
     let place = 0, prev = null;
     list.forEach((x, i) => {
@@ -476,6 +475,16 @@
       x.place = place; prev = x;
     });
     return list;
+  };
+
+  /* the tie-breaker a game takes from its rounds, more is better, once all of them are played (null otherwise):
+     scoring.tieLast — the points of the last round (Кот в коробке, p. 10); scoring.tieBy(rounds, id) — the game's own count
+     over the rounds' scores (Совпадение, p. 6: the bonus points of all rounds) */
+  BH.roundTie = (g, s) => {
+    const sc = (g && g.scoring) || {};
+    if (!(sc.tieLast || sc.tieBy) || !s.rounds.length || s.rounds.length < (BH.roundsOf(g, BH.ctxOf(s)) || Infinity)) return null;
+    const all = s.rounds.map(r => r.scores || {}), last = all[all.length - 1];
+    return sc.tieLast ? id => Number(last[id]) || 0 : id => Number(sc.tieBy(all, id)) || 0;
   };
 
   /* after a round: is the game over, and who won? */
@@ -491,10 +500,12 @@
     let winners = st.filter(x => x.total === best).map(x => x.id);
     // equal totals and the game's rule «the most points in the last round» (Кот в коробке, p. 10): those of them who scored
     // the most then; still equal — they share the victory, no extra round
-    if (sc.tieLast && winners.length > 1 && s.rounds.length) {
-      const last = s.rounds[s.rounds.length - 1].scores || {}, lv = id => Number(last[id]) || 0, top = Math.max(...winners.map(lv));
-      winners = winners.filter(id => lv(id) === top);
-      return { over: true, winners, tie: false, byLast: true, shared: winners.length > 1 };
+    // — or «the most bonus points» (Совпадение, p. 6): still equal — they all win
+    const tv = winners.length > 1 ? BH.roundTie(g, s) : null;
+    if (tv) {
+      const top = Math.max(...winners.map(tv));
+      winners = winners.filter(id => tv(id) === top);
+      return { over: true, winners, tie: false, byLast: !!sc.tieLast, byTie: !sc.tieLast, shared: winners.length > 1 };
     }
     // equal totals and the game's rule «they share the victory» (Скоростные каракули, p. 4): no tie to settle, no extra round
     if (sc.tieShare && winners.length > 1) return { over: true, winners, tie: false, shared: true };

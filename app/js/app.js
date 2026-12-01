@@ -1299,7 +1299,7 @@
     const hist = s.rounds.length ? `<section class="panel"><div class="spread" style="margin-bottom:6px"><h2>${W.tab}</h2><span class="small muted">${W.fix}</span></div>
       ${pick ? pickHistory(s, g, true) : roundsTable(s, g, true)}</section>` : `<p class="note">${W.none}</p>`;
     const score = `<div class="status-row"${leader ? "" : ' style="grid-template-columns:minmax(0,1fr)"'}>
-        <div class="stat-tile"><span class="label">${W.one}</span><span class="round-no">${r + 1}${count ? `<small> из ${Math.max(count, r + 1)}</small>` : ""}</span></div>
+        <div class="stat-tile"><span class="label">${W.one}</span><span class="round-no">${r + 1}${count ? `<small> из ${Math.max(count, r + 1)}</small>` : ""}</span>${g.rounds.kind && !(count && r >= count) ? `<span class="round-kind">${esc(g.rounds.kind(BH.ctxOf(s), r + 1))}</span>` : ""}</div>
         ${leader ? `<div class="stat-tile leader">${BH.avatar(leader)}<div class="leader-t"><span class="label">${esc(g.rounds.leaderLabel || "Начинает")}</span><b>${esc(leader.name)}</b>${s.rounds.length ? "" : `<a class="btn sm leader-wheel" href="#/s/${esc(s.id)}/first" aria-label="${esc("Колесо: " + ((g.first && g.first.label) || "первый игрок").toLowerCase())}">${I.wheel}Колесо</a>`}</div></div>` : ""}
       </div>
       <div class="board">${board}</div>
@@ -2183,8 +2183,10 @@
     const first = overlayRoot.querySelector(".sheet-body button, .sheet-body input"); if (first) first.focus({ preventScroll: true });
   }
 
+  // the context of the round on the sheet: its number too (Совпадение counts a round by its kind: «Совы», «Жаворонки»…)
+  const sheetCtx = s => Object.assign(BH.ctxOf(s), { round: (sheet && sheet.sid === s.id && sheet.index !== null && sheet.index !== undefined ? sheet.index : s.rounds.length) + 1 });
   function entryResult(g, s, e) {
-    const ctx = BH.ctxOf(s);
+    const ctx = sheetCtx(s);
     const calc = BH.calcScore(g, e.sel, ctx);
     // a bust is 0 whatever was typed (a game may score a bust otherwise, e.g. the brutal mode of Flip 7: With A Vengeance)
     if (e.sel.flags && e.sel.flags.bust) return Object.assign({}, calc, { score: calc.bustScore !== undefined ? calc.bustScore : 0, bust: true });
@@ -2768,13 +2770,15 @@
     if (sheet.kind === "race") return raceSheetHTML();
     if (sheet.kind === "end") return endSheetHTML();
     if (sheet.kind === "sides") return sidesSheetHTML();
-    const s = BH.session(sheet.sid), g = BH.game(s.gameId), ctx = BH.ctxOf(s);
+    const s = BH.session(sheet.sid), g = BH.game(s.gameId), ctx = sheetCtx(s);
     const idx = sheet.index !== null ? sheet.index : s.rounds.length;
     const results = s.players.map(id => entryResult(g, s, sheet.entries[id]));
     const warns = g.calc && g.calc.roundWarnings ? g.calc.roundWarnings(results, s.players.map(id => sheet.entries[id].sel), ctx) : [];
     const leader = g.rounds && g.rounds.leader === false ? null : BH.player(BH.leaderAt(s, idx));   // a game without a leader (everybody plays at once): none in the title
     // the player after the open one (the first when none is open): the left button of the foot
-    const nextUp = g.calc ? (sheet.open ? s.players[s.players.indexOf(sheet.open) + 1] : s.players[0]) : null;
+    // none open: the first player not marked yet (all marked — no «Дальше», Совпадение opens them one by one by itself)
+    const unmarked = id => { const e = sheet.entries[id]; return !Object.values(e.sel.picks || {}).some(a => a && a.length) && !Object.values(e.sel.flags || {}).some(Boolean) && (e.manual === null || e.manual === undefined || e.manual === ""); };
+    const nextUp = g.calc ? (sheet.open ? s.players[s.players.indexOf(sheet.open) + 1] : s.players.find(unmarked)) : null;
     const body = s.players.map((id, i) => {
       const p = BH.player(id) || { name: "?", color: "#888" }, e = sheet.entries[id], res = results[i];
       const open = sheet.open === id && g.calc;
@@ -3171,7 +3175,10 @@
         i >= 0 ? arr.splice(i, 1) : arr.push(v);
         arr.sort((a, b) => (typeof a === "number" && typeof b === "number" ? a - b : 0));
         en.manual = null;
+        // a group that is the whole answer (Совпадение: how many answers count) opens the next player by itself
+        if (i < 0 && grp.next) { const ps = BH.session(sheet.sid).players, blank = id => !Object.values(sheet.entries[id].sel.picks || {}).some(a => a && a.length) && (sheet.entries[id].manual === null || sheet.entries[id].manual === undefined || sheet.entries[id].manual === ""); sheet.open = ps.slice(ps.indexOf(el.dataset.p) + 1).find(blank) || null; }
         renderOverlay();
+        if (i < 0 && grp.next && sheet.open) { const n = overlayRoot.querySelector(`[data-entry="${sheet.open}"]`); if (n) n.scrollIntoView({ block: "nearest" }); }
         break;
       }
       case "flag": { const en = sheet.entries[el.dataset.p]; en.sel.flags[el.dataset.f] = !en.sel.flags[el.dataset.f]; if (en.sel.flags.bust) en.manual = null; renderOverlay(); break; }
@@ -3535,7 +3542,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.66.0";
+  BH.version = "0.67.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

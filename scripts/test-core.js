@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -2862,6 +2862,87 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.match(sw, /"games\/korova\.js"/); assert.match(fs.readFileSync(path.join(__dirname, "../app/index.html"), "utf8"), /games\/korova\.js/);
   });
   console.log(`korova: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+{
+  // «Совпадение» (SiXeS, Hobby World): docs/rules-check.md, section «Совпадение»; pages 1–6 of the book
+  const G = BH.game("sixes"), before = passed;
+  const ids = ["a", "b", "c", "d", "e", "f", "g", "h"];
+  const sess = n => ({ gameId: "sixes", players: ids.slice(0, n), exp: [], opts: {}, rounds: [], setupDone: {} });
+  const cx = (n, round) => Object.assign(BH.ctxOf(sess(n)), { round });
+  const pick = (k, n) => ({ picks: { [k]: [n] }, flags: {} });
+  t("sixes p.1: 3–8 players, 10+; three stacks, a sheet each, the criterion chosen before the game; the first leader at random", () => {
+    assert.strictEqual(G.players.min, 3); assert.strictEqual(G.players.max, 8); assert.strictEqual(G.age, "10+");
+    const txt = BH.setupSteps(sess(4)).map(x => x.text).join(" ");
+    assert.match(txt, /листу из блокнота/); assert.match(txt, /ручку или карандаш/); assert.match(txt, /\*1 минуту\*/);
+    assert.match(txt, /три стопки/); assert.match(txt, /каждую стопку отдельно/); assert.match(txt, /высокий, средний или низкий/);
+    assert.strictEqual(BH.setupSteps(sess(4)).map(s => s.id).join(), "sheets,decks,levels");
+    assert.ok(BH.firstOf(G, sess(4)), "the wheel chooses the first leader"); assert.strictEqual(G.rounds.rotate, "left"); assert.strictEqual(G.rounds.leaderLabel, "Ведущий");
+  });
+  t("sixes p.1: six rounds — 1 and 4 «Совы», 2 and 5 «Жаворонки», 3 and 6 «Блиц»; the stages follow the kind", () => {
+    assert.strictEqual(BH.roundsOf(G, cx(4)), 6);
+    assert.strictEqual([1, 2, 3, 4, 5, 6].map(BH.sixesKind).join(), "owls,larks,blitz,owls,larks,blitz");
+    assert.strictEqual([1, 2, 3, 4, 5, 6].map(r => G.rounds.kind(cx(4), r)).join(), "«Совы»,«Жаворонки»,«Блиц»,«Совы»,«Жаворонки»,«Блиц»");
+    const st = r => BH.stagesOf(G, cx(4), r, 6).map(p => p.steps.join(" ")).join(" | ");
+    assert.strictEqual(BH.stagesOf(G, cx(4), 1, 6).map(p => p.short).join(), "Карта,Ответы,Очки");
+    assert.match(st(1), /\[«Совы»\|owls\]/); assert.match(st(1), /\*обводят\*/); assert.match(st(1), /\*необведённые\*/); assert.match(st(1), /самых популярных/);
+    assert.match(st(2), /\[«Жаворонки»\|larks\]/); assert.match(st(2), /\*зачёркивают\*/); assert.match(st(2), /\*незачёркнутые\*/); assert.match(st(2), /из этой категории/);
+    assert.match(st(3), /\[«Блиц»\|blitz\]/); assert.match(st(3), /все \*6\* категорий/); assert.match(st(3), /по \*1\*/); assert.match(st(3), /\*обводят\*/);
+    for (const r of [1, 2, 3]) { assert.match(st(r), /\*1 минуту\*/); assert.match(st(r), /однокоренные/); assert.match(st(r), /по часовой стрелке/); }
+    assert.match(G.rounds.after(cx(4), 1).join(" "), /«Жаворонки»/); assert.match(G.rounds.after(cx(4), 2).join(" "), /не зачёркнуто/);
+    assert.match(G.rounds.after(cx(4), 6).join(" "), /\*последний\*/); assert.ok(!/сосед слева/.test(G.rounds.after(cx(4), 6).join(" ")));
+    const all = [1, 2, 3, 4, 5, 6].map(r => st(r) + " " + G.rounds.after(cx(4), r).join(" ")).join(" ");
+    assert.ok(!/(^|[^а-яё])(набрал|выбрал|прочитал|написал)([^а-яё]|$)/i.test(BH.plainText(all)), "neutral, without -л");
+  });
+  t("sixes pp.3–4: a point for each answer that counts; all six — one more; «Жаворонки» count what is not crossed out", () => {
+    const sc = (r, sel) => BH.calcScore(G, sel, cx(4, r));
+    assert.strictEqual(sc(1, pick("hit", 4)).score, 4); assert.strictEqual(sc(1, pick("hit", 0)).score, 0);
+    const six = sc(1, pick("hit", 6)); assert.strictEqual(six.score, 7); assert.ok(six.bonus);
+    assert.strictEqual(sc(3, pick("hit", 6)).score, 7, "«Блиц» as «Совы»"); assert.strictEqual(sc(3, pick("hit", 5)).score, 5);
+    assert.strictEqual(sc(2, pick("keep", 6)).score, 7, "«Жаворонки»: none matched — +1"); assert.strictEqual(sc(2, pick("keep", 3)).score, 3);
+    assert.strictEqual(sc(2, pick("hit", 6)).score, 0, "«Жаворонки» do not read the circled count");
+    const groups = r => BH.calcGroups(G, cx(4, r)).map(g => g.id).join();
+    assert.strictEqual(groups(1), "hit"); assert.strictEqual(groups(2), "keep"); assert.strictEqual(groups(3), "hit"); assert.strictEqual(groups(5), "keep");
+    assert.ok(G.calc.groups.every(g => g.single && g.next && g.items.join() === "0,1,2,3,4,5,6"));
+    assert.match(G.calc.hint(cx(4, 2)), /не зачёркнуто/); assert.match(G.calc.hint(cx(4, 3)), /«Блиц».*обведено/);
+    // one player alone cannot have matches in «Совы» and «Блиц»; in «Жаворонки» nothing to warn
+    const warn = (r, ns) => G.calc.roundWarnings([], ns.map(n => pick(r === 2 ? "keep" : "hit", n)), cx(ns.length, r));
+    assert.strictEqual(warn(1, [3, 0, 0]).length, 1); assert.strictEqual(warn(1, [3, 2, 0]).length, 0); assert.strictEqual(warn(1, [0, 0, 0]).length, 0); assert.strictEqual(warn(2, [3, 0, 0]).length, 0);
+  });
+  t("sixes p.6: after 6 rounds the most points wins; a tie — the most extra points; still equal — all of them win", () => {
+    const play = last => { const s = sess(3); s.status = "playing";
+      // five rounds: a 20 (one round of 7), b 21 (one round of 7), c 10
+      [{ a: 3, b: 4, c: 2 }, { a: 4, b: 3, c: 2 }, { a: 7, b: 5, c: 1 }, { a: 2, b: 7, c: 3 }, { a: 4, b: 2, c: 2 }].forEach(r => s.rounds.push({ scores: r }));
+      if (last) s.rounds.push({ scores: last }); return s; };
+    assert.strictEqual(BH.checkEnd(play(null)).over, false, "5 rounds — not over");
+    let e = BH.checkEnd(play({ a: 5, b: 3, c: 1 })); assert.ok(e.over); assert.strictEqual(e.winners.join(), "a"); assert.ok(!e.byTie);
+    e = BH.checkEnd(play({ a: 7, b: 6, c: 1 })); assert.strictEqual(e.winners.join(), "a", "27 each, a has two extra points"); assert.ok(e.byTie && !e.shared && !e.tie);
+    const st = BH.standings(play({ a: 7, b: 6, c: 1 })); assert.strictEqual(st.map(x => x.id + x.place).join(), "a1,b2,c3");
+    e = BH.checkEnd(play({ a: 4, b: 3, c: 1 })); assert.strictEqual(e.winners.join(), "a,b", "24 each, one extra point each — both win"); assert.ok(e.shared && !e.tie);
+    assert.ok(BH.manyWin(play({ a: 4, b: 3, c: 1 })), "a shared victory, not a draw");
+    const ss = play({ a: 7, b: 6, c: 1 });
+    assert.match(String((G.finishNote(ss) || {}).text || ""), /больше дополнительных очков/);
+  });
+  t("sixes: rules, groups, questions refer to real sections; pages 1–6; the disputed extra point is marked", () => {
+    const rid = new Set(G.rules.map(r => r.id));
+    for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(rid.has(id), "group " + id);
+    for (const gr of G.faqGroups) for (const id of gr.refs) assert.ok(rid.has(id), "faq group " + id);
+    for (const f of G.faq) { assert.ok(rid.has(f.ref), "faq ref " + f.ref); if (f.src) assert.ok(BH.FAQ_SRC[f.src], f.src); }
+    assert.ok(G.rules.every(r => r.page >= 1 && r.page <= 6));
+    const grouped = G.ruleGroups.flatMap(gr => gr.ids); for (const id of rid) assert.strictEqual(grouped.filter(x => x === id).length, 1, "rule in one group: " + id);
+    assert.ok(G.faq.some(f => f.src === "disputed" && /меньше 6/.test(f.q)));
+    assert.ok(BH.searchRules(G, "томат помидор").length > 0);
+  });
+  t("sixes: every picture is in the repository and in the offline cache", () => {
+    const html = [G.cover, ...BH.setupSteps(sess(4)).map(s => s.art), ...[1, 2, 3].flatMap(r => BH.stagesOf(G, cx(4), r, 6).map(p => p.art || "")),
+      ...G.rules.map(r => r.art || ""), ...Object.values(G.terms).map(tm => tm.art || "")].join("");
+    const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+    assert.strictEqual(srcs.length, 14);
+    const list = (sw.match(/const SIXES_ART = \[([^\]]*)\]/) || [])[1] || "";
+    for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
+      assert.ok(src.includes("covers/") ? sw.includes(`"sixes"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
+    assert.match(sw, /"games\/sixes\.js"/); assert.match(fs.readFileSync(path.join(__dirname, "../app/index.html"), "utf8"), /games\/sixes\.js/);
+  });
+  console.log(`sixes: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   // the statistics charts (js/charts.js): the numbers behind the pictures

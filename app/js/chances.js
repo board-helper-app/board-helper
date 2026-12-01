@@ -98,17 +98,21 @@
     const wins = sides.map(() => 0);
     let ties = 0;
     const topOf = t => { const best = low ? Math.min(...t) : Math.max(...t); return t.map((v, i) => (v === best ? i : -1)).filter(i => i >= 0); };
+    // a tie broken by a count over the rounds (Совпадение: the bonus points): what each has so far, plus each drawn round
+    const tieBy = sc.tieBy && !g.sideScore ? sc.tieBy : null, all = s.rounds.map(rd => rd.scores || {});
+    const tbStart = tieBy ? sides.map(sd => Number(tieBy(all, sd[0])) || 0) : null;
     for (let k = 0; k < C.SIMS; k++) {
-      const t = start.slice();
+      const t = start.slice(), tb = tbStart ? tbStart.slice() : null;
       let top = null;
       const last = t.map(() => 0);   // the points of the round just drawn: a tie may go to the best of the last round
       for (let r = s.rounds.length; r < s.rounds.length + C.MAX_ROUNDS; r++) {
         if (g.sideScore) { const got = g.sideScore.settle(draw.map(f => f()), ctx); got.forEach((v, i) => { t[i] += Number(v) || 0; }); }
-        else for (let i = 0; i < t.length; i++) { last[i] = draw[i](); t[i] += last[i]; }
+        else for (let i = 0; i < t.length; i++) { last[i] = draw[i](); t[i] += last[i]; if (tb) tb[i] += Number(tieBy([{ x: last[i] }], "x")) || 0; }
         // a tournament ends after its rounds; a game to a target — at the end of the round when someone reaches it,
         // with one leader (a tie at the top plays on)
         if (count) {
-          if (r + 1 >= count) { top = topOf(t); if (top.length > 1 && sc.tieLast && !g.sideScore) { const b = Math.max(...top.map(i => last[i])); top = top.filter(i => last[i] === b); } break; }
+          if (r + 1 >= count) { top = topOf(t); if (top.length > 1 && sc.tieLast && !g.sideScore) { const b = Math.max(...top.map(i => last[i])); top = top.filter(i => last[i] === b); }
+            if (top.length > 1 && tb) { const b = Math.max(...top.map(i => tb[i])); top = top.filter(i => tb[i] === b); } break; }
           continue;
         }
         if (playOn || t.some(v => v >= target)) { const tp = topOf(t); if (tp.length === 1) { top = tp; break; } }
