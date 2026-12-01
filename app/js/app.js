@@ -643,8 +643,8 @@
       const howChip = (v, label) => `<button class="chip" data-act="draft-race-how" data-v="${v}" aria-pressed="${how === v}">${esc(label)}</button>`, goal = goals.find(x => x.how === how);
       const outSec = O && how === outHow ? `<div class="label" style="margin:12px 0 6px">${esc(O.ask)}</div><div class="chips">${draft.players.map(id => `<button class="chip" data-act="draft-race-out" data-id="${id}" aria-pressed="${draft.raceOut === id}">${esc(pname(id))}</button>`).join("")}</div>` : "";
       const teamGoal = BH.isTeamRace(g) && goal;
-      if (BH.isTeamRace(g)) resultSec = step2("result", "Итог", teamGoal ? esc((teamGoal.win ? BH.teamW(g).won : BH.teamW(g).lost) + ": " + teamGoal.chip) : "Итог — по желанию",
-        `<p class="small muted">Чем кончилась партия?</p><div class="chips" style="margin-top:8px">${goals.map(x => howChip(x.how, x.chip)).join("")}</div>`, !!how);
+      if (BH.isTeamRace(g)) resultSec = step2("result", "Итог", teamGoal ? esc((teamGoal.win ? BH.teamW(g).won : BH.teamW(g).lost) + ": " + teamGoal.chip) : "Итог не выбран",
+        `<p class="small muted">Чем кончилась партия? Без итога партия не войдёт в счёт «${esc(BH.teamW(g).won)}».</p><div class="chips" style="margin-top:8px">${goals.map(x => howChip(x.how, x.chip)).join("")}</div>`, !!how);
       else resultSec = step2("result", "Итог", wn.length ? "Победа: " + esc(wn.map(id => (BH.player(id) || { name: "?" }).name).join(", ")) : counting ? esc(how === outHow ? O.chip : sc.count.chip) : goal && goal.many ? esc(goal.chip) : "Победитель — по желанию",
         (ask ? `<p class="small muted">Чем кончилась партия?</p>
         <div class="chips" style="margin-top:8px">${goals.map(x => howChip(x.how, x.chip)).join("")}${outHow ? howChip(outHow, O.chip) : ""}${countHow ? howChip(countHow, sc.count.chip) : ""}</div>` : "")
@@ -1277,7 +1277,10 @@
     const dots = list => `<span class="pod-dots" role="img" aria-label="${esc(list.map(col).filter(Boolean).map(c => c.name).join(", "))}">${list.map(col).filter(Boolean).map(c => `<i style="background:${c.hex}" title="${esc(c.name)}"></i>`).join("")}</span>`;
     const podium = P && r.podium ? `<div class="pod-done">${r.podium.map((c, i) => col(c) ? `<span class="mi"><i class="pod-dot" style="background:${col(c).hex}"></i><span>${esc(col(c).name)} +${P.steps[i].points}</span></span>` : "").join("")}</div>` : "";
     const team = BH.isTeamRace(g) && (w.length > 0 || !!r.how), TW = BH.teamW(g), lost = team && !w.length;
-    const sum = `${team ? winCard(esc(lost ? TW.lost : TW.won), `<p class="win-s">${esc(how)}</p>`, lost) : winCard(w.length ? "Победа: " + esc(w.length > 2 ? w.slice(0, -1).map(p => p.name).join(", ") + " и " + w[w.length - 1].name : w.map(p => p.name).join(" и ")) : gl && gl.nobody ? esc(gl.nobody) : "Партия окончена", `<p class="win-s">${esc(how)}</p>`)}
+    // a cooperative race recorded without its result (it is optional in the form): ask for it here — only then it
+    // counts in the team's record (the user, 02.12.2026: a lost game of Коварный волк was missing from «пойман 6 из 6»)
+    const askHow = BH.isTeamRace(g) && !team ? `<section class="panel"><h2 style="margin-bottom:6px">Чем кончилась партия?</h2><p class="small muted">Итог не записан, поэтому партия не входит в счёт «${esc(TW.won)}». Выберите итог.</p><div class="chips" style="margin-top:8px">${BH.raceGoals(g, s).map(x => `<button class="chip" data-act="done-team-how" data-v="${esc(x.how)}">${x.win ? `<span class="won">${IC.trophy}</span>` : ""}${esc(x.chip)}</button>`).join("")}</div></section>` : "";
+    const sum = `${askHow}${team ?winCard(esc(lost ? TW.lost : TW.won), `<p class="win-s">${esc(how)}</p>`, lost) : winCard(w.length ? "Победа: " + esc(w.length > 2 ? w.slice(0, -1).map(p => p.name).join(", ") + " и " + w[w.length - 1].name : w.map(p => p.name).join(" и ")) : gl && gl.nobody ? esc(gl.nobody) : "Партия окончена", `<p class="win-s">${esc(how)}</p>`)}
       <section class="panel"><h2 style="margin-bottom:6px">Итог</h2>${podium ? `<div class="label" style="margin:4px 0 6px">${esc(P.done)}</div>${podium}` : ""}
         ${counts || cups ? `<div class="scroll-x"><table class="tbl race-tbl"><thead><tr><th>Игрок</th>${goals ? `<th>${esc(P.cardWord)}</th>` : ""}${cups ? "<th>Корзинки</th>" : ""}${counts ? `<th>${esc((sc.count && sc.count.word) || "Кокосы")}</th>` : ""}</tr></thead><tbody>${order.map(id => { const p = BH.player(id) || { name: "?", color: "#888" }; return `<tr><td><span class="race-who">${BH.avatar(p, "sm")}<b>${esc(p.name)}</b>${s.winners.includes(id) ? `<span class="won">${IC.trophy}</span>` : ""}</span></td>${goals ? `<td>${goals[id] ? dots(goals[id]) : "—"}</td>` : ""}${cups ? `<td class="num">${num(cups, id)}</td>` : ""}${counts ? `<td class="num">${num(counts, id)}</td>` : ""}</tr>`; }).join("")}</tbody></table></div>`
           : `<div class="list">${order.map(id => { const p = BH.player(id) || { name: "?", color: "#888" }; return `<a class="item" href="#/players/${esc(id)}">${BH.avatar(p, "sm")}<div class="t"><b>${esc(p.name)}</b></div>${s.winners.includes(id) ? `<span class="won">${IC.trophy}</span>` : ""}</a>`; }).join("")}</div>`}
@@ -3280,6 +3283,11 @@
       case "rematch": { if (el.disabled) break; el.disabled = true;   // a double tap must not create two games
         startDraft(s.gameId); Object.assign(draft, { exp: s.exp.slice(), placeId: s.placeId, players: s.players.slice(), opts: Object.assign({}, s.opts) }); saveDraft(); break; }
       case "reopen": s.status = "playing"; s.winners = []; delete s.finishedAt; delete s.race; BH.saveNow(); goReplace("#/s/" + s.id + "/play"); break;
+      // a cooperative race recorded without its result: its result set on the done screen, once
+      case "done-team-how": {
+        const tg = BH.game(s.gameId), gl = BH.isTeamRace(tg) && !(s.race && s.race.how) && BH.raceGoals(tg, s).find(x => x.how === el.dataset.v); if (!gl) break;
+        s.race = { how: gl.how }; s.winners = gl.win ? s.players.slice() : []; BH.saveNow(); render(); BH.toast("Итог записан"); break;
+      }
       case "delete-session": confirmDelete(s); break;
       case "repeat": {   // home: the latest game again — the form opens filled in, nothing is created yet
         const from = BH.session(el.dataset.sid); if (!from) break;
@@ -3613,7 +3621,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.75.0";
+  BH.version = "0.75.1";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

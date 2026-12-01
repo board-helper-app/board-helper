@@ -20,6 +20,22 @@
 
   // a race (Coconuts): «pyramid» — someone built it; «coconuts» — they ran out, the coconuts in each player's cups
   // a race (Coconuts): how it ended — «pyramid» or «coconuts» (they ran out), and what each player had: cups, coconuts in them
+  // the ids of the ways the registered race games end
+  function raceHows() {
+    const set = new Set();
+    for (const g of (window.BH && window.BH.games) || []) {
+      const sc = (g && g.scoring) || {};
+      if (sc.type !== "race") continue;
+      for (const x of sc.goals || []) if (x && typeof x.how === "string") set.add(x.how);
+      if (typeof sc.goalHow === "string") set.add(sc.goalHow);
+      if (sc.count && typeof sc.count.how === "string") set.add(sc.count.how);
+      if (sc.count && sc.count.out && typeof sc.count.out.how === "string") set.add(sc.count.out.how);
+    }
+    return set;
+  }
+  // the state is read before the games are registered (store.js runs first): then any id-like word is kept, and the
+  // games check it once they are there (cloud merges, imports, other tabs)
+  const okHow = h => { const set = raceHows(); return typeof h === "string" && (set.size ? set.has(h) : /^[a-zA-Z]{2,24}$/.test(h)); };
   function cleanRace(r, allowed) {
     if (!r || typeof r !== "object" || Array.isArray(r)) return null;
     const out = {}, nums = (o, max) => { const c = {}; if (o && typeof o === "object" && !Array.isArray(o)) for (const [k, v] of Object.entries(o)) if (allowed.has(k)) c[k] = Math.max(0, Math.min(max, Math.round(Number(v)) || 0)); return c; };
@@ -27,7 +43,9 @@
     // the safe or a 6 in the mine (Большая бродилка); the third mousetrap or the end of the reserve (День сырка)
     // the podium count (Летели дракончики); the fox named right, the last suspect, a wrong name or the den (Коварный Лис);
     // the finish line or the last gang with an operable car (Дорога ярости: Вендетта); the boat or Cerberus (Цербер)
-    if (["pyramid", "coconuts", "goal", "hq", "medals", "out", "safe", "mine", "trap", "reserve", "podium", "named", "last", "wrong", "den", "finish", "survivor", "boat", "cerberus"].includes(r.how)) out.how = r.how;
+    // and every way a registered game can end (its goals, its count, its player out): a new game's outcome is kept
+    // without adding it here (02.12.2026: Коварный волк lost «lastWrong», «train», «trainWrong» on every load)
+    if (["pyramid", "coconuts", "goal", "hq", "medals", "out", "safe", "mine", "trap", "reserve", "podium", "named", "last", "wrong", "den", "finish", "survivor", "boat", "cerberus"].includes(r.how) || okHow(r.how)) out.how = r.how;
     const counts = nums(r.counts, 99), cups = nums(r.cups, 14);
     if (Object.keys(counts).length) out.counts = counts;
     if (Object.keys(cups).length) out.cups = cups;

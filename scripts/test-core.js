@@ -3455,6 +3455,23 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
   console.log(`marrakech: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
+  const before = passed;
+  t("every way a race game ends is kept on load (02.12.2026: Коварный волк lost «ошиблись» and became «партия окончена»)", () => {
+    for (const g of BH.games.filter(x => x.scoring && x.scoring.type === "race")) {
+      const sc = g.scoring, hows = [...(sc.goals || []).map(x => x.how), sc.goalHow, sc.count && sc.count.how, sc.count && sc.count.out && sc.count.out.how].filter(Boolean);
+      for (const how of hows) {
+        const st = BH._normalize({ players: [{ id: "a", name: "А" }, { id: "b", name: "Б" }], places: [], placesTouched: true,
+          sessions: [{ id: "r1", gameId: g.id, players: ["a", "b"], status: "finished", rounds: [], winners: [], race: { how } }] });
+        assert.strictEqual(st.sessions[0].race && st.sessions[0].race.how, how, g.id + " " + how);
+      }
+    }
+    const st = BH._normalize({ players: [{ id: "a", name: "А" }], places: [], placesTouched: true,
+      sessions: [{ id: "r2", gameId: "slywolf", players: ["a"], status: "finished", rounds: [], winners: [], race: { how: "banana" } }] });
+    assert.ok(!st.sessions[0].race, "an unknown way is dropped");
+  });
+  console.log(`race outcomes: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+{
   // the statistics charts (js/charts.js): the numbers behind the pictures
   const CH = BH.charts, before = passed, day = (y, m, d) => new Date(y, m - 1, d, 18).getTime();
   const play = (id, when, players, winners) => ({ id, gameId: "flip7", created: when, finishedAt: when + 3600000, players, winners, status: "finished", rounds: [] });
