@@ -1,0 +1,163 @@
+{
+  "version": "0.68.0",
+  "approved": "2026-12-01",
+  "sourceDirectory": "sources/sixes-approved-20261201",
+  "outputDirectory": "app/games/sixes-art",
+  "quality": 92,
+  "scenes": [
+    {
+      "key": "sheet",
+      "file": "sheet.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "172f4313638186ee389a8c5a77fce79af6b039080bacbd9e7a55644435246992",
+      "sha256": "d36d0130c1680ff2d23b4316661c64e02dfe364661d2ac0562d6fab6665489ce",
+      "bytes": 411164,
+      "caption": "Лист разделён на шесть раундов, по шесть строк в каждом. Рядом с листом карандаш и таймер на одну минуту."
+    },
+    {
+      "key": "decks",
+      "file": "decks.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "e958288255fb6a9208d611cef659df8cd28e644a8b5799973dcd637536ccece0",
+      "sha256": "ac1fd61e467f37563f0393f86551ba9ed20358101c89aa00c87f9d6984ee883c",
+      "bytes": 334644,
+      "caption": "Три стопки по 36 карт. Слева розовая стопка «Совы», в середине зелёная «Жаворонки», справа оранжевая «Блиц»."
+    },
+    {
+      "key": "levels",
+      "file": "levels.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "7453646b4696e708fdbe02a432427b005c080f64bfa84bc728bd19f7bb1b9058",
+      "sha256": "af898854c46b0650b603b9df5fc7fa8176e8775f258e7266bd030ffd542bc851",
+      "bytes": 333754,
+      "caption": "Один совёнок называет плод «томат», другой — «помидор». Это синонимы, они совпадают при среднем и низком критериях."
+    },
+    {
+      "key": "rounds",
+      "file": "rounds.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "8554f2b185e28e27dd17084937b621d1c3821ad5122f4ed7824c98d92839550b",
+      "sha256": "7d1541127713175b0f1484c2298f1e8f10ee77818affadfec3462f47453c0979",
+      "bytes": 463072,
+      "caption": "«Совы» играют в раундах 1 и 4, «Жаворонков» — во 2 и 5, «Блиц» — в 3 и 6."
+    },
+    {
+      "key": "card",
+      "file": "card.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "04b88af373305864af6ed39948c4ee5d171db6ed09afa333257f5f92401b485e",
+      "sha256": "56f6eb933932e191b48d315766cdb29a506002dabed2de75a697bca8131cb777",
+      "bytes": 412134,
+      "caption": "Совёнок показывает розовую сторону карты «Совы» с категорией «Кухня»."
+    },
+    {
+      "key": "write",
+      "file": "write.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "6e91d5817638e2c5cf26c66f72665c0c7f8f5da7bab07d5c1325fe2dc61d9e85",
+      "sha256": "204a52a964de907bc90887648280baf748c1ac9fb4fc4225ff291b8c057c6d60",
+      "bytes": 488876,
+      "caption": "Совёнок записывает ответы карандашом. На таймере одна минута."
+    },
+    {
+      "key": "owls",
+      "file": "owls.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "2345ffb55ed3b0b0f1c5f5312154f70c20af83cbaaaf905331f31bf434cc249d",
+      "sha256": "ba14afc463d87ff317be7c47bf4c49f7c037e5ee28167d6b8500140332ed5b59",
+      "bytes": 457598,
+      "caption": "На двух листах обведено слово «яблоко». В «Совах» оба игрока получают по очку за этот ответ."
+    },
+    {
+      "key": "larks",
+      "file": "larks.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "a2bb8b953944153e2165a77f51f51c8ce85428472cf2ea1d1f29cfe26a108531",
+      "sha256": "1422faabd9bd8eb846b91a6cb13e2099b35bfe47d9d482bda702194898082c71",
+      "bytes": 415896,
+      "caption": "На листе зачёркнуто повторившееся «яблоко». Ответ «груша» встретился один раз и приносит очко."
+    },
+    {
+      "key": "blitz",
+      "file": "blitz.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "8ab8933061204f29371bf96d3e3220bf22f3fe48d41ca3085ff616b9434bfbe8",
+      "sha256": "8e97a9b70bdaad7e236d9dbb37e8c49bf48ca09772ed7f2da0085aabdfe9b373",
+      "bytes": 463224,
+      "caption": "Шесть категорий и по одному ответу на каждую. Например, для кофе записали «эспрессо», для монеты — «рубль», для чувства — «радость»."
+    },
+    {
+      "key": "answers",
+      "file": "answers.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "7ff53de51782f8f29c0cd9d31c79c36b08cd50e9a9750f682ccbbb1e70e0c1e9",
+      "sha256": "2591838e07689577ff2f06326b800ece83f1c5b14f40358e4fb3fa18cdc317d4",
+      "bytes": 315418,
+      "caption": "Для категории «Птицы» сова отмечена галочкой, а перо — крестиком. В «Жаворонках» засчитывается сова."
+    },
+    {
+      "key": "bonus",
+      "file": "bonus.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "fbae685ac810482ca50493c295c8fce8d04fd4f9efbc6bd56a25c9d6bf221248",
+      "sha256": "c4da0b9a4682b2749aa43f96fcc84cdd4f3dcd95be964045509e7712b371231d",
+      "bytes": 283066,
+      "caption": "За шесть засчитанных ответов игрок получает ещё одно очко. Всего семь очков за раунд."
+    },
+    {
+      "key": "vote",
+      "file": "vote.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "ad2a95f052ea28e3b79dceb1bc358ebda9f148c285637acf52bf8b0571901080",
+      "sha256": "4236853aeb72adc18d04d19c393630eabecc2c764d59d58546f573ebe105538e",
+      "bytes": 340330,
+      "caption": "Один совёнок говорит «кот», другой — «котик». Спор о совпадении решает большинство."
+    },
+    {
+      "key": "end",
+      "file": "end.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "6d69f77a3fb28f874ddb6b40f7e43a02f7a9a962af252b6f0a6b6ef6a74253c5",
+      "sha256": "162a3f01ac6f0d677fda3389cb69a8da1ae04f246413f81f5fbff67c9fc83a0c",
+      "bytes": 387322,
+      "caption": "У обоих игроков по 27 очков. Слева две звезды за дополнительные очки, справа одна. Побеждает игрок слева."
+    }
+  ],
+  "references": [
+    "https://hobbyworld.ru/sovpadenie",
+    "https://hobbygames.ru/download/rules/SovPadenie_rules.pdf",
+    "https://hobbygames.ru/download/rules/SovPadenie_notepadprint.pdf"
+  ],
+  "previewAudit": "PASS",
+  "cover": {
+    "file": "cover.png",
+    "width": 700,
+    "height": 700,
+    "sourceSha256": "59cb18b1cda18ebdc2c067d486128ee1b4335beaa3d2133af1fbd2a51c40b5e6",
+    "sha256": "91708319c568909171d5321325ded9d0bf620a27b323571de68aebcf8743d57c",
+    "bytes": 112976,
+    "output": "app/games/covers/sixes.webp",
+    "quality": 95,
+    "original": "https://hobbygames.ru/image/cache/hobbygames_beta/data/-new/hobby-world/sovpadenie/01-1980x1980-wm.webp",
+    "originalSha256": "791a4dea80e54994d28305a0d2f3817617c05ccde08301770f13cfd901c7482a",
+    "crop": [
+      7,
+      7,
+      700,
+      700
+    ]
+  }
+}

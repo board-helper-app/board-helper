@@ -2882,6 +2882,10 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.strictEqual(BH.roundsOf(G, cx(4)), 6);
     assert.strictEqual([1, 2, 3, 4, 5, 6].map(BH.sixesKind).join(), "owls,larks,blitz,owls,larks,blitz");
     assert.strictEqual([1, 2, 3, 4, 5, 6].map(r => G.rounds.kind(cx(4), r)).join(), "«Совы»,«Жаворонки»,«Блиц»,«Совы»,«Жаворонки»,«Блиц»");
+    const firstStageArt = [1, 2, 3, 4, 5, 6].map(r => BH.stagesOf(G, cx(4), r, 6)[0].art);
+    for (const [i, key] of ["card", "decks", "decks", "card", "decks", "decks"].entries()) {
+      assert.ok(firstStageArt[i].includes("sixes-art/" + key + ".webp"));
+    }
     const st = r => BH.stagesOf(G, cx(4), r, 6).map(p => p.steps.join(" ")).join(" | ");
     assert.strictEqual(BH.stagesOf(G, cx(4), 1, 6).map(p => p.short).join(), "Карта,Ответы,Очки");
     assert.match(st(1), /\[«Совы»\|owls\]/); assert.match(st(1), /\*обводят\*/); assert.match(st(1), /\*необведённые\*/); assert.match(st(1), /самых популярных/);
