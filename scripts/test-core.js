@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js", "games/ttreurope.js", "games/slywolf.js", "games/carcassonne.js", "games/coffeerush.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js", "games/ttreurope.js", "games/slywolf.js", "games/carcassonne.js", "games/coffeerush.js", "games/marrakech.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -3403,6 +3403,56 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     for (const id of BH.termsIn(all)) assert.ok(termIds.has(id), id);
   });
   console.log(`coffeerush: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+
+{
+  const G = BH.game("marrakech"), before = passed;
+  const ids = ["a", "b", "c", "d"];
+  const sess = n => ({ gameId: "marrakech", players: ids.slice(0, n), exp: [], opts: {}, rounds: [], setupDone: {}, first: null });
+  const words = s => BH.plainText(String(s)).split(/\s+/).filter(Boolean).length;
+  const txt = s => BH.setupSteps(s).map(st => BH.plainText(typeof st.text === "function" ? st.text(BH.ctxOf(s)) : st.text)).join(" ");
+  const sheet = o => Object.assign({ cards: [] }, o);
+  t("marrakech pp.2–3: 2–4 players; Assam in the centre, 30 dirhams; 15 carpets for 3, 12 for 4, 24 of two colours in a stack for 2", () => {
+    assert.strictEqual(G.players.min, 2); assert.strictEqual(G.players.max, 4);
+    assert.strictEqual(BH.setupSteps(sess(3)).map(s => s.id).join(), "board,money,carpets");
+    assert.match(txt(sess(3)), /центральную клетку/); assert.match(txt(sess(3)), /30 дирхамов: 5 монет по 1 дирхаму и 5 монет по 5/);
+    assert.match(txt(sess(3)), /15 ковров одного цвета/); assert.match(txt(sess(4)), /12 ковров одного цвета/);
+    assert.match(txt(sess(2)), /24 ковра — по 12 ковров двух цветов/); assert.match(txt(sess(2)), /одну стопку/);
+    for (const n of [2, 3, 4]) for (const st of BH.setupSteps(sess(n))) assert.ok(words(typeof st.text === "function" ? st.text(BH.ctxOf(sess(n))) : st.text) <= 30, st.id);
+  });
+  t("marrakech pp.2–3: a turn of three actions — Assam, the payment, the carpet; two players take the top carpet", () => {
+    assert.ok(BH.isEndScored(G)); assert.ok(G.rounds.turns);
+    const st = n => BH.stagesOf(G, BH.ctxOf(sess(n)), 0, 0);
+    assert.strictEqual(st(3).map(p => p.short).join(), "Ассам,Плата,Ковёр");
+    const flat = n => st(n).map(p => BH.plainText(p.steps.join(" "))).join(" | ");
+    assert.match(flat(3), /90°/); assert.match(flat(3), /До броска/); assert.match(flat(3), /Назад нельзя/); assert.match(flat(3), /выходит за край/); assert.match(flat(3), /стрелка за клетку не считается/);
+    assert.match(flat(3), /по 1 дирхаму за каждую клетку группы/); assert.match(flat(3), /соединённые сторонами/);
+    assert.match(flat(3), /Целиком накрыть ковёр противника/); assert.match(flat(3), /цепочкой/); assert.match(flat(2), /любого из двух твоих цветов/); assert.ok(!/верхний ковёр из своей стопки/.test(flat(3)));
+    assert.match(flat(2), /верхний ковёр из своей стопки/);
+    for (const n of [2, 3, 4]) for (const p of st(n)) { assert.ok(p.steps.length <= 4, p.title); for (const l of p.steps) assert.ok(words(l) <= 16, l); }
+  });
+  t("marrakech p.3: a visible half and a dirham are a point each; equal — the most dirhams, then a draw", () => {
+    const c = BH.ctxOf(sess(3));
+    assert.strictEqual(BH.endExtra(G, c).map(x => x.id).join(), "halves,coins");
+    assert.strictEqual(BH.endTotal(G, sheet({ halves: 14, coins: 23 }), c), 37);
+    let r = BH.endWinners(G, ["a", "b"], { a: sheet({ halves: 20, coins: 10 }), b: sheet({ halves: 12, coins: 18 }) }, c);
+    assert.strictEqual(r.winners.join(), "b"); assert.strictEqual(r.decidedBy, "coins");
+    r = BH.endWinners(G, ["a", "b"], { a: sheet({ halves: 15, coins: 15 }), b: sheet({ halves: 15, coins: 15 }) }, c);
+    assert.strictEqual(r.winners.join(), "a,b"); assert.ok(r.shared);
+  });
+  t("marrakech: rules, groups, questions refer to real sections; the words exist; the disputed points are marked", () => {
+    const ruleIds = new Set(G.rules.map(r => r.id));
+    for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(ruleIds.has(id), id);
+    assert.strictEqual(G.ruleGroups.flatMap(gr => gr.ids).length, G.rules.length);
+    for (const f of G.faq) assert.ok(ruleIds.has(f.ref), f.q);
+    for (const gr of G.faqGroups) for (const id of gr.refs) assert.ok(ruleIds.has(id), id);
+    assert.strictEqual(G.faq.filter(f => f.src === "disputed").length, 4);
+    const termIds = new Set(Object.keys(G.terms));
+    const all = [2, 3, 4].map(n => { const s = sess(n), c = BH.ctxOf(s); return BH.setupSteps(s).map(st => typeof st.text === "function" ? st.text(c) : st.text).join(" ") + BH.stagesOf(G, c, 0, 0).map(p => p.steps.join(" ")).join(" ") + G.endScore.steps(c).join(" ") + G.endScore.end(c).join(" "); }).join(" ")
+      + Object.values(G.terms).map(x => x.text).join(" ");
+    for (const id of BH.termsIn(all)) assert.ok(termIds.has(id), id);
+  });
+  console.log(`marrakech: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   // the statistics charts (js/charts.js): the numbers behind the pictures
