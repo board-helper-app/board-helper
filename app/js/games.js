@@ -268,6 +268,8 @@
   // — and a game whose rule shares the victory on equal points (Скоростные каракули: scoring.tieShare)
   BH.manyWin = s => { const g = s && BH.game(s.gameId), how = s && s.race && s.race.how;
     if (g && g.scoring && g.scoring.tieShare) return true;
+    // a game of pairs (Zoollywood, Крокинол for four): the winners are one pair — a victory, not a draw
+    if (s && s.winners && s.winners.length > 1 && BH.isTeamGame(s) && BH.sidesOf(s).filter(sd => sd.some(id => s.winners.includes(id))).length === 1) return true;
     return !!(how && BH.isRace(g) && ((g.scoring && g.scoring.goals) || []).some(x => x.how === how && x.many)); };
   // equal counts: the game's rule — «last»: the one of them who played last wins (Coconuts); «ender»: the one who ended
   // the game loses (Toy Battle, two players) — the winner is the other one; picked: the player chosen for the question

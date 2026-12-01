@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -3069,6 +3069,74 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.match(sw, /"games\/sagrada\.js"/); assert.match(fs.readFileSync(path.join(__dirname, "../app/index.html"), "utf8"), /games\/sagrada\.js/);
   });
   console.log(`sagrada: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+{
+  // «Zoollywood. Полярное приключение» («Низа Гамс»): docs/rules-check.md, section «Zoollywood»; pages 2–15 of the book
+  const G = BH.game("zoollywood"), before = passed;
+  const ids = ["a", "b", "c", "d"];
+  const sess = (n, opts, first) => ({ gameId: "zoollywood", players: ids.slice(0, n), exp: [], opts: opts || {}, rounds: [], setupDone: {}, first: first || null });
+  const words = s => BH.plainText(String(s)).split(/\s+/).filter(Boolean).length;
+  const textOf = (s, st) => BH.plainText(typeof st.text === "function" ? st.text(BH.ctxOf(s)) : st.text);
+  t("zoollywood p.3: 2 or 4 players, 14+; the wheel before the scene, the second one chooses it; free mode only for two", () => {
+    assert.strictEqual(G.players.min, 2); assert.strictEqual(G.players.max, 4); assert.deepStrictEqual([...G.players.only], [2, 4]); assert.strictEqual(G.age, "14+");
+    assert.strictEqual(BH.setupSteps(sess(2)).map(s => s.id).join(), "board,sets,scene,deck,hand,eggs");
+    assert.strictEqual(G.first.at, "scene"); assert.ok(BH.firstOf(G, sess(2)));
+    assert.ok(BH.gameOptions(G, { players: 2 }).some(o => o.id === "free")); assert.ok(!BH.gameOptions(G, { players: 4 }).some(o => o.id === "free"));
+    const s = sess(2, {}, "b"), txt = BH.setupSteps(s).map(st => textOf(s, st)).join(" ");
+    assert.match(txt, /4 пингвина \(кинозвезду и 3 статиста\) и 16 яиц/); assert.match(txt, /20 карт импровизации/); assert.match(txt, /8 золотых и 12 серебряных/);
+    assert.match(txt, /4 разные серебряные карты, тайно оставляет 2/); assert.match(txt, /яйцу из запаса соперника/);
+    for (const opts of [{}, { free: true }]) for (const n of [2, 4]) { const ss = sess(n, n === 2 ? opts : {}); for (const st of BH.setupSteps(ss)) assert.ok(words(textOf(ss, st)) <= 30, `setup ${st.id} for ${n}`); }
+    const fr = sess(2, { free: true }), ftxt = BH.setupSteps(fr).map(st => textOf(fr, st)).join(" ");
+    assert.match(ftxt, /Договоритесь, сколько пингвинов/); assert.match(ftxt, /компонент из списка свободного режима/); assert.match(ftxt, /без карт/);
+  });
+  t("zoollywood p.11: four players play in pairs across the table — one colour, a hand of 3, a team wins together", () => {
+    const s = sess(4, {}, "a");
+    assert.strictEqual(JSON.stringify(BH.sidesOf(s)), JSON.stringify([["a", "c"], ["b", "d"]])); assert.ok(BH.isTeamGame(s)); assert.ok(!BH.isTeamGame(sess(2)));
+    const txt = BH.setupSteps(s).map(st => textOf(s, st)).join(" ");
+    assert.match(txt, /друг напротив друга/); assert.match(txt, /Каждая команда берёт/); assert.match(txt, /передаёт 3 партнёру/);
+    const st = BH.stagesOf(G, BH.ctxOf(s), 1, 8).map(p => BH.plainText(p.steps.join(" "))).join(" ");
+    assert.match(st, /больше 3 карт/); assert.match(st, /партнёру не раскрывай/); assert.match(txt, /Первым тайно берёт 1 карту/); assert.match(txt, /по часовой стрелке/);
+    assert.match(BH.stagesOf(G, BH.ctxOf(sess(2)), 1, 8).map(p => BH.plainText(p.steps.join(" "))).join(" "), /больше 4 карт/);
+  });
+  t("zoollywood pp.5–10: one action a turn — placing, hatching, moving; obstacles and tiles; stages of at most 4 lines", () => {
+    const st = BH.stagesOf(G, BH.ctxOf(sess(2)), 1, 8);
+    assert.strictEqual(st.map(p => p.short).join(), "Ход,Птенец,По льду,Сцена");
+    const all = st.map(p => BH.plainText(p.steps.join(" "))).join(" | ");
+    assert.match(all, /одно действие: размещение, появление или движение/); assert.match(all, /только когда все 3 статиста/);
+    assert.match(all, /2 верхние карты/); assert.match(all, /включая старт/); assert.match(all, /В чужого пингвина въезжать нельзя/);
+    assert.match(all, /выплывает с другой стороны/); assert.match(all, /вопреки правилам/);
+    const marked = st.flatMap(p => p.steps.flatMap(BH.termsIn));
+    for (const term of ["seagull", "emperor", "nest", "storm", "tent", "obstacle", "impro", "star", "extras", "supply", "crossing"]) assert.ok(marked.includes(term), term);
+    assert.ok(!/(^|[^а-яё])(взял|поставил|двигал)([^а-яё]|$)/i.test(all), "neutral, without -л");
+    assert.match(all, /При размещении и движении можно/, "the book allows a card at placing and moving only (pp. 5, 7)");
+  });
+  t("zoollywood p.8: two ways to win at once — all 16 eggs, or the opponent cannot act", () => {
+    assert.ok(BH.isRace(G));
+    const goals = BH.raceGoals(G, sess(2));
+    assert.strictEqual(goals.map(x => x.how).join(), "eggs,stuck"); assert.ok(goals.every(x => !x.many));
+    assert.match(G.scoring.end().join(" "), /16/); assert.match(G.scoring.end().join(" "), /ни одного действия/);
+  });
+  t("zoollywood: rules, groups, questions refer to real sections; pages 2–12; the 12 questions of the book are there", () => {
+    const rid = new Set(G.rules.map(r => r.id));
+    for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(rid.has(id), "group " + id);
+    for (const gr of G.faqGroups) for (const id of gr.refs) assert.ok(rid.has(id), "faq group " + id);
+    for (const f of G.faq) { assert.ok(rid.has(f.ref), "faq ref " + f.ref); if (f.src) assert.ok(BH.FAQ_SRC[f.src], f.src); }
+    assert.ok(G.rules.every(r => r.page >= 2 && r.page <= 12));
+    const grouped = G.ruleGroups.flatMap(gr => gr.ids); for (const id of rid) assert.strictEqual(grouped.filter(x => x === id).length, 1, "rule in one group: " + id);
+    for (const k of ["№ 9", "№ 10", "№ 11", "треугольная", "чайкой", "буря"]) assert.ok(G.faq.some(f => (f.q + f.a).includes(k)), k);
+    assert.ok(BH.searchRules(G, "яйцо соперника проехать").length > 0);
+  });
+  t("zoollywood: every picture is in the repository and in the offline cache", () => {
+    const html = [G.cover, ...[2, 4].flatMap(n => BH.setupSteps(sess(n)).map(s => s.art)), ...BH.setupSteps(sess(2, { free: true })).map(s => s.art),
+      ...BH.stagesOf(G, BH.ctxOf(sess(2)), 1, 8).map(p => p.art || ""), ...G.rules.map(r => r.art || ""), ...Object.values(G.terms).map(tm => tm.art || "")].join("");
+    const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+    assert.strictEqual(srcs.length, 18);
+    const list = (sw.match(/const ZOOLLYWOOD_ART = \[([^\]]*)\]/) || [])[1] || "";
+    for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
+      assert.ok(src.includes("covers/") ? sw.includes(`"zoollywood"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
+    assert.match(sw, /"games\/zoollywood\.js"/); assert.match(fs.readFileSync(path.join(__dirname, "../app/index.html"), "utf8"), /games\/zoollywood\.js/);
+  });
+  console.log(`zoollywood: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   // the statistics charts (js/charts.js): the numbers behind the pictures

@@ -649,7 +649,7 @@
         (ask ? `<p class="small muted">Чем кончилась партия?</p>
         <div class="chips" style="margin-top:8px">${goals.map(x => howChip(x.how, x.chip)).join("")}${outHow ? howChip(outHow, O.chip) : ""}${countHow ? howChip(countHow, sc.count.chip) : ""}</div>` : "")
         + (counting ? outSec + (O && how === outHow && !draft.raceOut ? "" : raceRowsHTML(draftCounted(g), g, "counts", draft.raceCounts || {}, "draft-race-count") + `<div id="race-draft-res">${raceDraftResHTML(g)}</div>`)
-          : `<div class="label" style="margin:12px 0 6px">${ask && goal ? esc(goal.ask) : "Победитель"}</div>${goal && goal.many ? `<p class="small muted" style="margin:-2px 0 8px">${esc(goal.text)}</p>` : ""}<div class="chips">${chips(draft.players)}</div>`), (wn.length > 0 || !!how) && !draftResultProblem());
+          : `<div class="label" style="margin:12px 0 6px">${ask && goal ? esc(goal.ask) : "Победитель"}</div>${g.teams && draft.players.length === 4 && g.teams({ players: 4, opt: k => !!(draft.opts || {})[k], has: () => false, exp: new Set() }) ? `<p class="small muted" style="margin:-2px 0 8px">Пары по порядку за столом: 1-й игрок с 3-м, 2-й — с 4-м. Нажатие отмечает пару.</p>` : ""}${goal && goal.many ? `<p class="small muted" style="margin:-2px 0 8px">${esc(goal.text)}</p>` : ""}<div class="chips">${chips(draft.players)}</div>`), (wn.length > 0 || !!how) && !draftResultProblem());
     } else if (past && g && cnt && g.teams && g.teams({ players: cnt, opt: () => false, has: () => false, exp: new Set() }) && cnt === 4) {
       const pairs = [[draft.players[0], draft.players[2]], [draft.players[1], draft.players[3]]];
       const nm = sd => sd.map(id => (BH.player(id) || { name: "?" }).name).join(" и ");
@@ -2360,8 +2360,9 @@
   function openRaceEnd(s) {
     const g = BH.game(s.gameId);
     const sc = g.scoring, goals = BH.raceGoals(g, s);
+    // a race in teams (Zoollywood for four): one tap on a pair — both partners win
     const who = (gl, back) => ({ title: gl.ask, text: gl.text + (!back && sc.count ? " " + sc.count.hint : ""),
-      choices: s.players.map(id => ({ label: pname(id), run: () => { const c = fresh(s); closeDialog(); c.race = { how: gl.how }; finish(c, [id]); } })) });
+      choices: BH.sidesOf(s).map(sd => ({ label: sd.map(pname).join(" и "), run: () => { const c = fresh(s); closeDialog(); c.race = { how: gl.how }; finish(c, sd.slice()); } })) });
     // several winners one way (Цербер: everyone in the boat): each tap marks or unmarks a player, then «Записать»
     const many = (gl, picked) => {
       // after a mark the focus stays on that player, not on «Записать»
@@ -2972,7 +2973,10 @@
       case "draft-one-win": draft.winners = draft.winners.includes(el.dataset.id) ? [] : [el.dataset.id]; render(); break;
       case "draft-race-winner": { const g0 = BH.game(draft.gameId), id = el.dataset.id, on = draft.winners.includes(id);
         const gl = g0 && BH.raceGoals(g0, { opts: draft.opts || {}, players: draft.players, exp: draft.exp || [] }).find(x => x.how === draft.raceHow);
-        draft.winners = gl && gl.many ? (on ? draft.winners.filter(x => x !== id) : [...draft.winners, id]) : on ? [] : [id]; render(); break; }
+        // a race in teams (Zoollywood for four): a tap on a player marks the pair, partners sit across (1-й с 3-м, 2-й с 4-м)
+        const pair = g0 && g0.teams && draft.players.length === 4 && g0.teams({ players: 4, opt: k => !!(draft.opts || {})[k], has: () => false, exp: new Set() })
+          ? [[draft.players[0], draft.players[2]], [draft.players[1], draft.players[3]]].find(sd => sd.includes(id)) : null;
+        draft.winners = pair ? (on ? [] : pair.slice()) : gl && gl.many ? (on ? draft.winners.filter(x => x !== id) : [...draft.winners, id]) : on ? [] : [id]; render(); break; }
       case "draft-race-how": draft.raceHow = draft.raceHow === el.dataset.v ? null : el.dataset.v; draft.winners = []; draft.raceEnder = null; draft.raceOut = null; render(); break;
       // who took the third mousetrap (День сырка): out of the count
       case "draft-race-out": draft.raceOut = draft.raceOut === el.dataset.id ? null : el.dataset.id; draft.winners = []; render(); break;
@@ -3582,7 +3586,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.69.0";
+  BH.version = "0.70.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();
