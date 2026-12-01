@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js", "games/ttreurope.js", "games/slywolf.js", "games/carcassonne.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js", "games/ttreurope.js", "games/slywolf.js", "games/carcassonne.js", "games/coffeerush.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -3347,6 +3347,62 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.match(sw, /"games\/carcassonne\.js"/); assert.match(fs.readFileSync(path.join(__dirname, "../app/index.html"), "utf8"), /games\/carcassonne\.js/);
   });
   console.log(`carcassonne: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+
+{
+  const G = BH.game("coffeerush"), before = passed;
+  const ids = ["a", "b", "c", "d"];
+  const sess = (n, opts, first) => ({ gameId: "coffeerush", players: ids.slice(0, n), exp: [], opts: opts || {}, rounds: [], setupDone: {}, first: first || null });
+  const words = s => BH.plainText(String(s)).split(/\s+/).filter(Boolean).length;
+  const txt = s => BH.setupSteps(s).map(st => BH.plainText(typeof st.text === "function" ? st.text(BH.ctxOf(s)) : st.text)).join(" ");
+  const sheet = o => Object.assign({ cards: [] }, o);
+  t("coffeerush pp.2, 7–8: 2–4 players; the setup for 3–4 and for two; the wheel before the café token; the option of p. 7", () => {
+    assert.strictEqual(G.players.min, 2); assert.strictEqual(G.players.max, 4);
+    assert.strictEqual(BH.setupSteps(sess(3)).map(s => s.id).join(), "board,players,cafe,orders,pawns");
+    assert.strictEqual(G.first.at, "cafe");
+    assert.match(txt(sess(3)), /1 фишку, 4 жетона улучшений и 3 чашки/); assert.match(txt(sess(3)), /против часовой стрелки/);
+    assert.match(txt(sess(3)), /2 заказа из стопки лицом вверх на стол 1 и 1 — на стол 2/);
+    assert.match(txt(sess(2)), /2 фишки/); assert.match(txt(sess(2)), /пока не встанут все 4/);
+    assert.match(txt(sess(3, { easy: true })), /ристретто и эспрессо/); assert.strictEqual(BH.setupSteps(sess(3, { easy: true })).map(s => s.id).join(), "board,players,cafe,easy,easy2,pawns");
+    for (const n of [2, 3, 4]) for (const o of [{}, { easy: true }]) for (const st of BH.setupSteps(sess(n, o))) assert.ok(words(typeof st.text === "function" ? st.text(BH.ctxOf(sess(n, o))) : st.text) <= 30, st.id + " " + n);
+  });
+  t("coffeerush pp.3–6, 8: a turn of four steps; two players — one of two pawns, the opponent takes the new orders, 1 order a turn", () => {
+    assert.ok(BH.isEndScored(G)); assert.ok(G.rounds.turns);
+    const st = n => BH.stagesOf(G, BH.ctxOf(sess(n)), 0, 0);
+    assert.strictEqual(st(3).map(p => p.short).join(), "Фишка,Чашки,Заказы,Конец");
+    const flat = n => st(n).map(p => BH.plainText(p.steps.join(" "))).join(" | ");
+    assert.match(flat(3), /до 3 шагов/); assert.match(flat(3), /по диагонали/); assert.match(flat(3), /Двое соседей слева/); assert.match(flat(3), /со стола 4/); assert.match(flat(3), /справа от первого/);
+    assert.match(flat(2), /одной фишкой/); assert.match(flat(2), /Соперник берёт/); assert.match(flat(2), /1 заказ на свой стол 1/); assert.match(flat(2), /второго игрока/);
+    for (const n of [2, 3, 4]) for (const p of st(n)) { assert.ok(p.steps.length <= 4, p.title); for (const l of p.steps) assert.ok(words(l) <= 16, l); }
+  });
+  t("coffeerush p.6: +1 an order, +2 an upgrade, −1 a penalty; hurry tokens bring nothing", () => {
+    const c = BH.ctxOf(sess(3));
+    assert.strictEqual(BH.endExtra(G, c).map(x => x.id).join(), "orders,upgrades,penalties,hurry");
+    assert.strictEqual(BH.endTotal(G, sheet({ orders: 7, upgrades: 2, penalties: 3, hurry: 5 }), c), 8);
+  });
+  t("coffeerush p.6: equal — the most orders, then the most hurry tokens, then shared", () => {
+    const c = BH.ctxOf(sess(3));
+    let r = BH.endWinners(G, ["a", "b"], { a: sheet({ orders: 6, upgrades: 1, penalties: 0 }), b: sheet({ orders: 4, upgrades: 2, penalties: 0 }) }, c);
+    assert.strictEqual(r.winners.join(), "a"); assert.strictEqual(r.decidedBy, "orders");
+    r = BH.endWinners(G, ["a", "b"], { a: sheet({ orders: 5, hurry: 1 }), b: sheet({ orders: 5, hurry: 3 }) }, c);
+    assert.strictEqual(r.winners.join(), "b"); assert.strictEqual(r.decidedBy, "hurry");
+    r = BH.endWinners(G, ["a", "b"], { a: sheet({ orders: 5, hurry: 2 }), b: sheet({ orders: 5, hurry: 2 }) }, c);
+    assert.strictEqual(r.winners.join(), "a,b"); assert.ok(r.shared);
+  });
+  t("coffeerush: rules, groups, questions refer to real sections; the disputed points are marked", () => {
+    const ruleIds = new Set(G.rules.map(r => r.id));
+    for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(ruleIds.has(id), id);
+    assert.strictEqual(G.ruleGroups.flatMap(gr => gr.ids).length, G.rules.length);
+    for (const f of G.faq) assert.ok(ruleIds.has(f.ref), f.q);
+    for (const gr of G.faqGroups) for (const id of gr.refs) assert.ok(ruleIds.has(id), id);
+    assert.strictEqual(G.faq.filter(f => f.src === "disputed").length, 5);
+    const termIds = new Set(Object.keys(G.terms));
+    const all = [sess(2), sess(4), sess(3, { easy: true })].map(s => BH.setupSteps(s).map(st => typeof st.text === "function" ? st.text(BH.ctxOf(s)) : st.text).join(" ")).join(" ")
+      + [2, 3].map(n => BH.stagesOf(G, BH.ctxOf(sess(n)), 0, 0).map(p => p.steps.join(" ")).join(" ")).join(" ")
+      + Object.values(G.terms).map(x => x.text).join(" ") + G.endScore.steps.join(" ") + G.endScore.end(BH.ctxOf(sess(3))).join(" ");
+    for (const id of BH.termsIn(all)) assert.ok(termIds.has(id), id);
+  });
+  console.log(`coffeerush: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   // the statistics charts (js/charts.js): the numbers behind the pictures

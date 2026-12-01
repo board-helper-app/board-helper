@@ -2258,7 +2258,7 @@
       const t = overlayRoot.querySelector(`[data-tot="${id}"]`); if (t) { t.textContent = res.totals[id]; t.classList.toggle("lead", res.winners.includes(id) && f > 0); }
       const fl = overlayRoot.querySelector(`[data-fill="${id}"]`); if (fl) fl.textContent = cells < 2 ? "" : f < cells ? `вписано ${f} из ${cells}` : "всё вписано";
       const pr = overlayRoot.querySelector(`[data-probs="${id}"]`); if (pr) { pr.hidden = !probs.length; pr.innerHTML = probs.map(esc).join("<br>"); }
-      for (const x of BH.endExtra(g, ctx)) { const el = overlayRoot.querySelector(`[data-pts="${id}:${x.id}"]`); if (el) el.textContent = endPtsText(g, x, d, sheet.entries); }
+      for (const x of BH.endExtra(g, ctx)) { const el = overlayRoot.querySelector(`[data-pts="${id}:${x.id}"]`); if (el) { el.textContent = endPtsText(g, x, d, sheet.entries); el.classList.toggle("neg", el.textContent.startsWith("−")); } }
     }
     const tn = overlayRoot.querySelector("#end-tie");
     if (tn) {
@@ -2284,7 +2284,7 @@
     const body = s.players.map((id, i) => {
       const p = BH.player(id) || { name: "?", color: "#888" }, d = sheet.entries[id], open = sheet.open === id;
       const f = BH.endFilled(g, d, ctx), probs = BH.endProblems(g, d, endOpts(s, g), ctx);
-      const label = (text, hint, x) => `<span class="end-l"><b>${esc(text)}</b>${hint ? `<small>${esc(hint)}</small>` : ""}</span>${x && (x.points || x.majority) ? `<span class="end-pts num" data-pts="${id}:${x.id}">${esc(endPtsText(g, x, d, sheet.entries))}</span>` : ""}`;
+      const label = (text, hint, x) => `<span class="end-l"><b>${esc(text)}</b>${hint ? `<small>${esc(hint)}</small>` : ""}</span>${x && (x.points || x.majority) ? `<span class="end-pts num${endPtsText(g, x, d, sheet.entries).startsWith("−") ? " neg" : ""}" data-pts="${id}:${x.id}">${esc(endPtsText(g, x, d, sheet.entries))}</span>` : ""}`;
       const lo = x => (x && x.min !== undefined ? x.min : 0);
       const row = (text, hint, key, value, x) => `<label class="end-row${x && (x.points || x.majority) ? " pts" : ""}">${label(text, hint, x)}<input class="input score-in" type="number" inputmode="numeric" min="${lo(x)}" step="1" data-act="end-in" data-p="${id}" data-k="${key}" value="${esc(value)}" placeholder="0" aria-label="${esc(p.name + ": " + text)}"></label>`;
       const tick = x => `<label class="end-row end-tick${x.points ? " pts" : ""}">${label(x.label, x.hint, x)}<input class="end-check" type="checkbox" data-act="end-in" data-p="${id}" data-k="${x.id}" ${d[x.id] ? "checked" : ""} aria-label="${esc(p.name + ": " + x.label)}"></label>`;
@@ -3613,7 +3613,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.73.0";
+  BH.version = "0.74.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();
