@@ -1,7 +1,7 @@
 {
-  "version": "0.65.0",
+  "version": "0.66.0",
   "approved": "2026-12-01",
-  "sourceDirectory": "sources/catinbox-approved-20261201",
+  "sourceDirectory": "sources/catinbox-redraw-approved-20261201",
   "outputDirectory": "app/games/catinbox-art",
   "quality": 92,
   "scenes": [
@@ -10,9 +10,9 @@
       "file": "deck.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "fbb5a3bccff839059921677f2cb8d7f11830005f174ba5bd255d30bdb468780d",
-      "sha256": "bd6d9eb06f2d8d48feb6f66e9b2112d7b2fc8cc4365baf7ac839b6132d95f83f",
-      "bytes": 667468,
+      "sourceSha256": "9550985a8677a3ffe463bc5bb2cdfe8125ddabc76f7ab0d333f39a94871ef047",
+      "sha256": "126c5b9d6f4abce4c807cbbbc5d125b6953086017248df9895b255198f98c5b5",
+      "bytes": 481718,
       "caption": "Две пачки карт синими рубашками вверх перемешивают перед раздачей."
     },
     {
@@ -20,9 +20,9 @@
       "file": "board.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "b9752d18cb517a74904c1cb9b88d66038a83bcf1bbf6b68efb272a5bdeebc501",
-      "sha256": "5fa7dc61899779e2146ec1bb2f79eb6a0b4e688a992e3c8a5a2636c2ee32a037",
-      "bytes": 644908,
+      "sourceSha256": "6bd8065b4c406a66cb57a5a85b761e5b046a9fbddf413c62035634ee2b0dd745",
+      "sha256": "9ba125fd9b8a6d20c84d51bc3eb7020ed6582a19bf6c532feeace510cdf19f9d",
+      "bytes": 458506,
       "caption": "Схема четырёх цветных ячеек планшета: каждая закрыта одинаковой фишкой игрока. Числа гипотезы на схеме не показаны."
     },
     {
@@ -30,9 +30,9 @@
       "file": "research.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "040b2826614a3ec0e389a5436d599d80ee1b3988584ab1ccadcfbd497c86e084",
-      "sha256": "ecd8b15f6c34e9f028fc65be77f8fbc87a8a1b4bb8f464b0b54c716d9adf7714",
-      "bytes": 537948,
+      "sourceSha256": "09ee9c2c52017e9f7106995e153454c4e0c008518395913f1d2391a4d4a67fc5",
+      "sha256": "05ef8f930b7894f0d61477cac9c144536ddecc4142d16fc7f0a7d19e282efc54",
+      "bytes": 399032,
       "caption": "Начало шкалы исследования: красный, синий, жёлтый и зелёный ряды. В каждом первые три деления идут от 1 до 3."
     },
     {
@@ -40,9 +40,9 @@
       "file": "observe.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "14f611bc996e55d2b3c357f486bce83a6f9e7c98bd188269f7668b7fc05630f7",
-      "sha256": "6c11bca2fec830c4ffa9bdd4f311600f560124d50ccb463fa79f11c9cd16af34",
-      "bytes": 561048,
+      "sourceSha256": "86e164945b46a9f4b8a5d369f19d7c63b5589f9fa6010de58460f07066e7e67f",
+      "sha256": "140cb406980c0976d10098969f60f161f597fc71d9def5752667e1430c87751f",
+      "bytes": 203556,
       "caption": "Четыре чёрные фишки накрывают по одному делению каждого цвета. Вдвоём это деления 6, вчетвером — 9."
     },
     {
@@ -50,19 +50,19 @@
       "file": "hypothesis.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "e91f3901f204b80541a2933610913f9631ff4874fd5ecdc7f598d4d56dc97d24",
-      "sha256": "d6565a3b1047a70aa0400c459e2816e5574da8a605d31431f6d683f031aea25b",
-      "bytes": 543682,
-      "caption": "Схема для четырёх и пяти игроков: доступны 1, 2 и 3 взятки. Кольцо выделяет выбранное число 2. Сброшенная карта лежит взакрытую."
+      "sourceSha256": "d57bbf2bf75d6bea0632e4b63b102f49da7595be6f33277d70ca13f622089b95",
+      "sha256": "59fe4b082040af25d5fccf8150c22209d1c73b7089bd5bab208b70c160373521",
+      "bytes": 289116,
+      "caption": "Для четырёх и пяти игроков доступны 1, 2 и 3 взятки. Фиолетовая фишка накрывает выбранную двойку. Карта сброшена взакрытую."
     },
     {
       "key": "hypothesis3",
       "file": "hypothesis3.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "f74668b8d3ab9265afa52e1c31412142586cbd855a1ee11587cb05e0e87c2304",
-      "sha256": "c7528ea4b2b836552eb798911a70baf6ad08d3a327e169255485740664fbe2fa",
-      "bytes": 430968,
+      "sourceSha256": "60064d8544c135dba477ee895d2e38015b72b962fcfa73b97e323ca45d68873e",
+      "sha256": "41e806fee0678e63aae379373790211ec81df332ccc739204d8f40bc7bc6eb26",
+      "bytes": 407236,
       "caption": "Схема для трёх игроков: доступны 1, 3 и 4 взятки. Кольцо выделяет выбранное число 3. Сброшенная карта лежит взакрытую."
     },
     {
@@ -70,29 +70,29 @@
       "file": "declare.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "78d5bf164c0caf269dc812aaf594917d1115970602e6f9d0c8db8376799ec475",
-      "sha256": "d44f572a37c14b9016070e5742163aea4f22221e5d27ef51ed81bbadbeafdfc2",
-      "bytes": 458102,
-      "caption": "Схема синей 5: первая фишка накрывает синюю ячейку планшета. Разыгранная карта лежит у синей стороны, вторая фишка отмечает синее деление 5 на шкале."
+      "sourceSha256": "f9715757cb5cabe587677853c0ec6d43d8f4f6be212c94ae5f4980bbde82f4e9",
+      "sha256": "b4183a21ea3c822b1422432aec4d885909ca962439447b8b89489b612205eb8c",
+      "bytes": 282258,
+      "caption": "Синяя ячейка на планшете закрыта фишкой. Рядом записан номинал 5. Вторая фишка занимает синюю пятёрку на шкале."
     },
     {
       "key": "red",
       "file": "red.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "44c828d3cd1437d4d89510a2d216cc00a7fc7aeedb2a05d56435c26e98c7cc40",
-      "sha256": "291a9722a03b1901d939c9f1935dc013b16813bc749591ed29f24b13f832da46",
-      "bytes": 466018,
-      "caption": "Пример на троих: в красном ряду уже стоит фишка игрока. Ведущий может объявить красную 6, если её деление свободно и его красная ячейка ещё закрыта фишкой."
+      "sourceSha256": "030945a0b72023a558762af7818098b8a58d2a9f64d5de4c7567ec25353d39b6",
+      "sha256": "a6cb97bfe0e3cd1da9da4d00aa31090a0e74d465307598ffeb350bec26577819",
+      "bytes": 481128,
+      "caption": "Пример на троих. В красном ряду занята четвёрка, шестёрка свободна. Фишка на планшете закрывает красную ячейку, поэтому ведущий может объявить красную шестёрку."
     },
     {
       "key": "offcolor",
       "file": "offcolor.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "b85654f0fd6dccbcc4b726f4ad4505da2f513019e784f6220233ce3667fa42d5",
-      "sha256": "78f601e676862c9f42e9ff7db3809d8d883b02ae44cf24bbdd40857003bb32e3",
-      "bytes": 371604,
+      "sourceSha256": "c6bfcf1711ea3be0f686cec9138ac1978c244a9809d02ef87d8fd388e69cc6fc",
+      "sha256": "42964b6b56ae5d0ff30ae9cbbefb776b57ca210f4ddb41b0fa0813f10ec8b112",
+      "bytes": 251710,
       "caption": "Слева фишка закрывает синюю ячейку. Справа фишка снята, виден крестик. Синий был ведущим цветом, от которого отказался игрок."
     },
     {
@@ -100,9 +100,9 @@
       "file": "trick.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "65e5319bd6e87ce6e548a04cfad502da0c6c3a917f7f0e64d23b31842659f09a",
-      "sha256": "d0bcefe98060d506ca99e25dbdd6163291ba1397cf3fa8cc1a9b9eabd188e83f",
-      "bytes": 375720,
+      "sourceSha256": "cdc446ba8e1fe53d04f422f5be5de5401ced6a05b2d067e7ee3474ec04e0d37b",
+      "sha256": "097fbeafd9da6a6ddbc3f01ccfac6bdef4eb0a225016c7d0056464eedefdc4e2",
+      "bytes": 410678,
       "caption": "Пример взятки втроём: жёлтая 5, красная 3 и красная 4. Взятку забирает старшая красная, 4."
     },
     {
@@ -110,19 +110,19 @@
       "file": "paradox.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "aba8a94249b4275569100fafe5a727f9998ee134047f0ebbfd3da11187a776d9",
-      "sha256": "d77cb1a9eae858c46385116c749003cc6ecc07fa2fe638238e0619f5dd722df0",
-      "bytes": 390532,
-      "caption": "Пример парадокса: карты достоинством 2 и 4 нельзя объявить ни одним цветом."
+      "sourceSha256": "18e19b98845ae91800cd8bef923eeb7a1806184a7dc7b31a1b55db70279ca718",
+      "sha256": "ff4a3d362c5a3adc2d782c23fc8c7ab00ffe35f65f79b757e4885ab2878e3b36",
+      "bytes": 301886,
+      "caption": "Достоинства 2 и 4 записаны одно под другим. Четыре цвета перечёркнуты. Игроку нечем ходить, фаза взяток завершается."
     },
     {
       "key": "bonus",
       "file": "bonus.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "9cba2398dc8f8491cceb207cc54471972ae22adf8df69ebda97ffc91e61ed5f6",
-      "sha256": "456a8371256c4071dfb5b0937498c56e7b41b5548e326f173e482082bab760af",
-      "bytes": 318666,
+      "sourceSha256": "fe89dc3923c0e30f2b7142306c9b423946fff315b9ed11b07cbe3c09ad38f255",
+      "sha256": "47da65a8e1cf84ac1e1d6ccc3971250b595c55a9ddd20923b07269cd32130959",
+      "bytes": 250284,
       "caption": "Из шести одинаковых фишек пять соединены по сторонам и обведены одним контуром. Шестая отделена. За самую большую группу дают пять очков, если игроку положен бонус."
     },
     {
@@ -130,9 +130,9 @@
       "file": "first.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "729861e78535f89f083c6a4607bee364d7729e4d7714b4255b5d4f95f00d3c67",
-      "sha256": "b5060df32620961a4abcf4197578fcbe2a160f52478a986e1cf5deca22b7946f",
-      "bytes": 422046,
+      "sourceSha256": "f985cd36a7d6417b03d21365814799fef1f9d31903c7cd6de62479753a870f16",
+      "sha256": "c100c8af387b1ff7567c2b6f0594730598b1f7396630f423b19643a3fc411314",
+      "bytes": 492828,
       "caption": "Рука открывает коробку, из неё выглядывает кот. Первым начинает тот, кто последним видел кота."
     },
     {
@@ -140,9 +140,9 @@
       "file": "two.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "f878f3fa94cbefbee68a074a3831b489a436b984db6dbee371a39c17fa2bfc51",
-      "sha256": "69d7e37d5b776c12588ccd48d60665df36e0076a2923de3822d0dab3e67fce1b",
-      "bytes": 435968,
+      "sourceSha256": "4eb43f5882e758136585cf4db1bc467119b8c5e3ec8e16897301786b5c912c87",
+      "sha256": "6eadc684b9059ebaf83481303be1dfa815a627a8c264ebda27cba5e885b40c81",
+      "bytes": 155466,
       "caption": "Схема открытых карт вдвоём: 2, 2 и 4. Три фишки неиспользуемого вида кладут на зелёные 2 и 4 и на жёлтую 2."
     }
   ],
@@ -160,5 +160,5 @@
     "https://choochoogames.ru/projects/cat-in-the-box",
     "https://drive.google.com/file/d/1kw-FobJjsjUHRkup521yKm-bM7THFuX9/view"
   ],
-  "previewAudit": "PREVIEW_PASS_WITH_COVER_METHOD_NOTE"
+  "previewAudit": "PASS"
 }

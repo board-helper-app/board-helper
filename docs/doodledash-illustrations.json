@@ -1,7 +1,7 @@
 {
-  "version": "0.64.0",
+  "version": "0.66.0",
   "approved": "2026-12-01",
-  "sourceDirectory": "sources/doodledash-approved-20261201",
+  "sourceDirectory": "sources/doodledash-redraw-approved-20261201",
   "outputDirectory": "app/games/doodledash-art",
   "quality": 93,
   "scenes": [
@@ -10,19 +10,19 @@
       "file": "shuffle.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "ef155b2a7793add6aa4c21578d519dd5ffda07b4c6d87044b968c94188fc853a",
-      "sha256": "fcfe5ca109e0f17e875f7b793bb7e2ea26357d82501b8223c8e00eba6db8cc80",
-      "bytes": 516486,
-      "caption": "Две стопки карточек рубашкой вверх в руках игроков: карточки перемешивают перед подготовкой стопки."
+      "sourceSha256": "a84abf0b2775ca902e96889dd31fedd92e74e96d338826029ed5d483bff2997e",
+      "sha256": "64dc17b67ec1c15a26c72829af1e74719257e1a70b4c2a32c2f6d5fa952b7ae9",
+      "bytes": 537126,
+      "caption": "Две руки перемешивают карточки оранжевыми рубашками вверх."
     },
     {
       "key": "card",
       "file": "card.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "144fa3a3f4462b7c99684f6179ab8dd29566e65a977e5afd28d1fc77d50f10aa",
-      "sha256": "57a23f4b03b9da637ef6ec1e6956aa5f947d64f06ef21408b1484717752a743f",
-      "bytes": 272968,
+      "sourceSha256": "d3750c9a966d5b7c57ebb2fc176c11841bd99dcfd409f35b262a6630b0dfa67b",
+      "sha256": "5a80a30e09223c0c9ec6e5b869eced6787be811eae267329fce51e0c0ac262cc",
+      "bytes": 219010,
       "caption": "Условный пример: на листе семь строк, выделена четвёртая. Справа на планшете нарисован парусник."
     },
     {
@@ -30,9 +30,9 @@
       "file": "boards.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "0dfa005364f727435c40cdacec4ab2288f162d80206c6a7bf750b73388c9ea7c",
-      "sha256": "6c4b5877f3c8445677fe15bbfd885c07ca63a6271254a485d263daddef50a2fa",
-      "bytes": 446656,
+      "sourceSha256": "ffd1483e6875db812b05515a980b2781f2860241497f68ff8bff546a4bfc909a",
+      "sha256": "3a9482ff92dbe0d19ff904dc16f03041f545b9e1227f9532e215dd8926184d58",
+      "bytes": 228430,
       "caption": "Слева планшет и маркер. Справа планшет перевёрнут рисунком вниз, маркер подпирает его край снизу."
     },
     {
@@ -40,9 +40,9 @@
       "file": "tokens.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "2f27a3e5abcfbb25fd07e841d61760399aa8071aae713e0c3184224462bd7f6a",
-      "sha256": "61bd61f3e51cbdcf48868af7e66229778b42f91a0bb371d485fd46adbad86d4a",
-      "bytes": 428406,
+      "sourceSha256": "31863ab83fa0f87b5c24e5699d22c3812db5c79952b46b298525f1e3996a3e14",
+      "sha256": "8659e6e90d9f027c3a72642211bf274c13a0de84139dde0b7f3c0e0847527d90",
+      "bytes": 218572,
       "caption": "Два круглых жетона со звёздами и номиналами 1 и 3."
     },
     {
@@ -50,9 +50,9 @@
       "file": "center.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "c246a6be052144ac74b9f5c4923247e5cbd7b43eeb4801f089169fc37fdba401",
-      "sha256": "ae83750dd3ac737ea314d2b733230b7449ebcc48f554e8c4f73c0aadd57beae1",
-      "bytes": 490140,
+      "sourceSha256": "8ef919ea60f1b0efdd38e1e3c441df90fbdce52a401052727a60caa0d6a6902d",
+      "sha256": "e31deb0c2d97397ccac1307fb722a3d0ee3bdcd1767113639946e24d4094e8b2",
+      "bytes": 157390,
       "caption": "Оранжевая цилиндрическая фишка и светлый кубик рядом в центре стола."
     },
     {
@@ -60,9 +60,9 @@
       "file": "center3.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "a0bdd7f60c4ad2061455320c765bd47385b2c8bc751849e1d86fac8a2a62d018",
-      "sha256": "1be406cacd07415b4c805779a9a18ca44f8e3ca09b01ec788e697a48c7d89f9c",
-      "bytes": 415518,
+      "sourceSha256": "20fe367c696e5bc6114effdf49d9d0e6f630e16590a1ce8625d47bf9f280f965",
+      "sha256": "fe8ef00c59751a2bfc4088b912f662c43d3d93709cb954f996e028ecdb21d5a2",
+      "bytes": 114278,
       "caption": "При игре втроём в центре стола лежит только светлый кубик."
     },
     {
@@ -70,19 +70,19 @@
       "file": "choose.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "bb58a06f00d0f6ae60a43d860fea9b0984b59c296f928aa87a7c64358d81e84a",
-      "sha256": "fb3ce1fc093e9f0218603862709dc3793c82c0858a37961c9832b4f234e01d8a",
-      "bytes": 503410,
-      "caption": "Отгадывающий закрывает глаза и называет число, пока его сосед слева берёт верхнюю карточку."
+      "sourceSha256": "74a5d6ee815deab50674abfe16cbe03eace1760c115dbf95c036afcf7ff5454d",
+      "sha256": "a7ab9a8a203b99842c180ef3226a3597e2ff3e5183cf6568fcc31d9262ac2f61",
+      "bytes": 479164,
+      "caption": "Отгадывающий с закрытыми глазами называет 4. Соседка слева держит карточку рядом со стопкой."
     },
     {
       "key": "draw",
       "file": "draw.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "2581a672f9d6b043c123b704c61f09df867d61cc257d3e46241f6e379287d6f2",
-      "sha256": "74c925a7df61a39715929734128ea7c96a86ffa4c816e91fc236f0ea30b347bd",
-      "bytes": 394212,
+      "sourceSha256": "82bc8c2d8d4b5f6d9f8c9691a98d2c264dd42daeb62c751ad1b39e0bee7e2c1c",
+      "sha256": "c9fab3265fce3f75f9ebbdc7d9a8b727a0dc1f7b34c608e670401ae91a9135fa",
+      "bytes": 388448,
       "caption": "Два художника одновременно рисуют парусник на отдельных планшетах."
     },
     {
@@ -90,9 +90,9 @@
       "file": "stop.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "fcbb66d785ce208cd21e67f8fc17fa3c97ddb2b10a63fd613a63fa4fe7128bca",
-      "sha256": "730f3828e30c5bfbba6b921ca0c30a3f6f6ba54b00ce95139a9bef90ddfda8d8",
-      "bytes": 437280,
+      "sourceSha256": "41b739b5d6fa6431ca3dc31256e6b84a35a20cece5b18bf9fcb05af5db63e0c0",
+      "sha256": "671fc12ab661dc88d5e4cd78525b234b2a117eb6cf5ab4a0e33aa9aa2fac7ca1",
+      "bytes": 252808,
       "caption": "Специальный кубик остановился красной гранью с белой ладонью вверх."
     },
     {
@@ -100,9 +100,9 @@
       "file": "guess.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "0040b8dc6019ecb28520355e145fbeab641e0d507e501f44ea75cf9f18efed85",
-      "sha256": "37d6fd277ffc2145bd036991f51a85acf375700092e98aacbcb42adbb6d3753b",
-      "bytes": 527790,
+      "sourceSha256": "5dd02348bae9f33c7ad2045b607454492082a4329a17c2c61cb38830267f2b9b",
+      "sha256": "64aee858af169cafd53576e82dfbdbf908826dc0edcd4213314ee92320c6cc24",
+      "bytes": 415798,
       "caption": "После двух неверных догадок оставшиеся художники одновременно поворачивают рисунки к отгадывающему."
     },
     {
@@ -110,9 +110,9 @@
       "file": "guess3.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "e52cdf91fc0282d6fe5baf662abecc7b4464c5ce9b958ddbfbdc465706152424",
-      "sha256": "7348d5e2c2049dfcf0b35342f0529326078f17555e38e3b7322d01305f21f99c",
-      "bytes": 421684,
+      "sourceSha256": "7cd430429e3a2627ae32c435629ea7d7390563fc154101f7c4d2f5eb353bc31f",
+      "sha256": "6f7c37b155f06767b7947a2e60d8eb2a8704dc537dd0bcb9eea7f72974eaadf3",
+      "bytes": 468854,
       "caption": "Втроём первым показывает свой рисунок художник, бросавший кубик. Планшет второго художника лежит рисунком вниз на маркере."
     },
     {
@@ -120,9 +120,9 @@
       "file": "forbidden.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "bd53c84eff029ee334ee3d0d6d26db77f9e758553ff7b767f4e797a27ca8589c",
-      "sha256": "afc5ea7711037754cf890e9807655abfb01d1c775e38f0e2bc63e830b9543323",
-      "bytes": 396390,
+      "sourceSha256": "cb494a7b240cfe6df6fca581f17135c82eb69d227f01d5e3e41fb02d19d48ec6",
+      "sha256": "5035888f8b292cd78475a17c4524fb26ecbf4a5b8223cdd5f0d46b6fc9dfd16e",
+      "bytes": 152310,
       "caption": "Парусник отмечен галочкой. Планшет с буквой, цифрой и стрелкой отмечен красным крестом."
     },
     {
@@ -130,9 +130,9 @@
       "file": "score.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "c0380e4452920695ac287c0b2a66dcebe7e03bfb8a134bad758c8140c7148294",
-      "sha256": "c96b4bb4815828749530429ca8cce975efd4c6a97e2ba68197ab7785fde9bf2d",
-      "bytes": 387244,
+      "sourceSha256": "a00d38469d10a55377e9d76f3c0660af6c173350d179ad12cc032468440b5d43",
+      "sha256": "23cf0cb200f1329d2caa2850bf09ba55b125564c41839588509c3228509cbf86",
+      "bytes": 336628,
       "caption": "В примере один художник показал рисунок, и отгадывающий угадал его. Они получают по одному очку."
     },
     {
@@ -140,9 +140,9 @@
       "file": "next.png",
       "width": 1536,
       "height": 1024,
-      "sourceSha256": "5665773a438a98e5e8cb358a58d427a20ddeaf895321648d8be6a9ab2ce81c40",
-      "sha256": "83aecaa6ead9c571253d71f011cb50768fccc2fb2709bd6a68a9d59d6340e2f7",
-      "bytes": 440640,
+      "sourceSha256": "06eb3ca9c46cb4dcb2841e1130d0228a71d8eefeeaa616a555ea15288076d77f",
+      "sha256": "cbf045a6c5e06aa8694fc0ecf0365ae0f72be6d882946fdd038947b7f32bd3d6",
+      "bytes": 270680,
       "caption": "После раунда художник стирает парусник с планшета."
     }
   ],
@@ -160,5 +160,5 @@
     "https://zvezda.org.ru/upload/iblock/e8d/grvufay2bxdrafv1jy0fv77eiewtren2/8890_Karakuli_Rules_148x210.pdf",
     "https://zvezda.org.ru/catalog/nastolnye_igry/dlya_kompanii/skorostnye_karakuli/"
   ],
-  "previewAudit": "PREVIEW_PASS_WITH_COVER_METHOD_NOTE"
+  "previewAudit": "PASS"
 }
