@@ -781,6 +781,12 @@ body:has(.setup-screen.tight) .topbar{display:none}
 .end-table-chips .chip{min-height:36px;padding:6px 12px;font-size:14px;text-align:left;line-height:1.25}
 .end-table-chips .chip span{min-width:0;overflow-wrap:anywhere}
 .end-table-chips .chip b{flex:none;font-weight:700;color:var(--accent)}
+/* a row of picked cards in the score pad (Ticket to Ride: the tickets) */
+.end-picks{display:flex;flex-direction:column;gap:6px;padding:6px 0}
+.end-picked,.end-pick-values{gap:6px}
+.end-picked .chip,.end-pick-values .chip{min-height:34px;padding:4px 10px;font-size:15px;font-variant-numeric:tabular-nums}
+.end-picked .chip{border-color:var(--accent);background:var(--accent-soft)}
+.end-picked .chip span{margin-left:4px;color:var(--muted)}
 .end-pts{min-width:36px;text-align:right;font-weight:700;color:var(--good)}
 .end-tick{min-height:44px}
 .end-check{width:26px;height:26px;margin:0 33px;accent-color:var(--accent)}

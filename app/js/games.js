@@ -536,11 +536,15 @@
   const intOrNull = v => (v === "" || v === null || v === undefined || v === false ? null : v === true ? 1 : Number(v));
   // a row of a card on the table (x.table, Саграда: a public objective) — only when that card is marked in ctx.table
   BH.endExtra = (g, ctx) => ((g.endScore && g.endScore.extra) || []).filter(x => (!x.when || !ctx || x.when(ctx)) && (!x.table || !ctx || (ctx.table || []).includes(x.table)));
-  // how many cells a player fills in: the cards and the numbers (a tick is not a cell — it may stay empty)
-  BH.endCells = (g, ctx) => (g.endScore ? g.endScore.rows + BH.endExtra(g, ctx).filter(x => !x.check).length : 0);
+  // a row of cards picked one by one (x.picks, Ticket to Ride: the points of each destination ticket) — a list of numbers;
+  // it brings their sum (minus: taken away), and in a tie its count may compare (x.tieCount: the most tickets complete)
+  BH.endPicked = (x, d) => (Array.isArray(d && d[x.id]) ? d[x.id].map(Number).filter(Number.isFinite) : []);
+  // how many cells a player fills in: the cards and the numbers (a tick or a list of picks is not a cell — it may stay empty)
+  BH.endCells = (g, ctx) => (g.endScore ? g.endScore.rows + BH.endExtra(g, ctx).filter(x => !x.check && !x.picks).length : 0);
   // what a row brings: the number typed, or the game's rule applied to it
   BH.endRowPoints = (g, x, d) => {
     const get = id => { const n = intOrNull(d && d[id]); return Number.isFinite(n) ? n : 0; };
+    if (x.picks) { const sum = BH.endPicked(x, d).reduce((a, b) => a + b, 0); return x.minus ? -sum : sum; }
     const v = get(x.id);
     // a row for information only (Саграда alone: the points of the Old Master) brings nothing to the total
     if (x.info) return 0;
@@ -558,7 +562,7 @@
     (d.cards || []).slice(0, e.rows).forEach((v, i) => { if (bad(v, 0, e.max)) out.push(`${e.rowLabel(i + 1)} — целое число от 0 до ${e.max}`); });
     for (const x of BH.endExtra(g, ctx)) {
       const lo = x.min !== undefined ? x.min : 0, hi = x.max !== undefined ? x.max : e.max;
-      if (!x.check && bad(d[x.id], lo, hi)) out.push(`${x.label} — целое число от ${lo} до ${hi}`);
+      if (!x.check && !x.picks && bad(d[x.id], lo, hi)) out.push(`${x.label} — целое число от ${lo} до ${hi}`);
     }
     const t = intOrNull(d.tie);
     const tmin = o && o.partial ? (e.tie && e.tie.partialMin !== undefined ? e.tie.partialMin : 1) : e.tie && e.tie.min, tmax = e.tie && (o && o.partial && e.tie.partialMax ? e.tie.partialMax : e.tie.max);
@@ -567,7 +571,7 @@
   };
   BH.endFilled = (g, d, ctx) => {
     const e = g.endScore; if (!e || !d) return 0;
-    return (d.cards || []).slice(0, e.rows).concat(BH.endExtra(g, ctx).filter(x => !x.check).map(x => d[x.id])).filter(v => intOrNull(v) !== null).length;
+    return (d.cards || []).slice(0, e.rows).concat(BH.endExtra(g, ctx).filter(x => !x.check && !x.picks).map(x => d[x.id])).filter(v => intOrNull(v) !== null).length;
   };
   // who won: the most fame; equal fame — the tie-breaker: the lowest value (Faraway: the lowest card number), or the highest
   // with tie.high (Iki: the most firefighting power). tieOpen: the players still tied for lack of the value, so the app can
@@ -593,7 +597,8 @@
       let decidedBy = null;
       for (const rid of e.tieRows) {
         const x = BH.endExtra(g, ctx).find(r => r.id === rid); if (!x) continue;
-        const v = id => BH.endRowPoints(g, x, sheets[id]), m = Math.max(...top.map(v));
+        // a row for information only (Ticket to Ride: how many routes are complete) compares the number typed
+        const v = id => (x.tieCount && x.picks ? BH.endPicked(x, sheets[id]).length : x.info ? Number(intOrNull(sheets[id] && sheets[id][rid])) || 0 : BH.endRowPoints(g, x, sheets[id])), m = Math.max(...top.map(v));
         top = top.filter(id => v(id) === m);
         if (top.length === 1) { decidedBy = rid; break; }
       }

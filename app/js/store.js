@@ -133,7 +133,8 @@
           for (const id of pl) {
             const d = x.finalDetail[id]; if (!isObj(d)) continue;
             const o = { cards: arr(d.cards).slice(0, 20).map(n) };
-            for (const [k, v] of Object.entries(d)) if (k !== "cards" && ID.test(k)) o[k] = n(v);
+            // a list of picked cards (Ticket to Ride: the points of each ticket) stays a list of numbers
+            for (const [k, v] of Object.entries(d)) if (k !== "cards" && ID.test(k)) o[k] = Array.isArray(v) ? v.map(n).filter(x => x !== null).slice(0, 60) : n(v);
             f[id] = o;
           }
           return Object.keys(f).length ? f : undefined;

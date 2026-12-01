@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js", "games/ttreurope.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -3137,6 +3137,82 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.match(sw, /"games\/zoollywood\.js"/); assert.match(fs.readFileSync(path.join(__dirname, "../app/index.html"), "utf8"), /games\/zoollywood\.js/);
   });
   console.log(`zoollywood: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+{
+  // «Ticket to Ride: Европа» («Мир Хобби», rules 2.0): docs/rules-check.md, section «Ticket to Ride: Европа»; pages 1–4
+  const G = BH.game("ttreurope"), before = passed;
+  const ids = ["a", "b", "c", "d", "e"];
+  const sess = (n, first) => ({ gameId: "ttreurope", players: ids.slice(0, n), exp: [], opts: {}, rounds: [], setupDone: {}, first: first || null });
+  const words = s => BH.plainText(String(s)).split(/\s+/).filter(Boolean).length;
+  const sheet = o => Object.assign({ cards: [] }, o);
+  t("ttreurope p.2: 2–5 players, 8+; trains, stations, markers; 4 cards and 5 open; 1 long and 3 regular tickets, keep 2+", () => {
+    assert.strictEqual(G.players.min, 2); assert.strictEqual(G.players.max, 5); assert.strictEqual(G.age, "8+");
+    assert.strictEqual(BH.setupSteps(sess(3)).map(s => s.id).join(), "board,cards,aid,long,tickets,keep");
+    const txt = BH.setupSteps(sess(3)).map(s => BH.plainText(s.text)).join(" ");
+    assert.match(txt, /45 вагончиков, 3 станции/); assert.match(txt, /по 4/); assert.match(txt, /5 верхних карт/); assert.match(txt, /6 длинных/); assert.match(txt, /по 3/); assert.match(txt, /оставляет 2, 3 или все 4/);
+    for (const st of BH.setupSteps(sess(5))) assert.ok(words(st.text) <= 30, st.id);
+    assert.ok(BH.firstOf(G, sess(3)));
+  });
+  t("ttreurope pp.2–4: a turn is one of four actions; routes, double routes (one path for 2–3), ferries, tunnels, stations", () => {
+    assert.ok(BH.isEndScored(G)); assert.ok(G.rounds.turns);
+    const st = n => BH.stagesOf(G, BH.ctxOf(sess(n)), 0, 0);
+    assert.strictEqual(st(3).map(p => p.short).join(), "Ход,Перегон,Туннель,Цели");
+    const all = n => st(n).map(p => BH.plainText(p.steps.join(" "))).join(" | ");
+    assert.match(all(3), /одно: возьми карты, пройди перегон, возьми маршруты или построй станцию/); assert.match(all(3), /вторую карту не берёшь/);
+    assert.match(all(3), /3 локомотива, сбрось все пять/); assert.match(all(3), /серый — любым одним цветом/);
+    assert.match(all(3), /проходят только один путь/); assert.ok(!/проходят только один путь/.test(all(4)), "4–5 players: both paths of a double route");
+    assert.match(all(3), /открой 3 верхние карты колоды/); assert.match(all(3), /оставь хотя бы 1/); assert.match(all(3), /Первая станция стоит 1 карту, вторая — 2, третья — 3 карты одного цвета/);
+    for (const n of [2, 3, 4, 5]) for (const p of st(n)) { assert.ok(p.steps.length <= 4); for (const l of p.steps) assert.ok(words(l) <= 16, l); }
+    assert.ok(!/(^|[^а-яё])(взял|прошёл|построил|доплатил)([^а-яё]|$)/i.test(all(3)), "neutral, without -л");
+    assert.match(BH.plainText(G.endScore.end.join(" ")), /2 вагончика или меньше/);
+  });
+  t("ttreurope p.4: the track, tickets + and −, 4 a station left, 10 for the European Express", () => {
+    const c = BH.ctxOf(sess(3));
+    assert.strictEqual(BH.endExtra(G, c).map(x => x.id).join(), "track,done,failed,stations,express");
+    assert.strictEqual(BH.endTotal(G, sheet({ track: 82, done: [8, 20], failed: [8], stations: 1, express: 1 }), c), 82 + 28 - 8 + 4 + 10, "the example of the diagram: 116");
+    assert.strictEqual(BH.endTotal(G, sheet({ track: 50, failed: [21], stations: 3 }), c), 50 - 21 + 12);
+    assert.strictEqual(BH.endCells(G, c), 2, "the track and the stations are typed; the tickets are tapped");
+    const st2 = BH._normalize({ players: [{ id: "a", name: "Аня" }], sessions: [Object.assign(sess(1), { id: "tt1", players: ["a"], status: "finished", finalDetail: { a: { cards: [], done: [8, 20], failed: [] } } })] });
+    assert.strictEqual(JSON.stringify(st2.sessions[0].finalDetail.a.done), "[8,20]", "the list of tickets survives the storage");
+    assert.ok(BH.endProblems(G, sheet({ stations: 4 }), {}, c).length, "only 3 stations");
+  });
+  t("ttreurope p.4: equal points — more tickets complete, then fewer stations built, then the European Express", () => {
+    const s = sess(3), c = BH.ctxOf(s), w = sh => BH.endWinners(G, s.players, sh, c);
+    // a: 40 + 4 tickets (5 each) = 60; b: 40 + 2 tickets (10 each) = 60 — a has more tickets complete
+    let r = w({ a: sheet({ track: 40, done: [5, 5, 5, 5] }), b: sheet({ track: 40, done: [10, 10] }), c: sheet({ track: 10 }) });
+    assert.strictEqual(r.totals.a, 60); assert.strictEqual(r.totals.b, 60); assert.strictEqual(r.winners.join(), "a"); assert.strictEqual(r.decidedBy, "done");
+    // the same tickets; b kept 2 stations (8), a kept 1 (4) and has 4 more on the track
+    r = w({ a: sheet({ track: 64, done: [1, 1, 1], stations: 1 }), b: sheet({ track: 60, done: [1, 1, 1], stations: 2 }), c: sheet({}) });
+    assert.strictEqual(r.totals.a, 71); assert.strictEqual(r.totals.b, 71); assert.strictEqual(r.winners.join(), "b"); assert.strictEqual(r.decidedBy, "stations");
+    r = w({ a: sheet({ track: 50, done: [3], stations: 1, express: 1 }), b: sheet({ track: 60, done: [3], stations: 1 }), c: sheet({}) });
+    assert.strictEqual(r.winners.join(), "a"); assert.strictEqual(r.decidedBy, "express");
+    r = w({ a: sheet({ track: 60, done: [3] }), b: sheet({ track: 60, done: [3] }), c: sheet({}) });
+    assert.strictEqual(r.winners.join(), "a,b"); assert.ok(r.shared);
+    const done = Object.assign(sess(3), { status: "finished", winners: ["b"], final: { a: 71, b: 71, c: 0 },
+      finalDetail: { a: { cards: [], track: 64, done: [1, 1, 1], stations: 1 }, b: { cards: [], track: 60, done: [1, 1, 1], stations: 2 }, c: { cards: [] } } });
+    assert.strictEqual(BH.standings(done).map(x => x.id + x.place).join(), "b1,a2,c3");
+    assert.match(String((G.finishNote(done) || {}).text || ""), /станций построено меньше/);
+  });
+  t("ttreurope: rules, groups, questions refer to real sections; pages 2–4", () => {
+    const rid = new Set(G.rules.map(r => r.id));
+    for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(rid.has(id), "group " + id);
+    for (const gr of G.faqGroups) for (const id of gr.refs) assert.ok(rid.has(id), "faq group " + id);
+    for (const f of G.faq) { assert.ok(rid.has(f.ref), "faq ref " + f.ref); if (f.src) assert.ok(BH.FAQ_SRC[f.src], f.src); }
+    assert.ok(G.rules.every(r => r.page >= 2 && r.page <= 4));
+    const grouped = G.ruleGroups.flatMap(gr => gr.ids); for (const id of rid) assert.strictEqual(grouped.filter(x => x === id).length, 1, "rule in one group: " + id);
+    assert.ok(BH.searchRules(G, "туннель доплатить").length > 0);
+  });
+  t("ttreurope: every picture is in the repository and in the offline cache", () => {
+    const html = [G.cover, ...BH.setupSteps(sess(3)).map(s => s.art), ...BH.stagesOf(G, BH.ctxOf(sess(3)), 0, 0).map(p => p.art || ""), G.rounds.art,
+      ...G.rules.map(r => r.art || ""), ...Object.values(G.terms).map(tm => tm.art || "")].join("");
+    const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+    assert.strictEqual(srcs.length, 12);
+    const list = (sw.match(/const TTREUROPE_ART = \[([^\]]*)\]/) || [])[1] || "";
+    for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
+      assert.ok(src.includes("covers/") ? sw.includes(`"ttreurope"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
+    assert.match(sw, /"games\/ttreurope\.js"/); assert.match(fs.readFileSync(path.join(__dirname, "../app/index.html"), "utf8"), /games\/ttreurope\.js/);
+  });
+  console.log(`ttreurope: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   // the statistics charts (js/charts.js): the numbers behind the pictures
