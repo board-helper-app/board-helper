@@ -1,6 +1,6 @@
 // Offline cache for the phone version: the app's own files only.
 // Service workers run only over HTTPS (or on localhost), so offline mode needs the app hosted on HTTPS.
-const CACHE = "nastolki-v164";
+const CACHE = "nastolki-v166";
 const FONTS = ["onest-cyrillic-400", "onest-latin-400", "onest-cyrillic-500", "onest-latin-500", "onest-cyrillic-600", "onest-latin-600",
   "onest-cyrillic-700", "onest-latin-700", "unbounded-cyrillic-600", "unbounded-latin-600", "unbounded-cyrillic-700", "unbounded-latin-700"]
   .map(f => `fonts/${f}-normal.woff2`);
@@ -24,7 +24,7 @@ const KOROVA_ART = ["shuffle","deal","setup-rows","reveal","rows","sixth","lowes
 const CARCASSONNE_ART = ["start","meeples","place","roles","road","city","cloister","majority","fields","final","river","abbot","inns","big","goods","builder","pig","flyer","messenger","ferry","gold","magic","robbers","circles"].map(name => `games/carcassonne-art/${name}.webp`);
 const COFFEERUSH_ART = ["setup","first","board","move","hurry","cups","order","seasonal","neworders","shift","cafe","upgrades","score","duo"].map(name => `games/coffeerush-art/${name}.webp`);
 const MARRAKECH_ART = ["setup","turn","move","pay","place","cover","score","duo"].map(name => `games/marrakech-art/${name}.webp`);
-const AZUL_ART = ["setup","take","pattern","floor","wall","points","bonus","grey"].map(name => `games/azul-art/${name}.webp`);
+const AZUL_ART = ["board","factories","bag","center","setup","take","pattern","floor","wall","points","bonus","grey"].map(name => `games/azul-art/${name}.webp`);
 const SLYWOLF_ART = ["code","sheep","wolves","track","bag","feel","chain","translator","notebook","circle","end"].map(name => `games/slywolf-art/${name}.webp`);
 const TTREUROPE_ART = ["setup","tickets","cards","route","points","double","ferry","tunnel","station","express","score"].map(name => `games/ttreurope-art/${name}.webp`);
 const ZOOLLYWOOD_ART = ["board","sets","scene","deck","landing","hatch","move","rival","wrap","obstacles","seagull","emperor","nest","storm","tent","team","win"].map(name => `games/zoollywood-art/${name}.webp`);
