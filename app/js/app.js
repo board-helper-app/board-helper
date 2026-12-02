@@ -2163,7 +2163,7 @@
       <div class="sheet-head"><div class="sheet-t"><h2 id="sheet-h">${sheet.index !== null ? "Исправить раунд " + (idx + 1) : "Раунд " + (idx + 1)}</h2>${leader ? `<span class="mi accent">${BH.avatar(leader, "xs")}<span>${esc((g.rounds.leaderLabel || "Начинает") + ": " + leader.name)}</span></span>` : ""}</div>
         <div class="row" style="gap:4px">${sheet.index !== null ? `<button class="icon-btn danger-ic" data-act="delete-round" aria-label="Удалить раунд" title="Удалить раунд">${I.trash}</button>` : ""}<button class="icon-btn" data-act="close-sheet" aria-label="Закрыть">${I.x}</button></div></div>
       <div class="sheet-body">
-        <p class="small muted">Посчитайте диски каждой стороны в центре и кольцах. Или впишите очки справа.</p>
+        <p class="small muted">${esc(Z.hint || "Посчитайте диски каждой стороны в центре и кольцах. Или впишите очки справа.")}</p>
         ${body}
       </div>
       <div class="sheet-foot side-foot">
@@ -3621,7 +3621,7 @@
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
   /* ---------- start ---------- */
-  BH.version = "0.77.3";
+  BH.version = "0.77.4";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();
