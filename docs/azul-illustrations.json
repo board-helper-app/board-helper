@@ -1,0 +1,163 @@
+{
+  "version": "0.78.0",
+  "approved": "2026-12-03",
+  "sourceDirectory": "sources/azul-approved-20261203",
+  "outputDirectory": "app/games/azul-art",
+  "quality": 92,
+  "scenes": [
+    {
+      "key": "board",
+      "file": "board.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "265fed634f322349b84cc3956bac81366517aa104da6a4f23bd12263ec4d5527",
+      "sha256": "bf26d2cc76f359d7e714e4a3bc5aa9c44dccf3ec951bc32246037a0dc381f815",
+      "bytes": 502402,
+      "caption": "Чёрная фишка очков стоит на начальной клетке счётчика. Стрелка с нулём указывает на фишку."
+    },
+    {
+      "key": "factories",
+      "file": "factories.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "8431f6648fd147b09e4c550f19d742221404b4c8c9f4c06323dc1c7dac34fb76",
+      "sha256": "7e0f36b4d650d9947274cd8d99af5ef4db8370f5dc05d63e5012fc7e7faac0c9",
+      "bytes": 592730,
+      "caption": "Количество складов зависит от числа игроков. Для двух игроков нужно пять дисков, для трёх — семь, для четырёх — девять."
+    },
+    {
+      "key": "bag",
+      "file": "bag.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "206ca4ff3881d4a76e4e7fd1a30e9b8ee37b716a08b7dc09d0344cb51fd29e64",
+      "sha256": "da4e3f4ed3e4054487a27dd00f18a6c3fe292167ad26cf746f199ac60307fae5",
+      "bytes": 595860,
+      "caption": "У мешка показано по одной плитке каждого из пяти цветов. По двадцать плиток каждого цвета дают сто плиток."
+    },
+    {
+      "key": "setup",
+      "file": "setup.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "56ee72645f73ff99230ef7aafbfe6e511eb68e3e172b846d325352a25abe5c7a",
+      "sha256": "727c2a1caeba350f887fd6ac6c50af5fb50681a5df5c2e8053b217efcae8bfd3",
+      "bytes": 606828,
+      "caption": "На круглом складе лежат четыре плитки из мешка."
+    },
+    {
+      "key": "take",
+      "file": "take.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "a8d6a433bd7a30a67724a6a119a3b86d442ec705690297299e9a106e85a87338",
+      "sha256": "327173ff54ac7a348877a3eabf9b3e8c1525422d18e84fac0428ee9fe8c9fbea",
+      "bytes": 501898,
+      "caption": "Рука берёт со склада обе красные плитки. Оставшиеся синяя и жёлтая переходят в центр стола."
+    },
+    {
+      "key": "center",
+      "file": "center.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "0c099250128a2aa05ffb66d81fccb8d091553c0ca7640dd3cd030a5ead9b3c88",
+      "sha256": "7dcfe1884e82ccdac418ecf4b7e030f12aa90b620f6176742a9fba80ce028d55",
+      "bytes": 370324,
+      "caption": "В центре стола лежат жетон первого игрока с цифрой 1 и две красные плитки."
+    },
+    {
+      "key": "pattern",
+      "file": "pattern.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "5f2378ea4e7c45dd1380acc4e3deb42914b4914bb171dc8a3121d99498bd2948",
+      "sha256": "55200d6117f20e06322e78d65bf546941d7147c66f63e7378d712ea9fd517ed3",
+      "bytes": 527572,
+      "caption": "Пять линий узора длиной от одной до пяти клеток. В третьей линии две красные плитки занимают правые клетки, левая свободна."
+    },
+    {
+      "key": "floor",
+      "file": "floor.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "a5dc4d3f7f2c489d1d659f864f24f85523d1d626ec7d7c45a1c8e0439a0198d9",
+      "sha256": "965e42b2565bf8cd20b55e9f0a59a050bab62a78f91904654919c113d23e391d",
+      "bytes": 607608,
+      "caption": "На первых двух клетках пола лежат жетон первого игрока и красная плитка. За них вычитают по одному очку. Штрафы всех семи клеток слева направо — 1, 1, 2, 2, 2, 3 и 3."
+    },
+    {
+      "key": "wall",
+      "file": "wall.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "9d6dbbfb6891cf6d92caac1ef46c29e9d47200c5b5d33183e126912056683690",
+      "sha256": "b06fae3a1762ca6ed093bc26ec06db8795d1b167673bf558b6193305d1928aa5",
+      "bytes": 502686,
+      "caption": "Во второй линии узора две красные плитки. Правая переходит в четвёртую клетку второго ряда стены, другая отправляется в крышку коробки."
+    },
+    {
+      "key": "points",
+      "file": "points.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "76e1bfffe0726c2aff51a87c7354b2ffd90f5226c3bcabbcddfc4979fd0b461a",
+      "sha256": "4458954f8a95fc6fbd3e5519aa03dcd42c5194ef732fd57faa1531ffb9a36da1",
+      "bytes": 508062,
+      "caption": "Одиночная плитка даёт одно очко, три в ряд — три. Через новую синюю плитку проходят цепочки длиной четыре и три. Вместе они дают семь очков."
+    },
+    {
+      "key": "bonus",
+      "file": "bonus.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "b5000736bdf6c23b7a447f53fd2caeb8f2990717793ae3b0afea49343f7d593a",
+      "sha256": "d1739fb55fbd8249e567c392ae23a853ddca2746d2cc740f49c45adabda94800",
+      "bytes": 513350,
+      "caption": "Три примера итоговых бонусов. Полный горизонтальный ряд приносит два очка, столбец — семь, пять плиток одного цвета — десять."
+    },
+    {
+      "key": "grey",
+      "file": "grey.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "89da13e8fbb6eabf6b73a948e1a682d24d10c040eb5dedf9f59219715eba7089",
+      "sha256": "919227ba557d8b31c865a80a6cef66190fcf3a3df292489c6bf1dbc800c5c631",
+      "bytes": 354968,
+      "caption": "На серой стене во втором столбце уже есть синяя плитка. В четвёртом ряду синюю можно положить на любую клетку, кроме второй."
+    }
+  ],
+  "references": [
+    "https://zvezda.org.ru/catalog/nastolnye_igry/logicheskie_igry/azul/"
+  ],
+  "previewAudit": "PASS",
+  "cover": {
+    "file": "cover.png",
+    "width": 600,
+    "height": 600,
+    "sourceSha256": "f8088c095d97bc74b50feb62f33131da6794b6f46c3ffdc127e1ddc188424240",
+    "sha256": "7dc1de7468b475cbb59e6364211ef10c074ad6dc3e6c862917f6ea16cb6d61d9",
+    "bytes": 154746,
+    "output": "app/games/covers/azul.webp",
+    "quality": 95,
+    "original": "https://zvezda.org.ru/upload/iblock/9fb/Ru_Azul_L_JPG.jpg",
+    "originalSha256": "c65d2756e8c66d834809d8d25bd5bf2fafeeed7bb0feddddea80901b5632efbf",
+    "frontCorners": [
+      [
+        129,
+        122
+      ],
+      [
+        757,
+        55
+      ],
+      [
+        744,
+        669
+      ],
+      [
+        141,
+        781
+      ]
+    ]
+  }
+}
