@@ -3466,19 +3466,23 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.strictEqual(G.players.min, 2); assert.strictEqual(G.players.max, 4);
     assert.strictEqual(BH.setupSteps(sess(3)).map(s => s.id).join(), "boards,factories,bag,fill");
     assert.strictEqual(G.first.at, "fill");
-    assert.match(txt(sess(2)), /5 складов/); assert.match(txt(sess(3)), /7 складов/); assert.match(txt(sess(4)), /9 складов/);
+    assert.match(txt(sess(2)), /5 дисков складов/); assert.match(txt(sess(3)), /7 дисков складов/); assert.match(txt(sess(4)), /9 дисков складов/);
+    assert.match(txt(sess(3)), /уберите в коробку/); assert.doesNotMatch(txt(sess(4)), /уберите в коробку/, "all boards and factories are used with 4 players");
     assert.match(txt(sess(3)), /100 плиток — по 20/); assert.match(txt(sess(3)), /по 4 плитки/);
     assert.match(txt(sess(3)), /цветной стеной/); assert.match(txt(sess(3, { grey: true })), /серой стеной/);
+    assert.match(BH.setupSteps(sess(3, { grey: true }))[0].art, /grey\.webp/);
     for (const n of [2, 3, 4]) for (const st of BH.setupSteps(sess(n))) assert.ok(words(typeof st.text === "function" ? st.text(BH.ctxOf(sess(n))) : st.text) <= 30, st.id);
   });
   t("azul pp.3–6: a round — take, pattern line, wall tiling, next round; the grey wall changes the tiling", () => {
     assert.ok(BH.isEndScored(G)); assert.ok(G.rounds.turns);
+    assert.strictEqual(G.rounds.tab, "Раунд"); assert.strictEqual(G.rounds.title, "Как идёт раунд");
     const st = o => BH.stagesOf(G, BH.ctxOf(sess(3, o)), 0, 0);
     assert.strictEqual(st().map(p => p.short).join(), "Взять,Узор,Стена,Раунд");
     const flat = o => st(o).map(p => BH.plainText(p.steps.join(" "))).join(" | ");
-    assert.match(flat(), /все плитки одного цвета с одного склада/); assert.match(flat(), /справа налево/); assert.match(flat(), /слева направо/);
+    assert.match(flat(), /все плитки одного цвета со склада/); assert.match(flat(), /справа налево/); assert.match(flat(), /слева направо/);
     assert.match(flat(), /клетку её цвета/); assert.match(flat(), /не ниже 0/); assert.match(flat(), /полный горизонтальный ряд/);
-    assert.match(flat({ grey: true }), /в столбец без этого цвета/); assert.match(flat({ grey: true }), /переложи все плитки этой линии на пол/); assert.match(flat(), /тот же ряд стены/);
+    assert.match(flat({ grey: true }), /на любую клетку ряда стены/); assert.match(flat({ grey: true }), /без повтора в столбце/); assert.match(flat({ grey: true }), /переложи все плитки этой линии на линию пола/); assert.match(flat(), /тот же ряд стены/);
+    assert.match(st({ grey: true })[2].art, /grey\.webp/);
     { const g3 = st({ grey: true })[2].steps.map(BH.plainText); assert.ok(g3.findIndex(l => /переложи/.test(l)) < g3.findIndex(l => /штрафы/.test(l)), "the grey special case before the floor penalty (p. 6)"); }
     for (const o of [{}, { grey: true }]) for (const p of st(o)) { assert.ok(p.steps.length <= 4, p.title); for (const l of p.steps) assert.ok(words(l) <= 16, l); }
   });
