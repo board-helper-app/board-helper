@@ -614,6 +614,7 @@
         <div class="pick-list" data-list="players">${pool.map(({ p, k }) => { const on = draft.players.includes(p.id); return `<button type="button" class="pick-row" data-act="toggle-player" data-id="${p.id}" data-name="${esc(p.name.toLowerCase())}" aria-pressed="${on}">
           <span class="pick-box" aria-hidden="true">${on ? I.check : ""}</span>${BH.avatar(p)}<span class="t"><b>${esc(p.name)}${p.id === meId ? ' <span class="badge accent">это вы</span>' : ""}</b>${meta([[IC.cards, k ? k + " " + BH.plural(k, "партия", "партии", "партий") : "партий пока нет", "Сыграно партий"]], "plain")}</span></button>`; }).join("")}</div>
         <form class="row" data-form="add-player" style="margin-top:4px"><input class="input" name="name" placeholder="Новый игрок" maxlength="40" aria-label="Имя нового игрока"><button class="btn" type="submit">Добавить</button></form>
+        ${g && g.playersHint ? `<div class="note info">${esc(g.playersHint)}</div>` : ""}
         ${g && cnt >= g.players.min && g.players.recommendedMin && cnt < g.players.recommendedMin ? `<div class="note info">${esc(g.playersNote || `По правилам в «${g.name}» играют от ${g.players.recommendedMin} ${BH.plural(g.players.recommendedMin, "игрока", "игроков", "игроков")}.`)}</div>` : ""}`;
     }
     const playersOk = !!g && !draftProblem();
@@ -3649,7 +3650,7 @@
   }
 
   /* ---------- start ---------- */
-  BH.version = "0.78.6";
+  BH.version = "0.79.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

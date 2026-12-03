@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js", "games/ttreurope.js", "games/slywolf.js", "games/carcassonne.js", "games/coffeerush.js", "games/marrakech.js", "games/azul.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js", "games/ttreurope.js", "games/slywolf.js", "games/carcassonne.js", "games/coffeerush.js", "games/marrakech.js", "games/azul.js", "games/readysetbet.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -3544,6 +3544,132 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     for (const id of BH.termsIn(all)) assert.ok(termIds.has(id), id);
   });
   console.log(`azul: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+{
+  const G = BH.game("readysetbet"), before = passed;
+  const sess = (n, opts = {}) => ({ gameId: "readysetbet", players: Array.from({ length: n }, (_, i) => "p" + i), exp: [], opts, rounds: [] });
+  const ctx = (n, o) => BH.ctxOf(sess(n, o));
+  const steps = (n, o) => BH.setupSteps(sess(n, o)), by = (n, id, o) => steps(n, o).find(s => s.id === id);
+  const txt = (n, id, o) => { const st = by(n, id, o); return st ? BH.plainText(typeof st.text === "function" ? st.text(ctx(n, o)) : st.text) : ""; };
+  const ph = (n, r, o) => BH.stagesOf(G, ctx(n, o), r, 4).map(p => p.title + ": " + p.steps.join(" ")).join(" | ");
+  const after = (n, r, o) => G.rounds.after(ctx(n, o), r, 4).join(" ");
+  const ids = (n, o) => [...BH.gameOptions(G, ctx(n, o)).map(o => o.id)];
+  t("readysetbet p.2, p.7: 4 races scored at the end in money; 2–9 players; the session lists those who bet", () => {
+    assert.ok(BH.isEndScored(G) && !BH.isRace(G) && !BH.isCoop(G)); assert.strictEqual(G.rounds.count, 4);
+    assert.strictEqual(G.players.min, 2); assert.strictEqual(G.players.max, 9);
+    assert.strictEqual(BH.endW(G).title, "Подсчёт денег"); assert.strictEqual(BH.roundW(G).one, "Забег");
+    assert.match(G.playersHint, /Дилер, который только проводит забеги, в партию не входит/);
+    assert.deepStrictEqual([...BH.stagesOf(G, ctx(4), 1, 4).map(s => s.short || s.title)], ["Забег", "Ставки", "Финиш", "Выплаты"]);
+    assert.deepStrictEqual([...BH.stagesOf(G, ctx(4), 1, 4).map(s => s.title)], ["Забег", "Ставки", "Конец забега", "Розыгрыш ставок"], "the book's names");
+  });
+  t("readysetbet p.8: the variants — the Dealer's bets (2–9; forced with nine: 8 colours), the changing Dealer and the app (2–8)", () => {
+    assert.deepStrictEqual(ids(4), ["dealer", "rotate", "app", "noprop", "noexotic", "novip"]);
+    assert.deepStrictEqual(ids(9), ["noprop", "noexotic", "novip"], "nine: the Dealer bets, nothing to choose");
+    assert.ok(!ids(4, { dealer: true }).includes("app") && !ids(4, { rotate: true }).includes("dealer"));
+    assert.ok(G.options.every(o => !o.default));
+    assert.ok(!G.first.when(ctx(4)) && G.first.when(ctx(9)) && G.first.when(ctx(4, { dealer: true })) && G.first.when(ctx(4, { rotate: true })));
+    assert.match(txt(4, "dealer", { dealer: true }), /6 жетонов дилерских ставок и 18 \$/);
+    assert.match(txt(9, "dealer"), /6 жетонов дилерских ставок и 18 \$/);
+    assert.ok(!/18 \$/.test(txt(4, "dealer", { rotate: true })), "the book gives $18 only to the Dealer of the Dealer's bets");
+    assert.match(txt(4, "dealer", { app: true }), /приложение Ready Set Bet/); assert.ok(!/2 кубика|лошадей/.test(txt(4, "dealer", { app: true })));
+    assert.match(ph(4, 1, { app: true }), /^Забег: Запусти забег в приложении/);
+    const appText = [1, 2, 3].map(r => ph(4, r, { app: true }) + " " + after(4, r, { app: true })).join(" ");
+    assert.ok(!/[Дд]илер (кричит|отмечает|возвращает|называет)/.test(appText), "with the app there is no Dealer: " + appText);
+    assert.match(appText, /красную линию|redline], ставить больше нельзя/); assert.match(appText, /Отметь 1-е, 2-е и 3-е места/);
+  });
+  t("readysetbet p.3: setup — the board and supply, 5 prop cards, 1 exotic card, the VIP deck, the Dealer with 2 dice and 9 horses, tokens 2, 3, 3, 4, 5", () => {
+    assert.deepStrictEqual([...steps(4).map(s => s.id)], ["board", "prop", "exotic", "dealer", "tokens"]);
+    assert.match(txt(4, "prop"), /Откройте 5 верхних карт/); assert.match(txt(4, "exotic"), /откройте 1 карту в ячейку «Первый забег»/); assert.match(txt(4, "exotic"), /VIP-карты/);
+    assert.match(txt(4, "dealer"), /2 кубика и 9 лошадей/); assert.match(txt(4, "tokens"), /5 жетонов ставок своего цвета: 2, 3, 3, 4 и 5/);
+    assert.match(txt(4, "board"), /6 жетонов победы, приза и показа/);
+    assert.deepStrictEqual([...steps(4, { noprop: true, noexotic: true, novip: true }).map(s => s.id)], ["board", "dealer", "tokens"], "simplified: without the cards");
+    assert.strictEqual(by(4, "exotic", { noexotic: true }).title, "VIP-карты");
+    assert.ok(!/экзотич/.test(txt(4, "exotic", { noexotic: true })));
+  });
+  t("readysetbet p.3, p.5: 7 or 8 betting without the Dealer return a «3»; 2 without the Dealer leave out the leftmost columns", () => {
+    const back = (n, o) => /убирает в коробку один жетон 3/.test(txt(n, "tokens", o));
+    assert.ok(!back(6) && back(7) && back(8)); assert.ok(back(9), "nine: 8 bet besides the Dealer");
+    assert.ok(!back(7, { dealer: true }) && back(8, { dealer: true }) && back(8, { rotate: true }));
+    const left = (n, o) => /крайние левые столбцы/.test(ph(n, 1, o));
+    assert.ok(left(2) && !left(3) && left(3, { dealer: true }));
+    assert.match(txt(4, "tokens", { dealer: true }), /кроме дилера/); assert.ok(!/кроме дилера/.test(txt(4, "tokens")));
+  });
+  t("readysetbet: texts are short with the default options and in every variant", () => {
+    const words = x => BH.plainText(String(x)).split(/\s+/).filter(w => w && w !== "—").length;
+    for (const n of [2, 4, 7, 8, 9]) for (const o of [{}, { dealer: true }, { rotate: true }, { app: true }, { novip: true }, { noexotic: true }]) {
+      for (const st of steps(n, o)) assert.ok(words(txt(n, st.id, o)) <= 30, `${n} ${JSON.stringify(o)} setup ${st.id}: ${words(txt(n, st.id, o))}`);
+      for (const r of [1, 2, 3, 4]) for (const stage of BH.stagesOf(G, ctx(n, o), r, 4)) {
+        assert.ok(stage.steps.length <= 4, `${n} ${JSON.stringify(o)} race ${r} ${stage.title}: ${stage.steps.length} lines`);
+        for (const line of stage.steps) assert.ok(words(line) <= 16, `${n} ${JSON.stringify(o)} «${BH.plainText(line)}»`);
+      }
+    }
+  });
+  t("readysetbet p.4: the race — 1 cell per sum, the bonus on twice in a row, «Ставки закрыты!» at 3 horses over the red line, the end at cell 15", () => {
+    const p = ph(4, 1);
+    assert.match(p, /«И — начали!»/); assert.match(p, /на \*1\* ячейку вправо/); assert.match(p, /\*2 раза подряд\*.*\+1, \+2 или \+3/);
+    assert.match(p, /\*3\* лошади пересекут \[красную линию\|redline\].*«Ставки закрыты!»/); assert.match(p, /ячейку \*15\*/);
+    assert.match(G.terms.bonus.text, /В 3-й раз подряд бонуса нет, в 4-й он снова есть/); assert.match(G.terms.bonus.text, /синие.*\*3\*.*оранжевые.*\*2\*.*красные.*\*1\*.*У лошади 7 бонуса нет/i);
+    assert.match(ph(4, 2), /«Глаза змеи!».*«Дюжина!»/); assert.ok(!/Глаза змеи/.test(ph(4, 2, { novip: true }) + ph(4, 1)), "the calls matter only for VIP cards, from race 2");
+    for (const o of [{ dealer: true }, { rotate: true }]) assert.match(ph(4, 3, o), /«Глаза змеи!»/, "the players have VIP cards in the Dealer's variants too");
+    assert.match(ph(4, 1, { dealer: true }), /^Забег: До старта дилер кладёт \*6\*/); assert.ok(!/До старта/.test(ph(4, 2, { dealer: true })));
+    for (const r of [1, 2, 3]) assert.match(after(4, r, { dealer: true }) + after(4, r, { rotate: true }), /Перед следующим забегом дилер кладёт \*6\*.*Перед следующим забегом/);
+  });
+  t("readysetbet p.5–6: free cells only, tokens stay; payouts — winnings first (token × multiplier), then the red circle; no debt; ties", () => {
+    const p = ph(4, 1);
+    assert.match(p, /\*свободную\* ячейку/); assert.match(p, /нельзя переложить или забрать/);
+    assert.match(p, /Сначала забери.*выигрыш.*одновременно.*Потом забери.*красного кружка/); assert.match(p, /умноженное на число у знака «x»/); assert.match(p, /в минус не уходят/);
+    assert.match(G.terms.tie.text, /делят \*2-е\* место, ставки на приз и показ всех этих лошадей играют, а ставки на показ лошадей за ними — нет/); assert.match(G.terms.tie.text, /\*3-е\* место, ставки на показ всех этих лошадей играют/);
+    assert.match(G.terms.color.text, /не меньше 4 лошадей/); assert.match(G.terms.prop.text, /При ничьей между ними ставка не играет/);
+    assert.match(G.terms.exotic.text, /один игрок кладёт на карту только 1 жетон/);
+  });
+  t("readysetbet p.7: after races 1–3 — new prop cards, a new exotic card, 2 VIP cards keep 1, horses back; the money after the 4th", () => {
+    for (const r of [1, 2, 3]) {
+      const a = after(4, r);
+      assert.match(a, /Сбросьте \*5\* \[карт условных ставок\|prop\]/); assert.match(a, /новую \[карту экзотической ставки\|exotic\]/);
+      assert.match(a, /по \*2\* \{vip\|VIP-карты\}: каждый оставляет одну лицом вверх, а вторую сбрасывает/); assert.match(a, /возвращает лошадей/);
+      assert.match(a, new RegExp(`«Конец забега ${r}»`));
+    }
+    assert.match(after(4, 4), /Каждый считает свои деньги/); assert.ok(!/VIP|лошадей/.test(after(4, 4)));
+    assert.ok(!/VIP/.test(after(4, 1, { novip: true })) && !/условных/.test(after(4, 1, { noprop: true })) && !/экзотич/.test(after(4, 1, { noexotic: true })));
+    assert.match(after(4, 1, { dealer: true }), /кроме дилера/); assert.ok(!/кроме дилера/.test(after(4, 1, { rotate: true })));
+  });
+  t("readysetbet p.8: the changing Dealer — stays or hands over, $3, $6, $9 before races 2, 3, 4, no VIP cards in that race", () => {
+    assert.match(after(4, 1, { rotate: true }), /остаться ли.*желающий.*сосед дилера слева/);
+    [[1, 3], [2, 6], [3, 9]].forEach(([r, d]) => assert.match(after(4, r, { rotate: true }), new RegExp(`берёт из запаса \\*${d} \\$\\*\\. Новый дилер в этом забеге не пользуется своими VIP-картами`)));
+    assert.ok(!/остаться ли/.test(after(4, 1) + after(4, 1, { dealer: true })));
+  });
+  t("readysetbet p.7: the money is written once — the most wins, equal money shares the win", () => {
+    const players = ["a", "b", "c"], sheet = v => ({ cards: [], money: v });
+    let r = BH.endWinners(G, players, { a: sheet("34"), b: sheet("151"), c: sheet("0") });
+    assert.deepStrictEqual([...r.winners], ["b"]);
+    r = BH.endWinners(G, players, { a: sheet("40"), b: sheet("40"), c: sheet("12") });
+    assert.deepStrictEqual([...r.winners], ["a", "b"]); assert.strictEqual(r.tieOpen.length, 0);
+    assert.match(G.scoring.tieNote, /делят победу/);
+  });
+  t("readysetbet: rules, groups, questions refer to real sections; every picture is in the repository and in the offline cache", () => {
+    const rids = new Set(G.rules.map(r => r.id));
+    for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(rids.has(id), "group " + id);
+    for (const gr of G.faqGroups) for (const id of gr.refs) assert.ok(rids.has(id), "faq group " + id);
+    for (const f of G.faq) { assert.ok(rids.has(f.ref), "faq ref " + f.ref); if (f.src) assert.ok(BH.FAQ_SRC[f.src], "faq src " + f.src); }
+    const grouped = new Set(G.ruleGroups.flatMap(gr => gr.ids)); for (const id of rids) assert.ok(grouped.has(id), "rule in a group: " + id);
+    assert.ok(G.rules.every(r => r.page >= 2 && r.page <= 8));
+    const stageArt = [ctx(2), ctx(4), ctx(4, { dealer: true }), ctx(9)].flatMap(c => [1, 2, 3, 4].flatMap(r => BH.stagesOf(G, c, r, 4).map(stage => stage.art)));
+    const html = [G.cover, ...stageArt, ...steps(4).map(s => s.art), ...G.rules.map(r => r.art || ""), ...Object.values(G.terms).map(x => x.art || "")].join("");
+    const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))].concat(Object.values(G.inlineIcons)), sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+    assert.strictEqual(srcs.length, 19);
+    for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src); assert.ok(sw.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
+  });
+  t("readysetbet: all texts are neutral — no «-л» forms", () => {
+    const os = [{}, { dealer: true }, { rotate: true }, { app: true }];
+    const texts = [2, 4, 9].flatMap(n => os.flatMap(o => [1, 2, 3, 4].flatMap(r => [ph(n, r, o), after(n, r, o)]).concat(steps(n, o).map(x => txt(n, x.id, o)))))
+      .concat(G.endScore.steps, G.first.hint, G.tagline, G.playersHint, G.first.hint, ...G.options.map(o => o.label), ...G.faq.map(f => f.q + " " + f.a), ...G.rules.map(r => r.body.replace(/<[^>]+>/g, " ")), ...Object.values(G.terms).map(x => x.text))
+      .join(" ").replace(/[Кк]то [а-яё]+/g, "");
+    const bad = texts.match(/[А-Яа-яё]+(?:ил|ыл|ал|ял|ёл|ел|ул|ла|ло)(?![А-Яа-яё])/g) || [];
+    // a horse, a sum, a digit, an arrow, a bet — not people; and nouns
+    const ok = /^(стол|стола|пол|сразу|было|правила?|чисел|числ[оа]|начало|сначала|выпала|выпало|финишировала|сыграла|была|пересекла|победила|заняла|указывала|пришла)$/i;
+    assert.strictEqual(JSON.stringify([...new Set(bad.filter(w => !ok.test(w)))]), JSON.stringify([]));
+  });
+  console.log(`readysetbet: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   const before = passed;
