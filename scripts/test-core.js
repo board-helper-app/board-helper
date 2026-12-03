@@ -1230,7 +1230,8 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.ok(BH.isRace(G));
     assert.strictEqual(BH.raceGoals(G, sess()).map(x => x.how).join(), "hq,medals");
     const end = G.scoring.end().join(" ");
-    assert.ok(/вражеском штабе/.test(end) && /Цель по наградам/.test(end) && /больше наград/.test(end) && /проиграл тот, кто закончил партию/.test(end));
+    assert.ok(/вражеский штаб\*, сразу побеждает/.test(end) && /цель по наградам\* у своего символа на поле, сразу побеждает/.test(end)
+      && /больше|большим числом наград/.test(end) && /проигрывает тот, из-за кого закончилась партия/.test(end));
     assert.ok(/проигрывает/.test(G.scoring.count.tieAsk) && /поровну/.test(G.scoring.count.tieDone));
     assert.strictEqual(G.scoring.count.how, "out"); assert.strictEqual(G.scoring.count.tie, "ender");
   });
@@ -1249,12 +1250,18 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.strictEqual(steps.map(x => x.id).join(), "terrain,medals,troops,first");
     assert.ok(/«Двор замка»/.test(text("terrain")) && /\*1\* фишку награды/.test(text("medals")));
     assert.ok(/\*24\* жетона/.test(text("troops")) && /Каждый убирает из своего запаса \*4\* случайных жетона в коробку, не глядя/.test(text("troops")), "each player puts 4 away");
-    assert.ok(/\*3\* воинов, второй — \*4\*/.test(text("first")) && /сброса/.test(text("first")));
+    assert.ok(/\*3\* воинов, второй берёт \*4\*/.test(text("first")) && /сброса/.test(text("first")));
+    const first = G.setup.find(x => x.id === "first").text;
+    assert.ok(!/особые базы/i.test(BH.plainText(first(cx()))) && /Особые базы в этой партии считайте обычными/.test(BH.plainText(first(cx("plain")))), "the first games: the special bases are plain");
   });
   t("toybattle: the turn — one action; 8 on the rack; strictly weaker; connected to your H.Q.; the troop's effect, then the base's", () => {
-    const rem = G.rounds.reminder(cx()).join(" ");
-    assert.ok(/\*одно\* из двух/.test(rem) && /\*8\*/.test(rem) && /\*слабее\*/.test(rem) && /\*твоего\* штаба/.test(rem) && /затем — эффект особой базы/.test(rem));
-    assert.ok(/обычные/.test(G.rounds.reminder(cx("plain")).join(" ")), "the first games: the special bases are plain");
+    const rem = BH.plainText(G.rounds.reminder(cx()).join(" ")), remPlain = BH.plainText(G.rounds.reminder(cx("plain")).join(" "));
+    assert.ok(/Выбери одно действие: возьми 2 воинов из запаса или выставь 1 воина/.test(rem) && /не больше 8 воинов/.test(rem) && /возьми только 1/.test(rem));
+    assert.ok(/противника слабее/.test(rem) && /от твоего штаба только через базы, занятые тобой/.test(rem) && /базу занимает только верхний воин/.test(rem));
+    assert.ok(/Примени эффект выставленного воина; если воин стоит на особой базе, затем примени её эффект/.test(rem) && /ход переходит к противнику/.test(rem));
+    assert.ok(/работают как обычные/.test(remPlain) && !/особой базе/.test(remPlain), "the first games: the special bases are plain");
+    // every word of the game is marked in the turn itself, with and without the effects of the special bases
+    for (const c of [cx(), cx("plain")]) assert.strictEqual([...new Set(BH.termsIn(G.rounds.reminder(c).join(" ")))].sort().join(), "connection,hq,region,special,stack");
   });
   t("toybattle: 8 troops (Кряква the joker, 1–7) and the special bases of 8 boards; without special bases — the troops only", () => {
     const troops = G.cards.filter(k => k.group === "Воины"), bases = G.cards.filter(k => k.group !== "Воины");
