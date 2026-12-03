@@ -973,6 +973,16 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.ok(G.rules.every(r => r.page >= 1 && r.page <= 4));
     const grouped = new Set(G.ruleGroups.flatMap(gr => gr.ids)); for (const id of ids) assert.ok(grouped.has(id), "rule in a group: " + id);
   });
+  t("goldfever p.3: after the fever the next player goes on; the two stones after an emerald follow the usual rules", () => {
+    const q = re => G.faq.find(f => re.test(f.q)), fever = q(/после «золотой лихорадки»/), two = q(/после изумруда среди двух камней/);
+    assert.ok(fever && fever.ref === "ruby" && /рубин/.test(fever.a));
+    assert.ok(two && two.ref === "emerald");
+    assert.ok(/включая вынутые вами до рубина/.test(G.rules.find(r => r.id === "ruby").body));
+    assert.ok(/[Ии]зумруд/.test(G.rules.find(r => r.id === "success").body), "the emerald may go to another bag after a success");
+    for (const c of [cx(3), cx(3, "goldOnly")]) assert.strictEqual(G.rounds.reminder(c).length, 4);
+    assert.ok(/лишние мешочки/.test(BH.setupSteps(sess(3, { goldOnly: true })).find(st => st.id === "bag").text), "fewer than five: the spare bags go to the box");
+    assert.ok(!/лишние/.test(BH.setupSteps(sess(5)).find(st => st.id === "bag").text), "five players use every bag");
+  });
   console.log(`goldfever: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
