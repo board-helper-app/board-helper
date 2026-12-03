@@ -1,6 +1,11 @@
 // Offline cache for the phone version: the app's own files only.
 // Service workers run only over HTTPS (or on localhost), so offline mode needs the app hosted on HTTPS.
-const CACHE = "nastolki-v171";
+// The app opens from the cache at once. A new version (a new CACHE name) is downloaded in the
+// background when the phone checks sw.js, and the page reloads into it (app.js, "controllerchange").
+// Code (scripts, styles, fonts) goes to the cache of the version; pictures go to one lasting cache,
+// and after an update only the pictures whose content changed are downloaded (art-sums.json,
+// made by scripts/art-sums.js when the site is published).
+const CACHE = "nastolki-v172";
 const FONTS = ["onest-cyrillic-400", "onest-latin-400", "onest-cyrillic-500", "onest-latin-500", "onest-cyrillic-600", "onest-latin-600",
   "onest-cyrillic-700", "onest-latin-700", "unbounded-cyrillic-600", "unbounded-latin-600", "unbounded-cyrillic-700", "unbounded-latin-700"]
   .map(f => `fonts/${f}-normal.woff2`);
@@ -46,6 +51,12 @@ const SHELL = [...SQUARE_COVERS, ...TACO_ART, ...FASTRACK_ART, ...IKI_ART, ...SP
   ...["board","teams","solo-8","solo-12","shot","hit","line","goal","round-points"].map(name => `games/crokinole-art/${name}.webp`),
   "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js", "games/ttreurope.js", "games/slywolf.js", "games/carcassonne.js", "games/coffeerush.js", "games/marrakech.js", "games/azul.js", "icons/boardhelper-192.png", "icons/boardhelper-512.png", "icons/boardhelper-maskable-512.png", "icons/boardhelper-apple-180.png"];
 
+const ART_CACHE = "nastolki-art";
+const isArt = url => url.endsWith(".webp");
+const CODE = SHELL.filter(url => !isArt(url)), ART = SHELL.filter(isArt);
+// the Pages workflow adds the commit to the name, so even a release with a forgotten CACHE bump is downloaded
+const VERSIONED = /^nastolki-v\d+(-[0-9a-f]+)?$/;
+
 // A temporary CDN failure should not cancel the rest of the offline download.
 async function fetchForOffline(url) {
   const request = new Request(url, { cache: "reload" });
@@ -65,18 +76,27 @@ async function fetchForOffline(url) {
   }
 }
 
+// runs job(item) for every item, a few at a time
+async function inParallel(items, job, width) {
+  let next = 0;
+  async function worker() { while (next < items.length) await job(items[next++]); }
+  await Promise.all(Array.from({ length: width }, worker));
+}
+
 async function installOffline() {
   const cache = await caches.open(CACHE);
-  let next = 0;
-  async function download() {
-    while (next < SHELL.length) {
-      const url = SHELL[next++];
-      await cache.put(url, await fetchForOffline(url));
+  // keep the previous active worker until all files have been verified and written to the new cache
+  await inParallel(CODE, async url => cache.put(url, await fetchForOffline(url)), 6);
+  // pictures of the caches of older versions move to the lasting cache, so they are not downloaded again;
+  // a phone short of space must still get the update: what did not move is downloaded later (syncArt)
+  try {
+    const art = await caches.open(ART_CACHE);
+    for (const key of await caches.keys()) {
+      if (!VERSIONED.test(key) || key === CACHE) continue;
+      const old = await caches.open(key);
+      for (const url of ART) if (!(await art.match(url))) { const r = await old.match(url); if (r) { await art.put(url, r); await old.delete(url); } }
     }
-  }
-  // Limit concurrent requests, and keep the previous active worker until all
-  // files have been verified and written to the new cache.
-  await Promise.all(Array.from({ length: 6 }, download));
+  } catch (e) {}
   await self.skipWaiting();
 }
 
@@ -84,28 +104,92 @@ self.addEventListener("install", e => {
   e.waitUntil(installOffline());
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => /^nastolki-v\d+$/.test(k) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => VERSIONED.test(k) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+
+// a stored picture carries the sum of its content: the same sum in art-sums.json means it has not changed
+const SUM = "X-Art-Sum";
+async function hex(buffer) {
+  return [...new Uint8Array(await crypto.subtle.digest("SHA-1", buffer))].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 12);
+}
+async function withSum(response, sum) {
+  const headers = new Headers(response.headers); headers.set(SUM, sum);
+  return new Response(await response.blob(), { status: response.status, statusText: response.statusText, headers });
+}
+async function sumOf(response) {
+  try { return await hex(await response.clone().arrayBuffer()); } catch (e) { return ""; }
+}
+// brings all pictures up to date, once per version; a run cut short goes on at the next opening
+async function syncArt() {
+  const art = await caches.open(ART_CACHE);
+  const done = await art.match("art-synced");
+  if (done && (await done.text()) === CACHE) return;
+  let sums;
+  try { const r = await fetch("art-sums.json", { cache: "no-store" }); if (!r.ok) return; sums = await r.json(); } catch (e) { return; }
+  let failed = 0, full = false;
+  await inParallel(ART, async url => {
+    if (full) return;
+    const sum = sums[url];
+    try {
+      const have = await art.match(url);
+      if (have) {
+        if (!sum || have.headers.get(SUM) === sum) return;
+        // moved from an older cache: no sum yet, so it is counted here instead of downloaded again
+        if (!have.headers.get(SUM) && (await sumOf(have)) === sum) { await art.put(url, await withSum(have, sum)); return; }
+      }
+      const fresh = await fetchForOffline(url);
+      // marked only if it is the picture of this version (not an old copy from the CDN), so a wrong one is retried;
+      // a browser that cannot count (no sum at all) keeps the picture unmarked instead of downloading it again and again
+      const got = sum ? await sumOf(fresh) : "";
+      if (sum && got && got !== sum) { failed++; if (!have) await art.put(url, fresh); return; }
+      await art.put(url, got ? await withSum(fresh, sum) : fresh);
+    } catch (e) { failed++; if (e && e.name === "QuotaExceededError") full = true; }
+  }, 4);
+  if (failed) return;
+  // pictures no longer in the app are let go
+  const keep = new Set(ART.map(url => new URL(url, self.location).href));
+  for (const request of await art.keys()) if (!keep.has(request.url)) await art.delete(request);
+  await art.put("art-synced", new Response(CACHE));
+}
+let artRun = null;
+self.addEventListener("message", e => {
+  // "Обновить" on the screen of a broken start (app.js): the code of this version is taken from the site again
+  if (e.data === "drop") { e.waitUntil(caches.delete(CACHE).then(() => { if (e.ports[0]) e.ports[0].postMessage(true); })); return; }
+  if (e.data !== "art") return;
+  if (!artRun) artRun = syncArt().catch(() => {}).finally(() => { artRun = null; });
+  e.waitUntil(artRun);
+});
+
+// a copy is written to the cache without waiting for it: a full storage must not cost the answer itself
+const keep = (cache, key, response) => { cache.put(key, response).catch(() => {}); };
+// the app's code: from the cache of this version, so it opens at once, all files of one version
+async function fromCode(request) {
+  const cache = await caches.open(CACHE);
+  const page = request.mode === "navigate";
+  const hit = await cache.match(request, { ignoreSearch: true }) || (page ? await cache.match("index.html") : null);
+  if (hit) return hit;
+  // not in the cache (e.g. "Обновить" cleared it): from the site, not an old copy of the browser, and kept for the next time
+  try {
+    const res = await fetch(request, { cache: "no-cache" });
+    if (res.ok && !res.redirected) keep(cache, page ? "index.html" : request, res.clone());
+    return res;
+  } catch (e) { return Response.error(); }
+}
+// a picture: from the lasting cache; one not stored yet is downloaded and kept
+async function fromArt(request) {
+  const art = await caches.open(ART_CACHE);
+  const hit = await art.match(request, { ignoreSearch: true });
+  if (hit) return hit;
+  try {
+    const res = await fetch(request);
+    if (res.ok) keep(art, request, res.clone());
+    return res;
+  } catch (e) { return Response.error(); }
+}
+
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== self.location.origin) return;
-  // network first so updates arrive at once; after 3 s on a weak connection the cached copy is used
-  // the app page itself may fall back to index.html; a script or a style never does (it would break the app)
-  const isPage = e.request.mode === "navigate";
-  e.respondWith(new Promise(resolve => {
-    let done = false;
-    const fromCache = () => caches.match(e.request).then(r => r || (isPage ? caches.match("index.html") : null));
-    // slow network: after 3 s use the cached copy of this exact file, if there is one; otherwise keep waiting
-    const timer = setTimeout(() => caches.match(e.request).then(r => { if (r && !done) { done = true; resolve(r); } }), 3000);
-    // "no-cache": always ask the server, so a new version shows on the next opening, not 10 minutes later
-    fetch(e.request, { cache: "no-cache" }).then(res => {
-      if (res.ok) {
-        const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy));
-        if (!done) { done = true; clearTimeout(timer); resolve(res); }
-        return;
-      }
-      // a server error (e.g. 503 while GitHub Pages publishes an update): keep the cached copy
-      caches.match(e.request).then(r => { if (!done) { done = true; clearTimeout(timer); resolve(r || res); } });
-    }).catch(() => fromCache().then(r => { if (!done) { done = true; clearTimeout(timer); resolve(r || Response.error()); } }));
-  }));
+  if (url.pathname.endsWith("/art-sums.json")) return;
+  e.respondWith(isArt(url.pathname) ? fromArt(e.request) : fromCode(e.request));
 });

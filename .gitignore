@@ -4,3 +4,5 @@ dist/
 .claude/
 # rulebooks and other copyrighted sources: kept locally, never published
 sources/
+# made by scripts/art-sums.js when the site is published
+app/art-sums.json

@@ -20,6 +20,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # content sums of the pictures: after an update phones download only the changed ones (app/sw.js)
+      - run: node scripts/art-sums.js
+      # every publication is a new version for the phones, even if the CACHE bump in sw.js was forgotten
+      - run: |
+          sed -i -E "s/^const CACHE = \"nastolki-v([0-9]+)\";/const CACHE = \"nastolki-v\1-${GITHUB_SHA::7}\";/" app/sw.js
+          grep -q "nastolki-v[0-9]*-" app/sw.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: app

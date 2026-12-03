@@ -13,7 +13,16 @@
     if (missing.length) {
       const m = document.getElementById("main");
       if (m) m.innerHTML = '<div class="empty"><p>Не все части приложения загрузились (' + missing.join(", ") + '). Обычно это бывает, когда сайт как раз обновляется.</p><p style="margin-top:12px"><button class="btn primary big" id="reload-app">Обновить</button></p></div>';
-      const b = document.getElementById("reload-app"); if (b) b.addEventListener("click", () => location.reload());
+      // the app opens from the offline cache (sw.js): with the network up, the worker drops the code of its
+      // version first, so the reload takes it from the site; offline the cached copy is all there is
+      const drop = () => new Promise(done => {
+        const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+        if (!sw || navigator.onLine === false || !W.MessageChannel) { done(); return; }
+        const ch = new MessageChannel(); ch.port1.onmessage = done;
+        sw.postMessage("drop", [ch.port2]); setTimeout(done, 2000);
+      });
+      const b = document.getElementById("reload-app");
+      if (b) b.addEventListener("click", () => drop().then(() => location.reload()));
       return;
     }
   }
@@ -3615,13 +3624,32 @@
     editPlayer = null; editKeep = null; editPlace = null;   // an open player / place form closes on any move
     sheet = null; dialog = null; ovPushed = false; quiet();
     if (ask) { stopListening(); if (askCtl) askCtl.abort(); askCtl = null; ask = null; }
+    if (reloadIfReady()) return;
     render();
     window.scrollTo(0, 0);
   });
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
+  /* ---------- a new version ---------- */
+  // reload into a downloaded update: at once only just after the start (nothing begun yet), otherwise at the next
+  // move between screens or when the app is hidden; never while something is being filled in or is under way
+  let updateReady = false;
+  const startedAt = Date.now();
+  function reloadIfReady(justArrived) {
+    if (!updateReady || (justArrived && Date.now() - startedAt > 15000 && document.visibilityState === "visible")) return false;
+    const r = route(), a = document.activeElement, C = BH.cloud;
+    // also while the game is read aloud, or a sending to the cloud is under way (a reload would cut it off);
+    // not for C.pending: it stays on without a cloud or after a failed sending, and a reload sends it again
+    const busy = draft || sheet || dialog || spinning || ask || editPlayer || editPlace || r.a === "new" || (r.a === "s" && r.c === "edit")
+      || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || (BH.speech && BH.speech.speaking)
+      || (C && C.cfg && C.status && C.status.state === "busy");
+    if (busy) return false;
+    location.reload();
+    return true;
+  }
+
   /* ---------- start ---------- */
-  BH.version = "0.78.5";
+  BH.version = "0.78.6";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();
@@ -3630,7 +3658,20 @@
   if (route().a === "new") startDraft(route().b || null);
   render();
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname)) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    const sw = navigator.serviceWorker, hadWorker = !!sw.controller;
+    const art = () => { if (sw.controller) sw.controller.postMessage("art"); };
+    // the app opens from the offline cache; a new version, once downloaded, takes over (sw.js) and the page reloads into it
+    sw.addEventListener("controllerchange", () => { if (hadWorker) { updateReady = true; reloadIfReady(true); } else art(); });
+    sw.register("sw.js").then(reg => {
+      // a phone often resumes the app instead of opening it again: look for a new version then too
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
+    }).catch(() => {});
+    // out of sight, a waiting update costs nothing
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") reloadIfReady(); });
+    // the pictures of all games for offline play, in the background (after an update only the changed ones);
+    // on the very first visit, once the worker takes over
+    setTimeout(art, 5000);
+    window.addEventListener("online", art);
   }
   // the pictures of all games, ahead of time, once the app is up (a few seconds later, not to slow the start)
   setTimeout(() => { if (BH.assets && BH.assets.loadAhead) BH.assets.loadAhead(); }, 4000);
