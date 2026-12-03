@@ -916,6 +916,16 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.ok(C.rules.every(r => r.page >= 2 && r.page <= 4));
     const grouped = new Set(C.ruleGroups.flatMap(gr => gr.ids)); for (const id of ids) assert.ok(grouped.has(id), "rule in a group: " + id);
   });
+  t("coconuts: the words of the turn open their terms; the disputed questions stay; the nested cups — only the top one", () => {
+    assert.deepStrictEqual(Object.keys(C.terms).sort(), ["magic", "pyramid", "supply"]);
+    const turn = BH.stagesOf(C, cx(3), 1, 8).flatMap(p => p.steps).join(" ");
+    for (const id of ["magic", "pyramid", "supply"]) assert.ok(BH.termsIn(turn).includes(id), id);
+    assert.ok(BH.termsIn(C.scoring.end(6).join(" ")).includes("pyramid"));
+    for (const tm of Object.values(C.terms)) assert.match(tm.page, /^[2-4](–[2-4])?$/);
+    assert.ok(steps(4).find(st => st.id === "kit").text.includes("*4* кокоса"), "36 − 4 × 8 = 4 left for four players");
+    assert.strictEqual(C.faq.filter(f => f.src === "disputed").length, 3);
+    const nested = C.faq.find(f => /вложенную/.test(f.q)); assert.ok(nested && nested.ref === "cups" && /верхнюю/.test(nested.a));
+  });
   console.log(`coconuts: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
