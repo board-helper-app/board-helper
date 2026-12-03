@@ -1011,14 +1011,22 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.strictEqual(4 * 7, 28); assert.ok(4 * (goal - 1) + 1 <= 21 && 4 * (goal - 1) <= 14);
     assert.ok(/лицом вниз\* и перемешайте/.test(text("tiles")), "face down first, then shuffle (p. 5)");
     assert.ok(/Прочитайте\* требование/.test(withC.find(x => x.id === "cockatoo").text), "the cockatoo requirement is read out (p. 7)");
+    const tiles = G.setup.find(x => x.id === "tiles").text;
+    assert.ok(/Жетоны других цветов уберите в коробку/.test(tiles(cx(3))) && /других цветов/.test(tiles(cx(2))) && !/в коробку/.test(tiles(cx(4))),
+      "fewer than 4 players: the spare colour sets go back to the box");
   });
   t("zoo: the round — two tiles at once, both must match, «Кормлю!», the winner takes a fake tile and opens the next card", () => {
     const rem = G.rounds.reminder(cx(3)).join(" ");
     assert.ok(/обеими руками \*2\* своих жетона/.test(rem) && /закрой оба/.test(rem) && /«Кормлю!»/.test(rem) && /При ничьей раунд начинают заново/.test(rem));
-    assert.ok(/\*1\* пустышку, перемешивает все свои жетоны и становится первым игроком\. Остальные \*не\* перемешивают/.test(rem));
+    // the third stage, a line each: 1 fake tile and a shuffle face down; the others do not shuffle; the winner starts the next round
+    const won = BH.stagesOf(G, cx(3), 1, 1).find(x => x.title === "Победитель раунда").steps.map(BH.plainText);
+    assert.ok(/добавляет к своим жетонам 1 пустышку и перемешивает все свои жетоны лицом вниз/.test(won[0]), won[0]);
+    assert.ok(/Остальные игроки свои жетоны не перемешивают/.test(won[1]) && /становится первым игроком/.test(won[2]));
+    assert.ok(BH.termsIn(rem).includes("blank"), "the fake tile is a word to tap");
     assert.strictEqual(rem.split("становится первым игроком").length, 2, "who becomes the first player is said once");
     assert.ok(/^Первый игрок открывает/.test(G.rounds.reminder(cx(3))[0]), "the first player opens the card");
-    assert.ok(/Победитель раунда кладёт карту \*какаду\*/.test(G.rounds.reminder(cx(3, "cockatoo")).join(" ")));
+    assert.ok(/Победитель раунда кладёт карту какаду/.test(BH.plainText(G.rounds.reminder(cx(3, "cockatoo")).join(" "))));
+    assert.strictEqual(BH.stagesOf(G, cx(3, "cockatoo"), 1, 1).find(x => x.title === "Победитель раунда").steps.length, 4, "at most 4 lines with the cockatoo");
     assert.ok(!/какаду/.test(rem) && /какаду/.test(G.rounds.reminder(cx(3, "cockatoo")).join(" ")), "the cockatoo line only with the cockatoo cards");
   });
   t("zoo: the end is kept as «the goal reached»", () => {
