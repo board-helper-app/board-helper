@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js", "games/ttreurope.js", "games/slywolf.js", "games/carcassonne.js", "games/coffeerush.js", "games/marrakech.js", "games/azul.js", "games/readysetbet.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js", "games/ttreurope.js", "games/slywolf.js", "games/carcassonne.js", "games/coffeerush.js", "games/marrakech.js", "games/azul.js", "games/readysetbet.js", "games/tiwanaku.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -3670,6 +3670,136 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.strictEqual(JSON.stringify([...new Set(bad.filter(w => !ok.test(w)))]), JSON.stringify([]));
   });
   console.log(`readysetbet: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+{
+  const G = BH.game("tiwanaku"), before = passed;
+  const sess = (n, opts = {}) => ({ gameId: "tiwanaku", players: Array.from({ length: n }, (_, i) => "p" + i), exp: [], opts, rounds: [] });
+  const ctx = (n, o) => BH.ctxOf(sess(n, o));
+  const steps = (n, o) => BH.setupSteps(sess(n, o)), by = (n, id, o) => steps(n, o).find(s => s.id === id);
+  const txt = (n, id, o) => { const st = by(n, id, o); return st ? BH.plainText(typeof st.text === "function" ? st.text(ctx(n, o)) : st.text) : ""; };
+  const ph = (n, o) => BH.stagesOf(G, ctx(n, o), 1, 1).map(p => p.title + ": " + p.steps.join(" ")).join(" | ");
+  const ids = (n, o) => [...BH.gameOptions(G, ctx(n, o)).map(o => o.id)];
+  const words = x => BH.plainText(String(x)).split(/\s+/).filter(w => w && w !== "—").length;
+  t("tiwanaku p.3, p.8: 1–4 players, turn after turn, points written at the end; the first player only with rivals", () => {
+    assert.strictEqual(G.players.min, 1); assert.strictEqual(G.players.max, 4);
+    assert.strictEqual(G.scoring.type, "end"); assert.ok(G.rounds.turns);
+    assert.ok(G.first.when(ctx(2)) && !G.first.when(ctx(1)));
+    assert.match(G.first.hint, /случайно/);
+  });
+  t("tiwanaku p.3: Quechua 5/4/3 (alone as for two: 5), score marker on 10, 4 diversity markers, offerings one set a player (alone one set)", () => {
+    for (const [n, k] of [[1, 5], [2, 5], [3, 4], [4, 3]]) assert.match(txt(n, "players"), new RegExp("\\b" + k + " кечуа"), n + " players");
+    assert.match(txt(3, "players"), /«10».*4 маркера разнообразия.*нижние ячейки/);
+    for (const [n, k] of [[1, 1], [2, 2], [4, 4]]) assert.match(txt(n, "supply"), new RegExp("по " + k + " каждого типа"));
+    assert.match(txt(1, "supply"), /Автома подношений не делает/);
+    assert.match(txt(2, "supply"), /Закройте оба окошка/);
+  });
+  t("tiwanaku p.3: 25 or 45 sites; the scenario disc front is never seen; terrain exactly as the disc back; alone 45 and shuffled stacks arrow down", () => {
+    assert.match(txt(2, "board"), /45 участков/); assert.match(txt(2, "board", { short: true }), /25 участков/);
+    assert.match(txt(2, "board"), /лицевую сторону не должен видеть никто/); assert.match(txt(3, "start"), /как на обороте диска[^]*жетоны культур/);
+    assert.match(txt(3, "terrain"), /ровно такие.*как на обороте диска[^]*стопками по типам на поле разнообразия/);
+    assert.match(txt(1, "board"), /45 участков/); assert.ok(!/25/.test(txt(1, "board", { short: true })), "no short scenario alone");
+    assert.match(txt(1, "terrain"), /Перемешайте их по типам и сложите в 4 стопки стороной со стрелкой вниз/);
+    assert.ok(by(1, "automa") && by(1, "automa-start") && !by(2, "automa"));
+    assert.match(txt(1, "automa"), /5 фигурок/);
+    assert.match(txt(1, "automa-start"), /по столбцам сверху вниз, столбцы слева направо/);
+  });
+  t("tiwanaku: the short scenario only with rivals, the hard automa only alone", () => {
+    assert.deepStrictEqual(ids(2), ["short"]); assert.deepStrictEqual(ids(1), ["hard"]);
+    assert.ok(G.options.every(o => o.default === false));
+  });
+  t("tiwanaku p.4–5: the turn — explore or predict; move rules; discovery by the wheel; +1 VP a marker on the level; prediction; offering", () => {
+    const a = ph(3);
+    assert.deepStrictEqual([...BH.stagesOf(G, ctx(3), 1, 1).map(s => s.title)], ["Перемещение", "Открытие", "Предсказание", "Подношение"]);
+    assert.match(a, /выбери одно: \[исследование\|explore\] или \[предсказание\|predict\]/);
+    assert.match(a, /верни кечуа в запас/);
+    assert.match(a, /Через \[жетоны культур\|crop\] и своих кечуа он проходит и может повернуть/);
+    assert.match(a, /Через чужих кечуа не проходи\. Остановись на первом участке без культуры и без своего кечуа/);
+    assert.match(a, /природный элемент участка с золотой стрелкой и его животное с белым указателем/);
+    assert.match(a, /окошко \*открытия\*, назови местность всем и закрой окошко/);
+    assert.match(a, /1 ПО за каждый свой маркер того же уровня/);
+    assert.match(a, /Другой игрок открывает окошко \*предсказания\* и называет культуру\. Её жетон кладут на участок в любом случае/);
+    assert.match(a, /При ошибке потеряй столько же ПО, не ниже нуля, и ход окончен\. Иначе можешь предсказывать дальше/);
+    assert.match(a, /0, 1, 3, 6 и 10 ПО/);
+    assert.match(G.terms.marker.text, /Если маркер уже наверху, получите 1 ПО/);
+  });
+  t("tiwanaku p.5: crop levels 1–5, offering points 0/1/3/6/10, one chip of a kind", () => {
+    for (const [c, v] of [["батат", 1], ["мята", 2], ["чили", 3], ["кукуруза", 4], ["киноа", 5]]) assert.match(G.terms.crop.text, new RegExp(c + " \\*" + v + "\\*"));
+    assert.match(G.terms.offering.text, /Очки за 1, 2, 3, 4 и 5 фишек: 0, 1, 3, 6 и 10 ПО/);
+    assert.match(G.rules.find(r => r.id === "offering").body, /не может быть больше одной/);
+  });
+  t("tiwanaku p.6: regions of 1–5 sites with crops 1…N, regions of a type never touch, equal crops never touch", () => {
+    assert.match(G.terms.region.text, /от 1 до 5 жетонов местности одного типа, соседних по сторонам.*не касаются даже углами/);
+    assert.match(G.terms.region.text, /культуры уровней от 1 до N, все разные/);
+    assert.match(G.terms.separation.text, /ни сторонами, ни углами, даже на разной местности/);
+  });
+  t("tiwanaku p.6: the end — the last terrain token, the turn finished, one Quechua at a time clockwise, a wrong one passes, the last offering", () => {
+    const e = G.endScore.end(ctx(3)).join(" ");
+    assert.match(e, /последний жетон местности, доигрывает свой ход/);
+    assert.match(e, /начиная с него и по часовой стрелке, каждый предсказывает одним кечуа или пасует/);
+    assert.match(e, /ошибается.*сразу пасует. Когда спасуют все, каждый может сделать последнее подношение/);
+    const solo = G.endScore.end(ctx(1)).join(" ");
+    assert.match(solo, /финальных предсказаний в одиночной игре нет/); assert.ok(!/подношение/.test(solo), "the book names no last offering alone");
+  });
+  t("tiwanaku p.6: the most VP; equal — the most terrain revealed; still equal — shared", () => {
+    const players = ["a", "b", "c"], sh = (v, k) => ({ cards: [], points: String(v), revealed: k === null ? "" : String(k) });
+    assert.deepStrictEqual([...BH.endWinners(G, players, { a: sh(40, 5), b: sh(52, 3), c: sh(10, 9) }, ctx(3)).winners], ["b"]);
+    let r = BH.endWinners(G, players, { a: sh(40, 5), b: sh(40, 8), c: sh(10, 9) }, ctx(3));
+    assert.deepStrictEqual([...r.winners], ["b"]); assert.strictEqual(r.decidedBy, "revealed");
+    r = BH.endWinners(G, players, { a: sh(40, 6), b: sh(40, 6), c: sh(10, 9) }, ctx(3));
+    assert.deepStrictEqual([...r.winners], ["a", "b"]); assert.ok(r.shared);
+    assert.match(G.scoring.tieNote, /делят/);
+  });
+  t("tiwanaku p.9: alone — more VP than the automa; equal points — the automa wins", () => {
+    const sh = (v, a) => ({ cards: [], points: String(v), automa: String(a) });
+    assert.ok(BH.endWinners(G, ["a"], { a: sh(60, 55) }, ctx(1)).solo.won);
+    assert.ok(!BH.endWinners(G, ["a"], { a: sh(55, 55) }, ctx(1)).solo.won);
+    const rows = BH.endExtra(G, ctx(1)).map(x => x.id), rows3 = BH.endExtra(G, ctx(3)).map(x => x.id);
+    assert.deepStrictEqual([...rows], ["points", "automa"]); assert.deepStrictEqual([...rows3], ["points", "revealed"]);
+  });
+  t("tiwanaku pp.8–9: alone — no return to the supply, the arrow's colour moves the automa, easy/hard, all Quechua predict, mistakes go on", () => {
+    const a = ph(1), h = ph(1, { hard: true });
+    assert.match(a, /Вернуть кечуа в запас нельзя/); assert.ok(!/верни кечуа в запас/.test(a));
+    assert.match(a, /После предсказания можно сразу и исследовать/);
+    assert.match(a, /в лёгком режиме ничего не происходит/); assert.match(h, /ход окончен, двинь по ней любую фигурку автомы/);
+    assert.match(a, /фигурку автомы\|automa\] цвета стрелки: по прямой, через всё, за краем по \[тропе\|trail\]/); assert.match(a, /даже только что открытом/);
+    assert.match(a, /назови культуру, открой колесом окошко/); assert.match(a, /после предсказаний и после исследования/);
+    assert.match(a, /сразу все твои кечуа на жетонах местности без культуры/);
+    assert.match(a, /Ошибка: потеряй ПО и продолжай/);
+    assert.match(G.rules.find(r => r.id === "solo-predict").body, /При ничьей побеждает автома/);
+  });
+  t("tiwanaku: texts are short — setup ≤30 words, a stage ≤4 lines of ≤16 words, ≤4 stages", () => {
+    for (const n of [1, 2, 3, 4]) for (const o of [{}, { short: true }, { hard: true }]) {
+      for (const st of steps(n, o)) assert.ok(words(txt(n, st.id, o)) <= 30, n + " " + st.id + ": " + words(txt(n, st.id, o)));
+      const stages = BH.stagesOf(G, ctx(n, o), 1, 1); assert.ok(stages.length <= 4);
+      for (const stage of stages) { assert.ok(stage.steps.length <= 4, stage.title); for (const line of stage.steps) assert.ok(words(line) <= 16, "«" + BH.plainText(line) + "» " + words(line)); }
+    }
+  });
+  t("tiwanaku: rules, groups, questions refer to real sections; every picture is in the repository and in the offline cache", () => {
+    const rids = new Set(G.rules.map(r => r.id));
+    for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(rids.has(id), "group " + id);
+    for (const gr of G.faqGroups) for (const id of gr.refs) assert.ok(rids.has(id), "faq group " + id);
+    for (const f of G.faq) { assert.ok(rids.has(f.ref), "faq ref " + f.ref); if (f.src) assert.ok(BH.FAQ_SRC[f.src], "faq src " + f.src); }
+    const grouped = new Set(G.ruleGroups.flatMap(gr => gr.ids)); for (const id of rids) assert.ok(grouped.has(id), "rule in a group: " + id);
+    const faqd = new Set(G.faqGroups.flatMap(gr => gr.refs)); for (const f of G.faq) assert.ok(faqd.has(f.ref), "faq in a group: " + f.ref);
+    const stageArt = [ctx(1), ctx(3)].flatMap(c => BH.stagesOf(G, c, 1, 1).map(stage => stage.art));
+    const html = [G.cover, G.rounds.art, ...stageArt, ...steps(1).map(s => s.art), ...steps(3).map(s => s.art), ...G.rules.map(r => r.art || ""), ...Object.values(G.terms).map(x => x.art || "")].join("");
+    const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))].concat(Object.values(G.inlineIcons)), sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+    assert.strictEqual(srcs.length, 16);
+    for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src); assert.ok(sw.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
+    const terms = new Set(Object.keys(G.terms)), all = [...steps(1), ...steps(3)].map(s => String(typeof s.text === "function" ? s.text(ctx(3)) : s.text)).concat(ph(1), ph(3), ph(1, { hard: true }), ...G.endScore.steps(ctx(3)), ...Object.values(G.terms).map(x => x.text)).join(" ");
+    for (const m of all.matchAll(/\[[^\]|]+\|([a-z-]+)\]/g)) assert.ok(terms.has(m[1]), "term " + m[1]);
+    for (const m of all.matchAll(/\{([a-z]+)\|/g)) assert.ok(G.inlineIcons[m[1]], "icon " + m[1]);
+  });
+  t("tiwanaku: all texts are neutral — no «-л» forms", () => {
+    const os = [{}, { short: true }, { hard: true }];
+    const texts = [1, 2, 4].flatMap(n => os.flatMap(o => [ph(n, o), ...G.endScore.end(ctx(n, o)), ...G.endScore.steps(ctx(n, o))].concat(steps(n, o).map(x => txt(n, x.id, o)))))
+      .concat(G.first.hint, G.tagline, ...G.options.map(o => o.label), ...G.faq.map(f => f.q + " " + f.a), ...G.rules.map(r => r.body.replace(/<[^>]+>/g, " ")), ...Object.values(G.terms).map(x => x.text))
+      .join(" ").replace(/[Кк]то [а-яё]+/g, "");
+    const bad = texts.match(/[А-Яа-яё]+(?:ил|ыл|ал|ял|ёл|ел|ул|ла|ло)(?![А-Яа-яё])/g) || [];
+    const ok = /^(было|правил[оа]?|чисел|числ[оа]|начал[оа]|сначала)$/i;
+    assert.strictEqual(JSON.stringify([...new Set(bad.filter(w => !ok.test(w)))]), JSON.stringify([]));
+  });
+  console.log(`tiwanaku: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   const before = passed;
