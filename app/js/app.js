@@ -987,8 +987,9 @@
   // the rounds of a game with one winner each (Dobble): a list — the number, who won and which mini-game it was
   function pickHistory(s, g, editable) {
     return `<div class="list">${s.rounds.map((rd, i) => {
-      const k = ((g && g.cards) || []).find(c => c.id === rd.mini), wid = s.players.find(id => Number(rd.scores[id]) > 0), p = BH.player(wid) || { name: "?", color: "#888" };
-      return `<div class="item${editable ? " click" : ""}"${editable ? ` data-act="edit-round" data-i="${i}" role="button" tabindex="0"` : ""}><span class="place-n">${i + 1}</span>${BH.avatar(p, "sm")}<div class="t"><b>${esc(p.name)}</b>${k ? `<span>${esc(k.name.replace(/­/g, ""))}</span>` : ""}</div></div>`;
+      const k = ((g && g.cards) || []).find(c => c.id === rd.mini), wid = s.players.find(id => Number(rd.scores[id]) > 0),
+        none = !wid && g && g.scoring.pickNobody, p = BH.player(wid) || { name: none ? g.scoring.pickNobody : "?", color: "#888" };
+      return `<div class="item${editable ? " click" : ""}"${editable ? ` data-act="edit-round" data-i="${i}" role="button" tabindex="0"` : ""}><span class="place-n">${i + 1}</span>${BH.avatar(none ? { name: "–", color: p.color } : p, "sm")}<div class="t"><b>${esc(p.name)}</b>${k ? `<span>${esc(k.name.replace(/­/g, ""))}</span>` : ""}</div></div>`;
     }).join("")}</div>`;
   }
   function roundsTable(s, g, editable) {
@@ -2546,7 +2547,8 @@
      as its tiles, and who won; the winner gets a point */
   function openPickSheet(s, index) {
     const rd = index !== null && index !== undefined ? s.rounds[index] : null;
-    sheet = { kind: "pick", sid: s.id, index: rd ? index : null, mini: rd ? rd.mini || null : null, win: rd ? s.players.find(id => Number(rd.scores[id]) > 0) || null : null };
+    const nobody = (BH.game(s.gameId) || {}).scoring.pickNobody;
+    sheet = { kind: "pick", sid: s.id, index: rd ? index : null, mini: rd ? rd.mini || null : null, win: rd ? s.players.find(id => Number(rd.scores[id]) > 0) || (nobody ? "none" : null) : null };
     BH.clearToast(); ovOpen(); renderOverlay();
   }
   function pickSheetHTML() {
@@ -2558,7 +2560,7 @@
       <div class="sheet-body">
         ${minis.length ? `<div class="label" style="margin:0 0 6px">${esc(sc.pickWhat || "Что сыграли?")}</div><div class="chips">${minis.map(k => `<button type="button" class="chip" data-act="pick-mini" data-v="${esc(k.id)}" aria-pressed="${sheet.mini === k.id}">${esc(k.name.replace(/­/g, ""))}</button>`).join("")}</div>` : ""}
         <div class="label" style="margin:14px 0 6px">${esc(sc.pickWho || "Кто выиграл?")}</div>
-        <div class="chips">${s.players.map(id => `<button type="button" class="chip" data-act="pick-win" data-v="${esc(id)}" aria-pressed="${sheet.win === id}">${esc(pname(id))}</button>`).join("")}</div>
+        <div class="chips">${s.players.map(id => `<button type="button" class="chip" data-act="pick-win" data-v="${esc(id)}" aria-pressed="${sheet.win === id}">${esc(pname(id))}</button>`).join("")}${sc.pickNobody ? `<button type="button" class="chip" data-act="pick-win" data-v="none" aria-pressed="${sheet.win === "none"}">${esc(sc.pickNobody)}</button>` : ""}</div>
         ${sc.pickHint ? `<p class="small muted" style="margin-top:12px">${esc(sc.pickHint)}</p>` : ""}
       </div>
       <div class="sheet-foot"><button class="btn primary big" data-act="save-round" ${sheet.win ? "" : "disabled"}>${I.check}Сохранить</button></div>
@@ -3650,7 +3652,7 @@
   }
 
   /* ---------- start ---------- */
-  BH.version = "0.82.0";
+  BH.version = "0.83.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

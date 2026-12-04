@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js", "games/ttreurope.js", "games/slywolf.js", "games/carcassonne.js", "games/coffeerush.js", "games/marrakech.js", "games/azul.js", "games/readysetbet.js", "games/tiwanaku.js", "games/fourtails.js", "games/industryduel.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js", "games/ttreurope.js", "games/slywolf.js", "games/carcassonne.js", "games/coffeerush.js", "games/marrakech.js", "games/azul.js", "games/readysetbet.js", "games/tiwanaku.js", "games/fourtails.js", "games/industryduel.js", "games/kingof12.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -3969,6 +3969,68 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.deepStrictEqual(w({ a: { money: "31" }, b: { money: "30", enterprises: "9" } }), ["a"]);
   });
   console.log(`industryduel: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+// Дюжина короля (King of 12): the Russian rulebook of Эврикус, 8 pages
+{
+  const G = BH.game("kingof12"), before = passed;
+  const sess = (rounds, opts = {}, n = 3) => ({ gameId: "kingof12", players: ["a", "b", "c", "d"].slice(0, n), exp: [], opts,
+    rounds: rounds.map(w => ({ scores: { a: w === "a" ? 1 : 0, b: w === "b" ? 1 : 0, c: w === "c" ? 1 : 0, d: w === "d" ? 1 : 0 } })) });
+  const ph = opts => BH.stagesOf(G, BH.ctxOf(sess([], opts)), 1, 3).map(p => p.title + ": " + p.steps.join(" ")).join(" | ");
+  const steps = opts => BH.setupSteps(sess([], opts));
+  t("kingof12 p.1: 2–4 players, 8+, 20 min; everyone plays at once — nobody starts; the promo cards exclude each other", () => {
+    assert.strictEqual(G.players.min, 2); assert.strictEqual(G.players.max, 4);
+    assert.strictEqual(G.age, "8+"); assert.strictEqual(G.time, "20 мин"); assert.ok(!G.first); assert.strictEqual(G.rounds.leader, false);
+    assert.ok(G.options.every(o => o.default === false));
+    assert.deepStrictEqual([...G.options.filter(o => o.group === "promo").map(o => o.id)], ["collector", "faun"]);
+  });
+  t("kingof12 p.1: setup — 15 tokens; a set of 7 the same for all: the Knight and 6 more, at least 2 blue crystals; or the first game's set", () => {
+    assert.deepStrictEqual([...steps({}).map(s => s.id)], ["tokens", "cards", "same", "dice"]);
+    assert.deepStrictEqual([...steps({ first: true }).map(s => s.id)], ["tokens", "cards", "dice"]);
+    assert.match(steps({})[0].text, /\*15\*.*\*9\* жетонов по \*1\* очку и \*6\* по \*2\*/);
+    const card = o => steps(o).find(s => s.id === "cards").text;
+    assert.match(card({}), /откладывает \[Рыцаря\|knight\], перемешивает остальные \*11\* и тянет \*6\*: хотя бы \*2\* из них/);
+    for (const k of ["knight", "sorcerer", "oracle", "alchemist", "robot", "parasite", "golem"]) assert.match(card({ first: true }), new RegExp("\\|" + k + "\\]"));
+    const same = o => steps(o).find(s => s.id === "same").text;
+    assert.match(same({}), /голубым кристаллом меньше \*2\*/); assert.match(same({}), /такой же набор из \*7\* карт/);
+    assert.match(card({ faun: true }), /\[Рыцаря\|knight\] и промокарту \[Фавн\|faun\], тянет \*5\*/);
+    assert.ok(!/промокарт/.test(card({ faun: true, first: true })), "no promo card with the first game's set");
+    assert.match(steps({}).find(s => s.id === "dice").text, /кубики не перебрасывают/);
+  });
+  t("kingof12 pp.2–3: a play — cards at once, equal cards cancel, effects, equal values cancel, 2 and 1 tokens, discard; the round's end", () => {
+    assert.deepStrictEqual([...BH.stagesOf(G, BH.ctxOf(sess([])), 1, 3).map(s => s.title)], ["Карты", "Эффекты", "Кубики", "Сброс"]);
+    const r = ph({});
+    assert.match(r, /все открывают карты одновременно/); assert.match(r, /Одинаковые карты \[отменяются\|cancel\]/);
+    assert.match(r, /\[Торговцы\|merchants\] срабатывают первыми, \[Оракул\|oracle\] — последним/); assert.match(r, /на твой кубик действуют несколько эффектов, их порядок выбираешь ты/); assert.match(r, /меньше 1 или больше 12/);
+    assert.match(r, /даже если твоя карта отменена/); assert.match(r, /Одинаковые значения отменяются: закрой такой кубик рукой/);
+    assert.match(r, /\{token\|жетон\} \*2\*\. Следующий — жетон \*1\*/); assert.match(r, /значение 0/);
+    assert.match(r, /\*8\* очков и больше или в руке осталась \*1\* карта/); assert.match(r, /\*не перебрасывай\*/);
+    assert.match(ph({ collector: true }), /\[Коллекционер\|collector\] не отменён, а твой кубик отменён\? Ты \[победитель\|winner\], прежний победитель — второй/);
+    assert.match(ph({ faun: true }), /\[Фавн\|faun\]\? Поверни его на наибольшую грань, которой нет у других/); assert.ok(!/Фавн/.test(ph({ faun: true, first: true })));
+    for (const o of [{}, { collector: true }, { faun: true }]) for (const st of BH.stagesOf(G, BH.ctxOf(sess([], o)), 1, 3)) {
+      assert.ok(st.steps.length <= 4, st.title); for (const l of st.steps) assert.ok(l.replace(/\*/g, "").split(/\s+/).filter(Boolean).length <= 16, l); }
+    const after = G.rounds.after().join(" ");
+    assert.match(after, /сыгранные карты в руку/); assert.match(after, /одинаковые суммы отменяются/);
+    assert.match(after, /«Никто»/); assert.match(after, /\[под свой кубик\|under\]/); assert.match(after, /перебросьте кубики/);
+  });
+  t("kingof12 p.4: two won rounds win; a round may have no winner (all sums cancelled) — «Никто» counts for nobody", () => {
+    assert.ok(BH.isPick(G) && !BH.isRace(G)); assert.strictEqual(G.scoring.target, 2); assert.strictEqual(G.scoring.pickNobody, "Никто");
+    assert.strictEqual(BH.checkEnd(sess(["a"])).over, false);
+    assert.strictEqual(BH.checkEnd(sess(["a", null, "b", null])).over, false, "rounds nobody won count for nobody");
+    const e = BH.checkEnd(sess(["a", null, "b", "a"])); assert.ok(e.over && !e.tie); assert.deepStrictEqual([...e.winners], ["a"]);
+  });
+  t("kingof12: rules, groups, questions refer to real sections; every picture is in the repository and in the offline cache", () => {
+    const ids = new Set(G.rules.map(r => r.id));
+    for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(ids.has(id), "group " + id);
+    for (const gr of G.faqGroups) for (const id of gr.refs) assert.ok(ids.has(id), "faq group " + id);
+    for (const f of G.faq) { assert.ok(ids.has(f.ref), "faq ref " + f.ref); if (f.src) assert.ok(BH.FAQ_SRC[f.src], "faq src " + f.src); }
+    const grouped = new Set(G.ruleGroups.flatMap(gr => gr.ids)); for (const id of ids) assert.ok(grouped.has(id), "rule in a group: " + id);
+    const html = [G.cover, G.rounds.art, ...steps({}).map(s => s.art), ...G.rules.map(r => r.art || ""), ...Object.values(G.terms).map(x => x.art || ""), ...Object.values(G.inlineIcons).map(s => `src="${s}"`)].join("");
+    const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+    const list = (sw.match(/const KINGOF12_ART = \[([^\]]*)\]/) || [])[1] || "";
+    for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
+      assert.ok(src.includes("covers/") ? sw.includes(`"kingof12"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
+  });
+  console.log(`kingof12: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   const before = passed;
