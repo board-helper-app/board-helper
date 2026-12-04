@@ -1405,7 +1405,14 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.ok(!BH.hasScore(stored, "b"));
   });
   t("ribbit: the start is the exception to stacking; drawing refers to page two", () => {
-    assert.match(G.rounds.reminder.join(" "), /На старте черепахи на других не залезают/);
+    const stages = BH.stagesOf(G, BH.ctxOf(session), 1, 1);
+    assert.deepStrictEqual([...stages.map(p => p.title)], ["Карта", "Движение", "Добор"]);
+    assert.match(stages.flatMap(p => p.steps).join(" "), /На старте черепахи на других не залезают/);
+    // five players: every token is taken, nothing goes back to the box
+    for (const openColors of [false, true]) {
+      const five = BH.setupSteps({ ...session, players: ["a", "b", "c", "d", "e"], opts: { openColors } });
+      assert.ok(!/коробку|лишние|Оставшиеся жетоны/i.test(five.find(st => st.id === "tokens").text), "five players: no spare tokens");
+    }
     const rule = id => G.rules.find(r => r.id === id).body;
     assert.match(rule("stack"), /башня, книга не уточняет/);   // a tower stepping back onto the start: the book is silent, the app does not invent
     assert.match(rule("stack"), /под ней остаются/);
