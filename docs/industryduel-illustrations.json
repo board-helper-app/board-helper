@@ -1,0 +1,175 @@
+{
+  "version": "0.91.0",
+  "approved": "2026-12-05",
+  "sourceDirectory": "sources/industryduel-approved-20261205",
+  "outputDirectory": "app/games/industryduel-art",
+  "quality": 90,
+  "scenes": [
+    {
+      "key": "colors",
+      "file": "colors.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "3da6cb9d1afc6c1d37f38623cc09eb56df4c642d0282033da3242de58058c440",
+      "sha256": "a2dac7a82ad14901b5dcaba3e18da2a8916e7ebbb3a729de23293670dbf3e9b5",
+      "bytes": 313132,
+      "caption": "Два комплекта дисков капитала. В каждом цвете, оранжевом и фиолетовом, есть диски 1, 2, 3 и 4."
+    },
+    {
+      "key": "setup",
+      "file": "setup.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "a5269a61884f863e38ba67000881c7a2d750c627a46ff3089dae15ed00a606aa",
+      "sha256": "6f572d99d17441a387950ac7f1f19b221b97270db96d90539870e611c5196284",
+      "bytes": 254996,
+      "caption": "Промышленница перед своим заводом. Для обычной подготовки выложите три пары из промышленника и стартового предприятия."
+    },
+    {
+      "key": "deck",
+      "file": "deck.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "00b145a3c0d605d256c571bdb0d05e1c2d5fbe0142c4a3067d5fd609932bc7b0",
+      "sha256": "db85db50e1a0ebd17e654f6a65330273aa42dfac830e12f76ea72d1a78476848",
+      "bytes": 248180,
+      "caption": "Игрок перемешивает колоду предприятий. В начале партии в ней 25 карт, включая 4 портовые."
+    },
+    {
+      "key": "auction",
+      "file": "auction.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "9e0b7f15d2a76b95f39d429a05ca6242f739d2074fb03cf53f2fd8137360c70a",
+      "sha256": "fa314646eb2c7d2074d38b439bc2cdae1431fdf85f67acde52a1209950f0bb38",
+      "bytes": 264160,
+      "caption": "Промышленники делают ставки. Под шестью городами лежит по одной карте предприятия."
+    },
+    {
+      "key": "results",
+      "file": "results.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "0fda081768eae5c6e342a023c4ce859086710c0ce45c73abe6f0644394ba9d00",
+      "sha256": "504552cc392ccc2e6bdd86fcd2b4b8bc70323ae0f1469073aa8784626461dc75",
+      "bytes": 354622,
+      "caption": "У заводских ворот проходит поезд. В примере младший диск получает путь силой два, затем соперник забирает предприятие."
+    },
+    {
+      "key": "path",
+      "file": "path.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "f3205d3e38cd8f14ff9a350cb2c8bd40a2da9a310464bb3d79bc3a33986dea26",
+      "sha256": "fc14cf8b9f673b2f547ecfa7bc4ed575cebfc05d92eaa9ace7342853637595cb",
+      "bytes": 379932,
+      "caption": "Поезд едет между двумя промышленными городами Британии. При силе пути три эффекты этих городов применяют суммарно три раза."
+    },
+    {
+      "key": "here",
+      "file": "here.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "0c3d269e246f60fbb6672eb882840a6727eef007e6e8309ea6f0e3cfbb8c089e",
+      "sha256": "addd658e896493137be37b36629047d71d4e27f748ff65ff0be095570aa2ddc2",
+      "bytes": 300244,
+      "caption": "Сплошная линия ведёт от города карты по своему пути. Пунктиром показан свободный перегон. Путь «где угодно» можно проложить и в стороне от этого города."
+    },
+    {
+      "key": "effects",
+      "file": "effects.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "530fc6471a647e34a6a67cb9d3dd05789bb0f532243a41b13804390aaf0288cd",
+      "sha256": "48cb21f4c9c2da6a84f09ca35d0a892161ea85e36de1bde4ab0722e1a85c39db",
+      "bytes": 308114,
+      "caption": "Уголь, печь и слитки металла. В этом примере уголь можно обменять на металл до двух раз."
+    },
+    {
+      "key": "modern",
+      "file": "modern.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "638b435177ae998a23180e80d2c9d49b10e1f4bb9d5a3beaed6d7cbf865a6676",
+      "sha256": "997b969e2b42362041ffe627ccddef05f7fa38f76e0de301c849e15cf1666363",
+      "bytes": 303004,
+      "caption": "Инженер осматривает новое оборудование завода. На обратной стороне модернизированного предприятия открыт второй эффект."
+    },
+    {
+      "key": "production",
+      "file": "production.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "e5bb973935cd3f42ae557d45ab74604cdb0e26c18f67c1408a8b6ebe2870133f",
+      "sha256": "f2b2242cf736eaad3d134cb6b930b332c8748959b00f174fd71e3695c3679337",
+      "bytes": 382798,
+      "caption": "Угольный двор, прокатный завод и склады. Используйте по одной карте, применяя её эффекты сверху вниз."
+    },
+    {
+      "key": "alps",
+      "file": "alps.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "4ebbeea3f3608758c8a2d460bf54a57c7ebe4d9af61033fd45cee4495065e763",
+      "sha256": "e63cae9da7a894116d6db51659affdfa954023be196b51b9d7f9c8e1534501d1",
+      "bytes": 549048,
+      "caption": "Железная дорога уходит в горный туннель. Для прокладки через него нужен жетон технологии."
+    },
+    {
+      "key": "baltic",
+      "file": "baltic.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "4d9407ca4a0196f115b1e5bfe0781fb5fc1f3318390c5eaeadc07a87d0a7e50d",
+      "sha256": "4d6f5c97f70ff50ba240a2c08b00fdcb5a944cfa6a5e591de71969688b95d38a",
+      "bytes": 445482,
+      "caption": "Паром у причала на Балтике. Его якоря уменьшают силу пути."
+    },
+    {
+      "key": "transc",
+      "file": "transc.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "3c52022e70b5b7f4cdd4f88caf0d0cab5ad333fb376cc7de3bb7ea6f139448ad",
+      "sha256": "028f6dee33e0c5c5293b6e52e3d7c2c435994cb440d7dd0a1fa8d8bc5c8cd8fa",
+      "bytes": 637632,
+      "caption": "Два паровоза приближаются с противоположных сторон. Магистраль достроена, когда поезда достигают соседних делений."
+    },
+    {
+      "key": "victoria",
+      "file": "victoria.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "786c4c75cb19014f0e8bb6a3752778b0373baeec0941ca7239b4a590ce6635a3",
+      "sha256": "542055cfd7dfc3b9de0ddb6f6170cea5fd212bd09984c3d2fdba2fc614cb5d51",
+      "bytes": 664150,
+      "caption": "Австралийский золотой прииск у железной дороги. При подсчёте сравните число поездов на прилегающих перегонах."
+    },
+    {
+      "key": "newengland",
+      "file": "newengland.png",
+      "width": 1536,
+      "height": 1024,
+      "sourceSha256": "941afe8fdec0c18e877681e6df75ad72f4b81538b51a04a687265ecc1273964a",
+      "sha256": "4581e3a8c89ebb9d70105f61ba94793a32a8c3d97e085affcaf57fede081e8f3",
+      "bytes": 676388,
+      "caption": "Университет Новой Англии над железной дорогой. За каждое применение карты университета нужен жетон технологии."
+    }
+  ],
+  "references": [
+    "https://hobbyworld.ru/industrija-dujel"
+  ],
+  "previewAudit": "PASS",
+  "cover": {
+    "file": "cover.png",
+    "width": 920,
+    "height": 920,
+    "sourceSha256": "52494d71da8d4edfc94ff8265290fa7a75f40f7d0f4a9e0373eddef06a253af6",
+    "sha256": "b348e84675aab0ea08bf3c3dd4f08be2d4dbace9d61f68760a2e1403a856f8c5",
+    "bytes": 296414,
+    "output": "app/games/covers/industryduel.webp",
+    "quality": 95,
+    "original": "https://hobbyworld.cdnvideo.ru/image/data/-new/hobby-world/industrija-duel/renders/industrija-duel-01.jpg",
+    "originalSha256": "ee613c385dc6746d4bc36f076206e32fef7764049637107fdb56ae75e3715f53"
+  }
+}

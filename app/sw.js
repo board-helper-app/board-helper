@@ -5,7 +5,7 @@
 // Code (scripts, styles, fonts) goes to the cache of the version; pictures go to one lasting cache,
 // and after an update only the pictures whose content changed are downloaded (art-sums.json,
 // made by scripts/art-sums.js when the site is published).
-const CACHE = "nastolki-v184";
+const CACHE = "nastolki-v185";
 const FONTS = ["onest-cyrillic-400", "onest-latin-400", "onest-cyrillic-500", "onest-latin-500", "onest-cyrillic-600", "onest-latin-600",
   "onest-cyrillic-700", "onest-latin-700", "unbounded-cyrillic-600", "unbounded-latin-600", "unbounded-cyrillic-700", "unbounded-latin-700"]
   .map(f => `fonts/${f}-normal.woff2`);
@@ -20,7 +20,7 @@ const DRAGONS_ART = ["board","start","stacks","goals","flip","fly","fly-fwd","fi
 const READYSETBET_ART = ["board","track","tokens","cards","supply","roll","bonus","bet","redline","places","tie","payout","vip","dealer","ic-token","ic-dice","ic-vip","ic-money"].map(name => `games/readysetbet-art/${name}.webp`);
 const DIXIT_ART = ["setup","tell","give","table","vote","score","next","end","three"].map(name => `games/dixit-art/${name}.webp`);
 const KINGOF12_ART = ["set","cancel","value","die","compare","roundend","points","win","ic-crystal","ic-grey","ic-token"].map(name => `games/kingof12-art/${name}.webp`);
-const INDUSTRYDUEL_ART = ["setup","auction","results","path","here","effects","modern","production","alps","baltic","transc","victoria","newengland","ic-coal","ic-metal","ic-oil","ic-tech","ic-money","ic-modern"].map(name => `games/industryduel-art/${name}.webp`);
+const INDUSTRYDUEL_ART = ["setup","colors","deck","auction","results","path","here","effects","modern","production","alps","baltic","transc","victoria","newengland","ic-coal","ic-metal","ic-oil","ic-tech","ic-money","ic-modern"].map(name => `games/industryduel-art/${name}.webp`);
 const FOURTAILS_ART = ["egg","egg2","duel","turn","cards","friend","hedgehog","traveler","bandage","deadend","cross","head","coconut","ic-egg","ic-bandage","ic-head"].map(name => `games/fourtails-art/${name}.webp`);
 const TIWANAKU_ART = ["setup","board","move","wheel","diversity","crops","regions","separation","offering","end","automa","ic-kechua","ic-wheel","ic-offering","ic-terrain"].map(name => `games/tiwanaku-art/${name}.webp`);
 const SQUARE_COVERS = ["dixit","kingof12","industryduel","fourtails","tiwanaku","readysetbet","azul","marrakech","coffeerush","carcassonne","slywolf","ttreurope","zoollywood","sagrada","sixes","korova","doodledash","cerberus","thunderroad","outfoxed","toyshop","catinbox","splendorduel","iki","taco","fastrack","hotstreak","quoridor","dragons","cheese","bigwalk","jackal","thegang","toybattle","ribbit","dobble","faraway","flip7","flip7v","zoo","goldfever","coconuts","crokinole"].map(id => `games/covers/${id}.webp`);

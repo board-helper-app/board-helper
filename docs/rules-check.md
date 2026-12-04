@@ -916,7 +916,7 @@
 
 ## Индустрия: Дуэль
 
-Источник (в `sources/`, не публикуется): русская книга правил Hobby World, версия 1.0, 12 страниц, `dl-industriyaduel/industrija-duel-rules.pdf` со страницы игры на hobbygames.ru. Текст — `sources/industriyaduel-book.txt`. Просьба пользователя (04.12.2026): все шесть полей, поле выбирается в вариантах, кампании нет. Обложка — фото крышки с hobbygames.ru, метка магазина закрашена. Иллюстрации — свои схемы (`scripts/assets/industryduel-compose.mjs`).
+Источник (в `sources/`, не публикуется): русская книга правил Hobby World, версия 1.0, 12 страниц, `dl-industriyaduel/industrija-duel-rules.pdf` со страницы игры на hobbygames.ru. Текст — `sources/industriyaduel-book.txt`. Просьба пользователя (04.12.2026): все шесть полей, поле выбирается в вариантах, кампании нет. Официальная обложка Hobby World адаптирована к квадрату. Источник обложки и контрольные суммы 15 иллюстраций приведены в `docs/industryduel-illustrations.json`.
 
 | Правило | Стр. | Что в приложении | Тест |
 |---|---|---|---|
