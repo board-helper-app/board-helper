@@ -125,7 +125,9 @@
         for (const id of pl) {
           out.scores[id] = num(sc[id]);
           out.flags[id] = { bust: !!(isObj(fl[id]) && fl[id].bust), flip7: !!(isObj(fl[id]) && fl[id].flip7) };
-          const d = cleanSel(de[id]); if (d) out.detail[id] = d;
+          // whose card the player voted for (Диксит, scoring.vote) — one of the session's players
+          const d = cleanSel(de[id]), vote = isObj(de[id]) && typeof de[id].vote === "string" && allowed.has(de[id].vote) ? de[id].vote : null;
+          if (d || vote) out.detail[id] = Object.assign(d || {}, vote ? { vote } : {});
         }
         return out;
       });

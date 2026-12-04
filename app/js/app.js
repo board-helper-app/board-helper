@@ -2203,6 +2203,7 @@
     if (g.sideScore) return openSidesSheet(s, index);
     if (BH.isPick(g)) return openPickSheet(s, index);
     if (g.scoring && g.scoring.guess) return openGuessSheet(s, index);
+    if (g.scoring && g.scoring.vote) return openVoteSheet(s, index);
     const editing = index !== null && index !== undefined && s.rounds[index];
     const entries = {};
     for (const id of s.players) {
@@ -2621,6 +2622,49 @@
     afterRoundChange(s, isNew);
   }
 
+  /* a round of voting (Диксит, scoring.vote): the round's leader tells; for each of the others tap whose card he voted for —
+     the storyteller's or another player's; the app counts the points (BH.voteScores) */
+  function openVoteSheet(s, index) {
+    const rd = index !== null && index !== undefined ? s.rounds[index] : null;
+    const lead = rd ? (s.players.includes(rd.leader) ? rd.leader : BH.leaderAt(s, index)) : BH.leaderAt(s, s.rounds.length);
+    const votes = {};
+    if (rd) for (const id of s.players) { const d = rd.detail && rd.detail[id]; if (d && s.players.includes(d.vote)) votes[id] = d.vote; }
+    sheet = { kind: "vote", sid: s.id, index: rd ? index : null, lead, votes };
+    BH.clearToast(); ovOpen(); renderOverlay();
+  }
+  const voteLone = (g, s) => { const L = g.scoring.vote.lone; return typeof L === "function" ? L(BH.ctxOf(s)) : L || null; };
+  function voteSheetHTML() {
+    const s = BH.session(sheet.sid), g = BH.game(s.gameId), V = g.scoring.vote, W = BH.roundW(g), idx = sheet.index !== null ? sheet.index : s.rounds.length;
+    const lead = BH.player(sheet.lead), voters = s.players.filter(id => id !== sheet.lead);
+    const done = voters.every(id => sheet.votes[id]);
+    const sc = done ? BH.voteScores(s.players, sheet.lead, sheet.votes, voteLone(g, s)) : null;
+    const res = sc ? s.players.map(id => pname(id) + " " + BH.signed(sc[id])).join(", ") : V.wait;
+    return `<div class="overlay" data-act="overlay-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h">
+      <div class="sheet-head"><div class="sheet-t"><h2 id="sheet-h">${sheet.index !== null ? "Исправить: " + W.lc + " " + (idx + 1) : W.one + " " + (idx + 1)}</h2>${lead ? `<span class="mi accent">${BH.avatar(lead, "xs")}<span>${esc(g.rounds.leaderLabel || "Начинает")}: ${esc(lead.name)}</span></span>` : ""}</div>
+        <div class="row" style="gap:4px">${sheet.index !== null ? `<button class="icon-btn danger-ic" data-act="delete-round" aria-label="Удалить" title="Удалить">${I.trash}</button>` : ""}<button class="icon-btn" data-act="close-sheet" aria-label="Закрыть">${I.x}</button></div></div>
+      <div class="sheet-body">
+        <p class="small muted" style="margin:0 0 10px">${esc(V.ask)}</p>
+        ${voters.map(v => `<div class="label" style="margin:10px 0 6px">${esc(pname(v))}</div>
+        <div class="chips">${[sheet.lead, ...voters.filter(id => id !== v)].map(id => `<button type="button" class="chip" data-act="vote" data-voter="${esc(v)}" data-v="${esc(id)}" aria-pressed="${sheet.votes[v] === id}">${esc(id === sheet.lead ? V.lead : pname(id))}</button>`).join("")}</div>`).join("")}
+        <p class="small race-auto" style="margin-top:12px" aria-live="polite">${esc(res)}</p>
+        ${V.hint ? `<p class="small muted" style="margin-top:8px">${esc(V.hint)}</p>` : ""}
+      </div>
+      <div class="sheet-foot"><button class="btn primary big" data-act="save-round" ${done ? "" : "disabled"}>${I.check}Сохранить</button></div>
+    </div></div>`;
+  }
+  function saveVoteRound() {
+    const s = BH.session(sheet.sid), g = BH.game(s.gameId), voters = s.players.filter(id => id !== sheet.lead);
+    if (!voters.every(id => sheet.votes[id])) return;
+    const idx = sheet.index !== null ? sheet.index : s.rounds.length;
+    const round = { at: Date.now(), leader: sheet.lead, scores: BH.voteScores(s.players, sheet.lead, sheet.votes, voteLone(g, s)), detail: {}, flags: {} };
+    for (const id of s.players) { round.flags[id] = { bust: false, flip7: false }; if (sheet.votes[id]) round.detail[id] = { vote: sheet.votes[id] }; }
+    const isNew = sheet.index === null;
+    if (isNew) s.rounds.push(round); else { round.at = s.rounds[idx].at; s.rounds[idx] = round; }
+    sheet = null;
+    BH.saveNow();
+    afterRoundChange(s, isNew);
+  }
+
   /* the result of a game of one mini-game: which one, the cards of each; the winner follows its goal (the most or the
      fewest cards), equal ones — who won the duel. After «Вернуться к партии» the sheet opens with the mini-game and the
      cards written before (who won a duel is asked again: going back clears the winners) */
@@ -2835,6 +2879,7 @@
     if (sheet.kind === "one") return oneSheetHTML();
     if (sheet.kind === "pick") return pickSheetHTML();
     if (sheet.kind === "guess") return guessSheetHTML();
+    if (sheet.kind === "vote") return voteSheetHTML();
     if (sheet.kind === "race") return raceSheetHTML();
     if (sheet.kind === "end") return endSheetHTML();
     if (sheet.kind === "sides") return sidesSheetHTML();
@@ -2899,6 +2944,7 @@
     if (sheet.kind === "sides") return saveSidesRound();
     if (sheet.kind === "pick") return savePickRound();
     if (sheet.kind === "guess") return saveGuessRound();
+    if (sheet.kind === "vote") return saveVoteRound();
     const s = BH.session(sheet.sid), g = BH.game(s.gameId);
     const idx = sheet.index !== null ? sheet.index : s.rounds.length;
     const round = { at: Date.now(), leader: BH.leaderAt(s, idx), scores: {}, detail: {}, flags: {} };
@@ -3278,6 +3324,8 @@
       // Скоростные каракули: the artists whose drawing was guessed (several when shown together), or nobody
       case "guess-artist": { const id = el.dataset.v; sheet.got = sheet.got.includes(id) ? sheet.got.filter(x => x !== id) : [...sheet.got, id]; sheet.none = false; renderOverlay(); break; }
       case "guess-none": sheet.none = !sheet.none; if (sheet.none) sheet.got = []; renderOverlay(); break;
+      // Диксит: whose card each player voted for
+      case "vote": { const v = el.dataset.voter; if (sheet.votes[v] === el.dataset.v) delete sheet.votes[v]; else sheet.votes[v] = el.dataset.v; renderOverlay(); break; }
       case "side-count": {
         const s = BH.session(sheet.sid), g = BH.game(s.gameId), Z = g.sideScore, e = sheet.entries[el.dataset.p], z = el.dataset.z, d = +el.dataset.d;
         const used = Z.zones.reduce((a, x) => a + (e.counts[x.z] || 0), 0);
@@ -3285,9 +3333,9 @@
         e.counts[z] = Math.max(0, (e.counts[z] || 0) + d); e.manual = null;
         renderOverlay(); break;
       }
-      case "delete-round": { const i = sheet.index, dg = BH.game(s.gameId), dw = BH.roundW(dg); openDialog({ title: "Удалить " + dw.acc + " " + (i + 1) + "?", text: "Остальные " + dw.many.toLowerCase() + " сохранятся." + (dg.rounds.leader === false ? "" : dg.scoring && dg.scoring.guess ? " Отгадывающие и очки остальных раундов не изменятся." : " Кто сдаёт или начинает следующие раунды, приложение пересчитает."), buttons: [
+      case "delete-round": { const i = sheet.index, dg = BH.game(s.gameId), dw = BH.roundW(dg); openDialog({ title: "Удалить " + dw.acc + " " + (i + 1) + "?", text: "Остальные " + dw.many.toLowerCase() + " сохранятся." + (dg.rounds.leader === false ? "" : BH.keepsLeader(dg) ? " " + ((dg.scoring.vote && dg.scoring.vote.leaders) || "Отгадывающие") + " и очки остальных " + dw.gen + " не изменятся." : " Кто сдаёт или начинает следующие раунды, приложение пересчитает."), buttons: [
         // a round of guessing keeps its guesser: his point is in the round's scores (Скоростные каракули)
-        { label: "Удалить", danger: true, run: () => { const c = fresh(s); c.rounds.splice(i, 1); if (!(dg.scoring && dg.scoring.guess)) c.rounds.forEach((rd, j) => { rd.leader = BH.leaderAt(c, j); }); sheet = null; dialog = null; BH.saveNow(); afterRoundChange(c, false); } }, { label: "Отмена", run: () => { dialog = null; renderOverlay(); } }] }); break; }
+        { label: "Удалить", danger: true, run: () => { const c = fresh(s); c.rounds.splice(i, 1); if (!BH.keepsLeader(dg)) c.rounds.forEach((rd, j) => { rd.leader = BH.leaderAt(c, j); }); sheet = null; dialog = null; BH.saveNow(); afterRoundChange(c, false); } }, { label: "Отмена", run: () => { dialog = null; renderOverlay(); } }] }); break; }
       case "dlg-choice": { const c = dialog && dialog.choices && dialog.choices[+el.dataset.i]; if (c) c.run(); break; }
       case "dlg": { const b = dialog && dialog.buttons[+el.dataset.i]; if (b) b.run(); break; }
 
@@ -3652,7 +3700,7 @@
   }
 
   /* ---------- start ---------- */
-  BH.version = "0.83.0";
+  BH.version = "0.84.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

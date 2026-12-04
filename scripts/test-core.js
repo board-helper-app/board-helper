@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js", "games/ttreurope.js", "games/slywolf.js", "games/carcassonne.js", "games/coffeerush.js", "games/marrakech.js", "games/azul.js", "games/readysetbet.js", "games/tiwanaku.js", "games/fourtails.js", "games/industryduel.js", "games/kingof12.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js", "games/ttreurope.js", "games/slywolf.js", "games/carcassonne.js", "games/coffeerush.js", "games/marrakech.js", "games/azul.js", "games/readysetbet.js", "games/tiwanaku.js", "games/fourtails.js", "games/industryduel.js", "games/kingof12.js", "games/dixit.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -4031,6 +4031,79 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
       assert.ok(src.includes("covers/") ? sw.includes(`"kingof12"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
   });
   console.log(`kingof12: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+// Диксит: the Russian rules of Стиль Жизни, 2021 edition, 2 pages
+{
+  const G = BH.game("dixit"), before = passed;
+  const P = ["a", "b", "c", "d", "e", "f"];
+  const sess = (n = 5, opts = {}, rounds = []) => ({ gameId: "dixit", players: P.slice(0, n), first: "a", exp: [], opts, rounds });
+  const ph = (n, opts) => BH.stagesOf(G, BH.ctxOf(sess(n, opts)), 1, 3).map(p => p.title + ": " + p.steps.join(" ")).join(" | ");
+  const steps = (n, opts) => BH.setupSteps(sess(n, opts));
+  t("dixit p.1: 3–6 players, 8+, 30–40 min; the storyteller moves to the left; the mime variant is off by default", () => {
+    assert.strictEqual(G.players.min, 3); assert.strictEqual(G.players.max, 6); assert.strictEqual(G.age, "8+"); assert.strictEqual(G.time, "30–40 мин");
+    assert.ok(G.first && /первым придумал ассоциацию/.test(G.first.hint)); assert.strictEqual(G.rounds.leaderLabel, "Рассказчик"); assert.strictEqual(G.rounds.rotate, "left");
+    assert.strictEqual(BH.leaderAt(sess(5), 1), "b"); assert.deepStrictEqual([...G.options.map(o => o.id + ":" + o.default)], ["mime:false"]);
+  });
+  t("dixit p.1: setup — a rabbit on 0, 84 cards, 6 each (three players: 7), voting tokens 1…number of players (three: 1–5, an inference)", () => {
+    assert.deepStrictEqual([...steps(5, {}).map(s => s.id)], ["track", "cards", "vote"]);
+    assert.match(steps(5, {})[0].text, /клетку \*0\* \[счётчика очков\|track\]/);
+    assert.match(steps(5, {})[1].text, /\*84\* \[карты\|cards\] и раздайте каждому по \*6\*/); assert.match(steps(3, {})[1].text, /по \*7\*/);
+    for (const n of [4, 5, 6]) assert.match(steps(n, {})[2].text, new RegExp("от \\*1\\* до \\*" + n + "\\*"));
+    assert.match(steps(3, {})[2].text, /от \*1\* до \*5\*: на столе будет \*5\* карт/);
+    assert.ok(G.faq.some(f => f.src === "disputed" && /втроём/.test(f.keys)), "three players' tokens and refill are an inference");
+  });
+  t("dixit p.1: a turn — the phrase, the cards to the storyteller, the numbered row, the secret vote, the points; three players give 2 cards", () => {
+    assert.deepStrictEqual([...BH.stagesOf(G, BH.ctxOf(sess(5)), 1, 3).map(s => s.title)], ["Фраза", "Карты", "Голосование", "Очки"]);
+    const r = ph(5, {});
+    assert.match(r, /говорит вслух \[фразу\|phrase\] о ней, но карту не показывает/); assert.match(r, /Самая левая карта — № \*1\*/);
+    assert.match(r, /За свою карту голосовать нельзя\. Рассказчик не голосует/); assert.match(r, /все или не нашёл никто\? Рассказчику \*0\*, остальным по \*2\*/);
+    assert.match(r, /нашёл его карту, получают по \*3\*/); assert.match(r, /ещё \*1\* очко за каждый голос за твою карту/);
+    assert.match(ph(3, {}), /Выбери \*2\* свои карты/); assert.match(ph(3, {}), /нашёл один из двоих: он и рассказчик получают по \*4\*/); assert.ok(!/\*4\*/.test(r));
+    assert.match(ph(5, { mime: true }), /напевает песню или изображает пантомиму, но карту не показывает/);
+    for (const n of [3, 4, 5, 6]) for (const o of [{}, { mime: true }]) for (const st of BH.stagesOf(G, BH.ctxOf(sess(n, o)), 1, 3)) {
+      assert.ok(st.steps.length <= 4, st.title); for (const l of st.steps) assert.ok(l.replace(/\*/g, "").split(/\s+/).filter(Boolean).length <= 16, l); }
+    const after = G.rounds.after(BH.ctxOf(sess(5)), 1).join(" ");
+    assert.match(after, /снова было по \*6\*/); assert.match(after, /сосед слева, по часовой стрелке/); assert.match(G.rounds.after(BH.ctxOf(sess(3)), 1).join(" "), /до \*7\* — это вывод/);
+  });
+  t("dixit p.1: the points of a turn from the votes; the book's example on p. 2 (Лена 5, Юра 3, Тимур 1); three players — a lone finder gets 4", () => {
+    const [yura, masha, kolya, lena, timur] = ["a", "b", "c", "d", "e"], five = P.slice(0, 5);
+    // p. 2: Лена found Юра's card; two voted for Лена's card, one for Тимур's (he cannot vote for his own)
+    assert.deepStrictEqual({ ...BH.voteScores(five, yura, { [lena]: yura, [masha]: lena, [timur]: lena, [kolya]: timur }) }, { a: 3, b: 0, c: 0, d: 5, e: 1 });
+    assert.deepStrictEqual({ ...BH.voteScores(five, "a", { b: "a", c: "a", d: "a", e: "a" }) }, { a: 0, b: 2, c: 2, d: 2, e: 2 }, "everybody found it");
+    assert.deepStrictEqual({ ...BH.voteScores(five, "a", { b: "c", c: "b", d: "c", e: "c" }) }, { a: 0, b: 3, c: 5, d: 2, e: 2 }, "nobody found it: 2 each and the votes");
+    assert.deepStrictEqual({ ...BH.voteScores(five, "a", { b: "a", c: "a", d: "b", e: "b" }) }, { a: 3, b: 5, c: 3, d: 0, e: 0 });
+    assert.deepStrictEqual({ ...BH.voteScores(five, "a", { b: "b", c: "a", d: "a", e: "a" }) }, { a: 3, b: 0, c: 3, d: 3, e: 3 }, "a vote for oneself counts for nothing");
+    const lone = G.scoring.vote.lone;
+    assert.strictEqual(lone(BH.ctxOf(sess(3))), 4); assert.strictEqual(lone(BH.ctxOf(sess(4))), null);
+    assert.deepStrictEqual({ ...BH.voteScores(["a", "b", "c"], "a", { b: "a", c: "b" }, 4) }, { a: 4, b: 5, c: 0 }, "three players: the lone finder and the storyteller 4");
+    assert.deepStrictEqual({ ...BH.voteScores(["a", "b", "c", "d"], "a", { b: "a", c: "b", d: "b" }, null) }, { a: 3, b: 5, c: 0, d: 0 }, "four players: a lone finder still 3");
+    assert.ok(BH.keepsLeader(G), "the written turns keep their storyteller");
+    // the votes are kept on load: a written turn opens again with them
+    const n = BH._normalize({ players: P.slice(0, 3).map(id => ({ id, name: id })), sessions: [{ id: "s1", gameId: "dixit", players: ["a", "b", "c"], status: "playing",
+      rounds: [{ leader: "a", scores: { a: 4, b: 5, c: 0 }, detail: { b: { vote: "a" }, c: { vote: "b" }, a: { vote: "zz" } } }] }] });
+    const de = n.sessions[0].rounds[0].detail;
+    assert.strictEqual(de.b.vote, "a"); assert.strictEqual(de.c.vote, "b"); assert.ok(!de.a || !de.a.vote, "a vote for no player is dropped");
+  });
+  t("dixit p.1: the game ends at 30 or more; equal leaders all win", () => {
+    assert.strictEqual(G.scoring.target, 30); assert.ok(G.scoring.tieShare);
+    const rd = sc => ({ leader: "a", scores: sc });
+    assert.strictEqual(BH.checkEnd(sess(3, {}, [rd({ a: 29, b: 10, c: 0 })])).over, false);
+    const e = BH.checkEnd(sess(3, {}, [rd({ a: 27, b: 27, c: 0 }), rd({ a: 3, b: 3, c: 2 })]));
+    assert.ok(e.over && e.shared); assert.deepStrictEqual([...e.winners].sort(), ["a", "b"]);
+  });
+  t("dixit: rules, groups, questions refer to real sections; every picture is in the repository and in the offline cache", () => {
+    const ids = new Set(G.rules.map(r => r.id));
+    for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(ids.has(id), "group " + id);
+    for (const gr of G.faqGroups) for (const id of gr.refs) assert.ok(ids.has(id), "faq group " + id);
+    for (const f of G.faq) { assert.ok(ids.has(f.ref), "faq ref " + f.ref); if (f.src) assert.ok(BH.FAQ_SRC[f.src], "faq src " + f.src); }
+    const grouped = new Set(G.ruleGroups.flatMap(gr => gr.ids)); for (const id of ids) assert.ok(grouped.has(id), "rule in a group: " + id);
+    const html = [G.cover, ...steps(5, {}).map(s => s.art), ...G.rules.map(r => r.art || ""), ...Object.values(G.terms).map(x => x.art || "")].join("");
+    const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+    const list = (sw.match(/const DIXIT_ART = \[([^\]]*)\]/) || [])[1] || "";
+    for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
+      assert.ok(src.includes("covers/") ? sw.includes(`"dixit"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
+  });
+  console.log(`dixit: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   const before = passed;

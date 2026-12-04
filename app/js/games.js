@@ -90,7 +90,7 @@
     if (rot === "none") return first;
     // a round of guessing keeps its guesser (his point is in the scores, Скоростные каракули): a written round — its own
     // guesser; the next one — the neighbour on the left of the last written guesser, even after a round in the middle is deleted
-    if (g && g.scoring && g.scoring.guess && s.rounds) {
+    if (BH.keepsLeader(g) && s.rounds) {
       const rec = s.rounds[r] ? s.players.indexOf(s.rounds[r].leader) : -1;
       if (rec >= 0) return rec;
       const prev = r > 0 && s.rounds[r - 1] ? s.players.indexOf(s.rounds[r - 1].leader) : -1;
@@ -124,6 +124,22 @@
   BH.roundW = g => Object.assign({}, ROUND_W, (g && g.rounds && g.rounds.word) || {});
   // a round of guessing (Скоростные каракули, scoring.guess): a point to each artist whose drawing was guessed and one to
   // the guesser (the round's leader) when anybody was; nobody guessed — no points. The guesser is never an artist
+  // a game whose written rounds keep their leader, because the leader's points depend on it (scoring.guess, scoring.vote)
+  BH.keepsLeader = g => !!(g && g.scoring && (g.scoring.guess || g.scoring.vote));
+  /* a round of voting (Диксит, scoring.vote): votes — { voter: whose card he voted for }, the storyteller (lead) does not
+     vote. Everybody or nobody found the storyteller's card — the storyteller 0, the others 2 each. Otherwise the storyteller
+     and each who found it get 3 (lone — points to the two when only one found it: 4 for three players). Each non-storyteller
+     gets 1 more for each vote for his card. A vote for oneself or for nobody's card counts for nothing */
+  BH.voteScores = (players, lead, votes, lone) => {
+    const voters = players.filter(id => id !== lead), v = votes || {};
+    const ok = id => players.includes(v[id]) && v[id] !== id;
+    const found = voters.filter(id => ok(id) && v[id] === lead);
+    const all = found.length === 0 || found.length === voters.length;
+    const pts = all ? 0 : found.length === 1 && lone ? lone : 3;
+    const out = Object.fromEntries(players.map(id => [id, id === lead ? pts : all ? 2 : found.includes(id) ? pts : 0]));
+    for (const id of voters) if (ok(id) && v[id] !== lead) out[v[id]] += 1;
+    return out;
+  };
   BH.guessScores = (players, lead, got) => {
     const hit = (got || []).filter(id => id !== lead && players.includes(id));
     return Object.fromEntries(players.map(id => [id, hit.includes(id) || (id === lead && hit.length) ? 1 : 0]));
