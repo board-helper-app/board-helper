@@ -538,6 +538,7 @@
   BH.endExtra = (g, ctx) => ((g.endScore && g.endScore.extra) || []).filter(x => (!x.when || !ctx || x.when(ctx)) && (!x.table || !ctx || (ctx.table || []).includes(x.table)));
   // a row of cards picked one by one (x.picks, Ticket to Ride: the points of each destination ticket) — a list of numbers;
   // it brings their sum (minus: taken away), and in a tie its count may compare (x.tieCount: the most tickets complete)
+  //   x.unit: the counting word of what is picked, [one, few, many] (Четыре хвоста: the sides of travelling rabbits); cards by default
   BH.endPicked = (x, d) => (Array.isArray(d && d[x.id]) ? d[x.id].map(Number).filter(Number.isFinite) : []);
   // how many cells a player fills in: the cards and the numbers (a tick or a list of picks is not a cell — it may stay empty)
   BH.endCells = (g, ctx) => (g.endScore ? g.endScore.rows + BH.endExtra(g, ctx).filter(x => !x.check && !x.picks).length : 0);

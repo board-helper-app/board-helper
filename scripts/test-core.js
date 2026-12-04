@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js", "games/ttreurope.js", "games/slywolf.js", "games/carcassonne.js", "games/coffeerush.js", "games/marrakech.js", "games/azul.js", "games/readysetbet.js", "games/tiwanaku.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js", "games/ttreurope.js", "games/slywolf.js", "games/carcassonne.js", "games/coffeerush.js", "games/marrakech.js", "games/azul.js", "games/readysetbet.js", "games/tiwanaku.js", "games/fourtails.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -3800,6 +3800,90 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.strictEqual(JSON.stringify([...new Set(bad.filter(w => !ok.test(w)))]), JSON.stringify([]));
   });
   console.log(`tiwanaku: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+{
+  const G = BH.game("fourtails"), before = passed;
+  const sess = (n, opts = {}) => ({ gameId: "fourtails", players: Array.from({ length: n }, (_, i) => "p" + i), exp: [], opts, rounds: [] });
+  const ctx = (n, o) => BH.ctxOf(sess(n, o));
+  const DUEL = { duel: true };
+  const by = (n, id, o) => BH.setupSteps(sess(n, o)).find(s => s.id === id);
+  const txt = (n, id, o) => { const st = by(n, id, o); return st ? BH.plainText(typeof st.text === "function" ? st.text(ctx(n, o)) : st.text) : ""; };
+  const ph = (n, o) => BH.stagesOf(G, ctx(n, o), 1, 1).map(p => p.title + ": " + p.steps.join(" ")).join(" | ");
+  const rows = (n, o) => BH.endExtra(G, ctx(n, o));
+  const row = (n, id, o) => rows(n, o).find(x => x.id === id);
+  t("fourtails: 2–6 players, turn after turn, points counted at the end; for two — the duel box by default or the base box", () => {
+    assert.strictEqual(G.players.min, 2); assert.strictEqual(G.players.max, 6);
+    assert.strictEqual(G.scoring.type, "end"); assert.ok(G.rounds.turns);
+    assert.deepStrictEqual([...BH.gameOptions(G, ctx(2)).map(o => o.id)], ["duel", "one"]);
+    assert.deepStrictEqual([...BH.gameOptions(G, ctx(2, DUEL)).map(o => o.id)], ["duel"]);
+    assert.deepStrictEqual([...BH.gameOptions(G, ctx(4)).map(o => o.id)], []);
+    assert.strictEqual(G.options.find(o => o.id === "duel").default, true);
+  });
+  t("fourtails base p.13, ГП p.10: the egg face down, spun and turned; each grows the python whose tail looks at them; 7 cards; the dealer plays first", () => {
+    assert.match(txt(4, "egg"), /в центр рубашкой вверх, раскрутите и переверните/);
+    assert.match(txt(4, "egg"), /Каждый растит питона, чей хвост смотрит на него/);
+    assert.match(txt(2, "egg", DUEL), /«Гремучей пары»/);
+    assert.match(txt(2, "egg"), /двух питонов: с хвостом, который смотрит на него, и с хвостом по левую руку/);
+    assert.match(txt(2, "egg", { one: true }), /Договоритесь, какой из них идёт в зачёт/); assert.ok(!/зачёт/.test(txt(2, "egg")));
+    assert.match(txt(3, "egg"), /Лишнего питона можно растить вне зачёта/);
+    assert.match(txt(6, "egg"), /большое яйцо из двух тайлов/); assert.match(txt(5, "egg"), /Шестого питона можно растить вне зачёта/); assert.ok(!/Шестого/.test(txt(6, "egg")));
+    for (const n of [2, 3, 6]) assert.match(txt(n, "deck"), /каждому по 7 карт/);
+    assert.match(txt(4, "deck"), /базы и «Улётных кокосов»/); assert.match(txt(2, "deck", DUEL), /«Гремучей пары» и «Светлячков»/);
+    assert.match(txt(6, "deck"), /обеих коробок с дополнениями/); assert.ok(!/Маленькие яйца/.test(txt(6, "deck")), "the books do not say which tiles make the big egg");
+    assert.match(txt(4, "field"), /6 или 7 карт от яйца/);
+    assert.strictEqual(G.first.at, "deck"); assert.match(G.first.hint, /Первым ходит тот, кто раздавал карты/);
+  });
+  t("fourtails base pp.4–14: the turn — a card to a tail of its colour, else to another python or take a bandage; draw to 7; bandage, cross, friends, end cards", () => {
+    const a = ph(4), d = ph(2, DUEL);
+    assert.deepStrictEqual([...BH.stagesOf(G, ctx(4), 1, 1).map(s => s.title)], ["Ход", "Бинт", "Рядом с питоном", "Голова"]);
+    assert.match(a, /Положи 1 карту к \[концу хвоста\|tail\] питона её цвета: своего или чужого/);
+    assert.match(a, /Положи карту другому питону/); assert.match(a, /забери \[бинт\|bandage\] из любого питона, положив вместо него карту цвета этого питона той же формы/);
+    assert.match(a, /После хода возьми 1 карту из колоды\. Если в руке меньше \*7\*, добери до \*7\*/);
+    assert.match(a, /Забрать его из питона нельзя/); assert.match(a, /Если есть бинт-перекрёсток, положи его, чтобы помочь сопернику/);
+    assert.match(a, /Друг не должен перекрывать хвост/); assert.match(a, /Каждая сторона, которой касается питон: у друга \+2, у ежа −2/);
+    assert.match(a, /\[Кокос\|coconut\] клади перед питоном или на любую карту, кроме головы/); assert.ok(!/coconut/.test(d), "no coconuts in the duel box");
+    assert.match(a, /В руке только такие карты, а колода не пуста\? Пропусти ход и возьми 1 карту/);
+    assert.match(a, /\[Голову\|head\], \[шляпу\|hat\] и \[москитов\|mosquito\] клади, только когда ходить больше нечем/); assert.ok(!/светлячков\|firefly\] клади/.test(d), "fireflies are not end-game cards (p. 14)");
+    assert.match(a, /заменить крайний прямой бинт, но не наоборот/);
+    assert.match(d, /светлячк/); assert.ok(!/светлячк/.test(a), "no fireflies in the base box");
+  });
+  t("fourtails base p.16, ГП p.12, the expansions: every card's points", () => {
+    const sh = { plain: "10", rabbits: "2", friends: "3", travelers: [1, 3], bandages: "2", cross: "2", head: 1, hat: [6], badhat: [], thorns: "1", knots: "2", hedgehogs: "1", mosquitoes: [2] };
+    // 10 + 6 + 6 + 4 + 4 + 4 + 10 + 6 − 3 − 4 − 2 − 2 = 39
+    assert.strictEqual(BH.endTotal(G, sh, ctx(4), { a: sh }), 39);
+    assert.strictEqual(BH.endTotal(G, Object.assign({}, sh, { badhat: [5] }), ctx(4), {}), 34);
+    // the duel: hats +5, mosquitoes 5/6, fireflies 5/6, no minus hats
+    assert.deepStrictEqual([...row(2, "hat", DUEL).picks], [5]); assert.deepStrictEqual([...row(2, "mosquitoes", DUEL).picks], [5, 6]);
+    assert.deepStrictEqual([...row(2, "fireflies", DUEL).picks], [5, 6]); assert.ok(!row(2, "badhat", DUEL));
+    assert.deepStrictEqual([...row(4, "hat").picks], [3, 4, 5, 6]); assert.deepStrictEqual([...row(4, "mosquitoes").picks], [1, 2, 3, 4]); assert.ok(!row(4, "fireflies"));
+    assert.deepStrictEqual([...row(6, "mosquitoes").picks], [1, 2, 3, 4, 5, 6]); assert.ok(row(6, "fireflies") && row(6, "badhat"));
+    assert.deepStrictEqual([...row(4, "travelers").picks], [1, 2, 3]);
+    const fire = { plain: "0", head: 1, fireflies: [5, 6], mosquitoes: [] };
+    assert.strictEqual(BH.endTotal(G, fire, ctx(2, DUEL), {}), 21);
+  });
+  t("fourtails base p.15: two players with the base box add up two pythons (two heads), or one python counts", () => {
+    assert.ok(row(2, "heads") && !row(2, "head")); assert.ok(row(2, "head", { one: true }) && !row(2, "heads", { one: true }));
+    assert.strictEqual(BH.endTotal(G, { plain: "3", heads: "2" }, ctx(2), {}), 23);
+    assert.match(G.endScore.end(ctx(2)).join(" "), /обоих питонов/); assert.ok(!/обоих/.test(G.endScore.end(ctx(4)).join(" ")));
+  });
+  t("fourtails base p.15: the game goes on while anyone can play; a python without a head counts too; the most points win, a tie is shared", () => {
+    const e = G.endScore.end(ctx(4)).join(" ");
+    assert.match(e, /Игра заканчивается, когда колода пуста, питоны выращены/); assert.match(e, /без головы и шляпы тоже участвует/);
+    const w = BH.endWinners(G, ["a", "b"], { a: { plain: "9" }, b: { plain: "8", head: 1 } }, ctx(2, DUEL));
+    assert.deepStrictEqual([...w.winners], ["b"]);
+    assert.deepStrictEqual([...BH.endWinners(G, ["a", "b"], { a: { plain: "9" }, b: { plain: "9" } }, ctx(2, DUEL)).winners], ["a", "b"]);
+    assert.match(G.scoring.tieNote, /делят/);
+  });
+  t("fourtails: the terms say what the books say — friend 2 a side up to 8, hedgehog −2 up to −8 and not through a bandage, cross 2 a direction up to 4, hats, coconut not on a head", () => {
+    assert.match(G.terms.friend.text, /\*\+2\* за каждую сторону.*до \*8\*/); assert.match(G.terms.friend.text, /не должен перекрывать хвост/);
+    assert.match(G.terms.hedgehog.text, /\*2\* очка за каждую сторону.*до \*8\*/); assert.match(G.terms.hedgehog.text, /через бинт ёж не колет/);
+    assert.match(G.terms.cross.text, /\*\+2\* за каждое направление, всего до \*4\*/); assert.match(G.terms.cross.text, /забрать его из питона нельзя/);
+    for (const v of ["Сомбреро *+3*", "шлем викинга *+4*", "роуч с перьями *+5*", "шляпа со стрелой *+6*", "по *+5*", "*−3*", "*−4*", "*−5*", "*−6*"]) assert.ok(G.terms.hat.text.includes(v), v);
+    assert.match(G.terms.coconut.text, /кроме головы/); assert.match(G.terms.coconut.text, /не двигают и не меняют на бинт/);
+    assert.match(G.terms.firefly.text, /москитов уже не положить/); assert.match(G.terms.traveler.text, /морковкой очков не даёт/);
+    assert.match(G.terms.head.text, /бинтом голову заменить нельзя/i);
+  });
+  console.log(`fourtails: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   const before = passed;
