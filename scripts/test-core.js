@@ -1606,6 +1606,12 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.match(rule("ship"), /сколько на нём пиратов, или меньше/);
     assert.match(rule("end"), /книга не говорит/);
     assert.match(G.rounds.reminder.join(" "), /Бить можно только с пустыми руками/);
+    const stages = BH.stagesOf(G, BH.ctxOf(session), 1, 1);
+    assert.deepStrictEqual([...stages.map(p => p.title)], ["Ход", "Монеты", "Бой", "Море"]);
+    assert.ok(stages.every(p => p.art), "every stage has its picture");
+    // two or three players: the spare pirates and ships go back to the box; four take them all
+    assert.match(BH.setupSteps(session)[0].text, /в коробку/);
+    assert.ok(!/коробку/.test(BH.setupSteps({ ...session, players: ["a", "b", "c", "d"] })[0].text));
     const texts = JSON.stringify([G.rules, G.faq, G.rounds, Array.from(BH.raceCards(G, session), c => c.does)]).replace(/keys":"[^"]*"/g, "");
     assert.ok(!/золот|тайл|фишк[аи] пират|сокровищ/i.test(texts), "монеты, клетки, пираты — as in the book");
   });
