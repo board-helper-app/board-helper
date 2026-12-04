@@ -5,7 +5,7 @@
 // Code (scripts, styles, fonts) goes to the cache of the version; pictures go to one lasting cache,
 // and after an update only the pictures whose content changed are downloaded (art-sums.json,
 // made by scripts/art-sums.js when the site is published).
-const CACHE = "nastolki-v181";
+const CACHE = "nastolki-v182";
 const FONTS = ["onest-cyrillic-400", "onest-latin-400", "onest-cyrillic-500", "onest-latin-500", "onest-cyrillic-600", "onest-latin-600",
   "onest-cyrillic-700", "onest-latin-700", "unbounded-cyrillic-600", "unbounded-latin-600", "unbounded-cyrillic-700", "unbounded-latin-700"]
   .map(f => `fonts/${f}-normal.woff2`);

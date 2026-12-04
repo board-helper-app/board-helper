@@ -439,6 +439,14 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.ok(/только одна/.test(by("second").does) && /В конце раунда/.test(by("second").note), "one Second Chance each, all discarded at the round's end (p. 8)");
     assert.ok(/Удвойте/.test(by("x2").does) && /потом добавьте другие модификаторы/.test(by("x2").does), "×2 first, the other modifiers after (p. 9)");
   });
+  t("flip 7 round: three stages at the table, each with its picture (rulebook pp. 4–12)", () => {
+    const f = BH.game("flip7"), s = { id: "f7", gameId: "flip7", players: ["a", "b", "c"], exp: [], opts: {}, rounds: [] };
+    const stages = BH.stagesOf(f, BH.ctxOf(s), 1, 1);
+    assert.deepStrictEqual([...stages.map(p => p.short || p.title)], ["Раздача", "Ход", "Итог"]);
+    assert.ok(stages.every(p => /flip7-art\//.test(p.art)), "every stage has its picture");
+    assert.match(stages[1].steps.join(" "), /перебор/);
+    assert.match(stages[2].steps.join(" "), /7 разных чисел/);
+  });
   t("vengeance cards: five actions, three special numbers, the modifiers (rulebook pp. 8–12)", () => {
     assert.deepStrictEqual([...v.cards.map(k => k.id)], ["just-one-more", "flip4", "swap", "steal", "discard", "zero", "unlucky7", "lucky13", "minus", "half"]);
     for (const k of v.cards) {
