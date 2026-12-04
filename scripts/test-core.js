@@ -1512,6 +1512,15 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.ok(cube && !cube.src, "publisher resolved the +1 question");
     assert.match(cube.a, /постоянно.*любому броску.*шахту.*сейф.*к сумме, а не к каждому/s);
   });
+  t("bigwalk: every stage of the turn has its picture; spare heroes go back to the box", () => {
+    const stages = BH.stagesOf(G, BH.ctxOf(withAb), 1, 1);
+    assert.deepStrictEqual([...stages.map(p => p.short || p.title)], ["Бросок", "Клетка", "Лавки"]);
+    assert.deepStrictEqual([...stages.map(p => (p.art.match(/bigwalk-art\/([a-z-]+)\.webp/) || [])[1])], ["dice", "portal", "finish"]);
+    const heroes = (exp, n) => BH.setupSteps({ ...base, exp, players: ["a", "b", "c", "d", "e"].slice(0, n) }).find(x => x.id === "heroes").text;
+    assert.match(heroes(["more"], 5), /в коробку/);   // 7 heroes with the expansion
+    assert.ok(!/коробку/.test(heroes([], 5)), "five players take all five heroes of the box");
+    assert.match(heroes([], 3), /в коробку/);   // three players of five heroes
+  });
   t("bigwalk: in-game texts are neutral — no «-л» forms", () => {
     const texts = [...G.rounds.reminder(BH.ctxOf(withAb)), ...G.cards.map(k => k.does), ...G.scoring.end(), ...BH.raceGoals(G, base).map(x => x.text + " " + x.ask), ...BH.setupSteps(withAb).map(x => x.text)].join(" ");
     const bad = texts.match(/[А-Яа-яё]+(?:ил|ыл|ал|ял|ёл|ел|шёл|лся|лась)(?![А-Яа-яё])/g) || [];
