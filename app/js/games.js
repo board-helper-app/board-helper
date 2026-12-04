@@ -549,7 +549,10 @@
     const get = id => { const n = intOrNull(d && d[id]); return Number.isFinite(n) ? n : 0; };
     if (x.majority) {
       const mine = get(x.id), others = Object.values(all || {}).map(s => { const n = intOrNull(s && s[x.id]); return Number.isFinite(n) ? n : 0; });
-      return mine > 0 && mine >= Math.max(mine, ...others) ? x.majority : 0;
+      const top = Math.max(mine, ...others);
+      // x.strict: only the one who has more (equal — nobody; Индустрия: Дуэль, the anchors of the Baltic)
+      if (x.strict && others.filter(n => n === top).length > 1) return 0;
+      return mine > 0 && mine >= top ? x.majority : 0;
     }
     if (x.picks) { const sum = BH.endPicked(x, d).reduce((a, b) => a + b, 0); return x.minus ? -sum : sum; }
     const v = get(x.id);

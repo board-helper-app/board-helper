@@ -9,7 +9,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js", "games/ttreurope.js", "games/slywolf.js", "games/carcassonne.js", "games/coffeerush.js", "games/marrakech.js", "games/azul.js", "games/readysetbet.js", "games/tiwanaku.js", "games/fourtails.js"])
+for (const f of ["js/util.js", "js/store.js", "js/games.js", "js/chances.js", "js/charts.js", "js/art.js", "games/flip7.js", "games/flip7v.js", "games/faraway.js", "games/thegang.js", "games/crokinole.js", "games/coconuts.js", "games/goldfever.js", "games/zoo.js", "games/toybattle.js", "games/dobble.js", "games/ribbit.js", "games/jackal.js", "games/bigwalk.js", "games/cheese.js", "games/dragons.js", "games/quoridor.js", "games/hotstreak.js", "games/taco.js", "games/fastrack.js", "games/iki.js", "games/splendorduel.js", "games/catinbox.js", "games/toyshop.js", "games/outfoxed.js", "games/thunderroad.js", "games/cerberus.js", "games/doodledash.js", "games/korova.js", "games/sixes.js", "games/sagrada.js", "games/zoollywood.js", "games/ttreurope.js", "games/slywolf.js", "games/carcassonne.js", "games/coffeerush.js", "games/marrakech.js", "games/azul.js", "games/readysetbet.js", "games/tiwanaku.js", "games/fourtails.js", "games/industryduel.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "app", f), "utf8"), ctx, { filename: f });
 const BH = ctx.BH, g = BH.game("flip7");
 let passed = 0;
@@ -120,6 +120,14 @@ t("search by the rulebook's words", () => {
   assert.ok(BH.searchRules(g, "вторая попытка").slice(0, 3).some(h => /Вторая попытка/.test(h.title)));
 });
 t("every rule from the book has a page, except our own tie note", () => { for (const r of g.rules) if (r.id !== "tie") assert.ok(r.page > 0, r.id); });
+// app.js reads endScore.tieSay[decidedBy] and tieSay.shared when a tie row decides: every game with tieRows must have them
+t("every game with tie rows says why the tie was broken", () => {
+  for (const game of BH.games) {
+    const e = game.endScore; if (!e || !e.tieRows) continue;
+    assert.ok(e.tieSay && typeof e.tieSay.shared === "function", game.id + ": tieSay.shared");
+    for (const r of e.tieRows) assert.ok(typeof e.tieSay[r] === "string", game.id + ": tieSay." + r);
+  }
+});
 // docs/ui.md «Помогать, а не нагружать»: what is read during play is short — a setup step in up to 30 words,
 // a line of the round (a phase step, a reminder, «После раунда») in up to 16; the details live in the rules
 t("in-game texts of every game are short", () => {
@@ -3884,6 +3892,83 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.match(G.terms.head.text, /бинтом голову заменить нельзя/i);
   });
   console.log(`fourtails: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
+}
+{
+  const G = BH.game("industryduel"), before = passed;
+  const sess = (opts = {}) => ({ gameId: "industryduel", players: ["a", "b"], exp: [], opts, rounds: [] });
+  const ctx = o => BH.ctxOf(sess(o));
+  const ids = o => BH.setupSteps(sess(o)).map(s => s.id);
+  const txt = (id, o) => { const st = BH.setupSteps(sess(o)).find(s => s.id === id); return st ? BH.plainText(st.text) : ""; };
+  const ph = (o, r = 1) => BH.stagesOf(G, ctx(o), r, 4).map(p => p.title + ": " + p.steps.join(" ")).join(" | ");
+  const row = (id, o) => BH.endExtra(G, ctx(o)).find(x => x.id === id);
+  t("industryduel p.1, p.4: two players, four rounds, the richest wins; one board of six — none marked is Британия", () => {
+    assert.strictEqual(G.players.min, 2); assert.strictEqual(G.players.max, 2);
+    assert.strictEqual(G.rounds.count, 4); assert.strictEqual(G.scoring.type, "end");
+    const boards = [...G.options.filter(o => o.group === "board").map(o => o.id)];
+    assert.deepStrictEqual(boards, ["alps", "baltic", "transc", "victoria", "newengland"]);
+    assert.ok(G.options.every(o => !o.default));
+    assert.match(txt("board"), /поле «Британия»/); assert.match(txt("board"), /Особых правил у этого поля нет/);
+    assert.match(txt("board", { alps: true }), /поле «Альпы»/);
+  });
+  t("industryduel p.4: setup — the board's own steps, the colours, three pairs chosen by the second player first, 25 cards", () => {
+    assert.deepStrictEqual([...ids()], ["board", "colors", "pairs", "deck"]);
+    assert.deepStrictEqual([...ids({ baltic: true })], ["board", "ferries", "colors", "pairs", "deck"]);
+    assert.deepStrictEqual([...ids({ transc: true })], ["board", "mainline", "colors", "pairs", "deck"]);
+    assert.deepStrictEqual([...ids({ newengland: true })], ["board", "universities", "colors", "pairs", "deck"]);
+    assert.match(txt("colors"), /диски капитала 1–4, 16 поездов и жетон игрока/);
+    assert.match(txt("pairs"), /3 случайных промышленника, рядом с каждым — случайное стартовое предприятие\. Первым пару выбирает игрок без жетона первого игрока, потом его владелец/);
+    assert.match(txt("pairs"), /ресурсы, указанные сверху стартового предприятия/);
+    assert.match(txt("pairs", { randompairs: true }), /случайного промышленника и случайное стартовое предприятие/);
+    assert.match(txt("pairs", { noind: true }), /без промышленников/i); assert.ok(!/жетон игрока/.test(txt("colors", { noind: true }))); assert.match(txt("colors"), /жетон игрока/);
+    assert.match(txt("deck"), /колоду из 25 карт предприятий, вместе с портовыми/);
+    assert.strictEqual(G.first.at, "colors");
+    assert.match(txt("ferries", { baltic: true }), /чёрную переправу положите один рубашкой вверх, на белую — лицом вверх/);
+    assert.match(txt("mainline", { transc: true }), /крайнее левое деление, другой на крайнее правое/);
+    assert.match(txt("universities", { newengland: true }), /по одной над каждым из трёх университетских городов/);
+  });
+  t("industryduel pp.4–6: the round — 6 cards, a disc not where yours or the same value lies, 5 turns; results left to right, compensation first; the path; the production", () => {
+    const a = ph();
+    assert.deepStrictEqual([...BH.stagesOf(G, ctx(), 1, 4).map(s => s.title)], ["Аукцион", "Итоги аукциона", "Путь", "Производство"]);
+    assert.match(a, /выкладывает \*6\* карт обычной стороной вверх под городами нижнего края/);
+    assert.match(a, /Нельзя класть диск туда, где уже лежит твой диск или диск того же значения, даже \[нейтральный\|neutral\]/);
+    assert.match(a, /Один из \*5\* ходов: положи \[жетон игрока\|token\]/); assert.match(ph({ noind: true }), /у тебя \*4\* хода/);
+    assert.match(a, /Разбирай карты слева направо\. Старший диск забирает карту и кладёт её обычной стороной вверх/);
+    assert.match(a, /Сначала получи \[компенсацию\|comp\]: путь \[здесь\|here\] силой, равной диску/);
+    assert.match(a, /Сразу примени его эффект и сбрось карту/);
+    assert.match(a, /примени эффекты двух его городов/); assert.match(a, /Дели её между городами как хочешь/); assert.match(a, /только если проложить его негде/);
+    assert.match(a, /каждое своё предприятие один раз, по очереди\. Вернуться к предыдущей карте уже нельзя/);
+    assert.match(a, /\[Добыча\|mining\] обязательна, а \[переработку\|processing\] можно пропустить/);
+    assert.match(a, /Один раз за фазу можно провести \{modern\|модернизацию\} по эффекту \[стартового предприятия\|starter\]/);
+    assert.match(ph({ alps: true }), /\[туннель\|tunnel\] стоит 1 \{tech\|жетон технологии\}/);
+    assert.match(ph({ baltic: true }), /снижает силу на 1 за каждый \[якорь\|anchor\]/);
+    assert.match(ph({ transc: true }), /\[Рельсы\|rail\] сразу двигают твой поезд по \[магистрали\|mainline\], а после её постройки дают по \*2\* монеты/);
+    assert.match(ph({ victoria: true }), /второй поезд/); assert.match(ph({ newengland: true }), /\[университетском городе\|university\] плати 1/);
+    assert.match(G.rounds.after(ctx(), 1).join(" "), /переворачивает \[жетон первого игрока\|firsttoken\] и передаёт его сопернику/);
+    assert.match(G.rounds.after(ctx(), 4).join(" "), /последний/);
+  });
+  t("industryduel p.6, pp.8–10: money, 2 a technology token left, the board's rewards", () => {
+    assert.strictEqual(BH.endTotal(G, { money: "57", tech: "3" }, ctx(), {}), 63);
+    assert.ok(!row("anchors") && !row("mainline") && !row("mines"));
+    assert.ok(row("anchors", { baltic: true }) && row("mainline", { transc: true }) && row("mines", { victoria: true }));
+    assert.strictEqual(BH.endTotal(G, { money: "40", mainline: true }, ctx({ transc: true }), {}), 53);
+    assert.strictEqual(BH.endTotal(G, { money: "40", mines: "2" }, ctx({ victoria: true }), {}), 60);
+    assert.strictEqual(BH.endTotal(G, { money: "0", mines: "4" }, ctx({ victoria: true }), {}), 40, "p.10: four mines on the board");
+    // the anchors: 10 to the one who has more; equal — nobody (p. 8 «на чьих паромах больше»)
+    const A = { a: { money: "0", anchors: "5" }, b: { money: "0", anchors: "3" } };
+    assert.strictEqual(BH.endTotal(G, A.a, ctx({ baltic: true }), A), 10); assert.strictEqual(BH.endTotal(G, A.b, ctx({ baltic: true }), A), 0);
+    const E = { a: { anchors: "4" }, b: { anchors: "4" } };
+    assert.strictEqual(BH.endTotal(G, E.a, ctx({ baltic: true }), E), 0);
+    // the info rows bring nothing
+    assert.strictEqual(BH.endTotal(G, { money: "10", enterprises: "7", res: "9", firsttoken: true }, ctx(), {}), 10);
+  });
+  t("industryduel p.6: a tie — more enterprise cards, then more resources, then the first player token", () => {
+    const w = s => [...BH.endWinners(G, ["a", "b"], s, ctx()).winners];
+    assert.deepStrictEqual(w({ a: { money: "30", enterprises: "6" }, b: { money: "30", enterprises: "7" } }), ["b"]);
+    assert.deepStrictEqual(w({ a: { money: "30", enterprises: "7", res: "5" }, b: { money: "30", enterprises: "7", res: "4" } }), ["a"]);
+    assert.deepStrictEqual(w({ a: { money: "30", enterprises: "7", res: "5" }, b: { money: "30", enterprises: "7", res: "5", firsttoken: true } }), ["b"]);
+    assert.deepStrictEqual(w({ a: { money: "31" }, b: { money: "30", enterprises: "9" } }), ["a"]);
+  });
+  console.log(`industryduel: ${passed - before} passed${process.exitCode ? ", some FAILED" : ""}`);
 }
 {
   const before = passed;
