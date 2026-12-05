@@ -1671,6 +1671,13 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.ok(G.faq.some(f => f.ref === "end" && /мышеловок при этом не учитываются/.test(f.a) && f.src === "disputed"), "trap holes: the book's sentence stands after the tie rule — disputed");
     assert.ok(G.faq.some(f => f.ref === "small" && f.src === "disputed"), "each turn or only after a peek — disputed");
   });
+  t("cheese: every stage of the turn has its picture", () => {
+    for (const n of [2, 4]) {
+      const stages = BH.stagesOf(G, BH.ctxOf(sess(n)), 1, 1);
+      assert.deepStrictEqual([...stages.map(p => p.short || p.title)], ["Кубик", "Карта", "Резерв"]);
+      assert.deepStrictEqual([...stages.map(p => (p.art.match(/cheese-art\/([a-z-]+)\.webp/) || [])[1])], ["match", "take-discard", "refill"]);
+    }
+  });
   t("cheese p.2: the end — the third trap puts its player out; the most holes wins, equal — the most mouse cards", () => {
     const C = G.scoring.count;
     assert.ok(Array.isArray(G.scoring.goals) && !BH.raceGoals(G, sess(3)).length, "no win at once: the end is always a count");
