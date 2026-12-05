@@ -1803,10 +1803,14 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.ok(G.faq.some(f => /уже на пьедестале/.test(f.q) && f.src === "disputed"), "a card of a dragon on the podium — the book says nothing");
   });
   t("dragons: every picture is in the repository and in the offline cache; forward only shows no way back", () => {
-    const html = [G.cover, G.rounds.art(BH.ctxOf(sess(2))), G.rounds.art(BH.ctxOf(sess(2, { forward: true }))), ...BH.setupSteps(sess(2)).map(s => s.art), ...G.rules.map(r => r.art)].join("");
+    const stageArt = o => BH.stagesOf(G, BH.ctxOf(sess(2, o)), 1, 1).map(s => s.art);
+    const html = [G.cover, ...stageArt(), ...stageArt({ forward: true }), ...BH.setupSteps(sess(2)).map(s => s.art), ...G.rules.map(r => r.art)].join("");
     const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
     for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src); assert.ok(sw.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
-    assert.match(G.rounds.art(BH.ctxOf(sess(2, { forward: true }))), /fly-fwd/); assert.match(G.rounds.art(BH.ctxOf(sess(2))), /fly\.webp/);
+    // a picture on every stage of the turn: the card, the flight (forward only — no way back), the finish
+    const names = o => stageArt(o).map(a => ((a || "").match(/dragons-art\/([a-z-]+)\.webp/) || [])[1]);
+    assert.deepStrictEqual([...names()], ["flip", "fly", "finish"]);
+    assert.deepStrictEqual([...names({ forward: true })], ["flip", "fly-fwd", "finish"]);
   });
   t("dragons: in-game texts are neutral — no «-л» forms", () => {
     const texts = [...G.rounds.reminder(BH.ctxOf(sess(2))), ...G.scoring.end(), ...BH.setupSteps(sess(2)).map(x => x.text), G.first.hint,
