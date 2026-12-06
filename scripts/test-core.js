@@ -1874,7 +1874,13 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.match(sideJump.a, /Клетка приземления должна быть свободной.*без перегородки.*рис[.] 10/);
   });
   t("quoridor: every picture is in the repository and in the offline cache", () => {
-    const html = [G.cover, G.rounds.art, ...BH.setupSteps(sess(2)).map(s => s.art), ...BH.setupSteps(sess(4)).map(s => s.art), ...G.rules.map(r => r.art)].join("");
+    // every stage of the turn has its own picture: the turn, an open way, the jump
+    for (const n of [2, 4]) {
+      const stageArt = BH.stagesOf(G, BH.ctxOf(sess(n)), 1, 1).map(s => (/quoridor-art\/([^."]+)\.webp/.exec(s.art || "") || [])[1]);
+      assert.deepStrictEqual([...stageArt], ["turn", "open", "jump"], "stage pictures, " + n + " players");
+    }
+    assert.ok(!G.rounds.art, "no shared picture of the turn: each stage has its own");
+    const html = [G.cover, ...BH.stagesOf(G, BH.ctxOf(sess(2)), 1, 1).map(s => s.art), ...BH.setupSteps(sess(2)).map(s => s.art), ...BH.setupSteps(sess(4)).map(s => s.art), ...G.rules.map(r => r.art)].join("");
     const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
     assert.strictEqual(srcs.length, 13);
     for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src); assert.ok(sw.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
