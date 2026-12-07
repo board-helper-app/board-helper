@@ -3700,7 +3700,7 @@
   }
 
   /* ---------- start ---------- */
-  BH.version = "0.96.0";
+  BH.version = "0.97.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();
