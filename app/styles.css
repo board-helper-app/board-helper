@@ -655,6 +655,19 @@ details.hint[open]>summary{color:var(--accent)}
 .pc-strip-t span{font-size:14px;color:var(--ink)}
 .pc-strip select{width:auto;max-width:170px;min-height:36px;padding:4px 30px 4px 10px;font-size:14px}
 .pc-strip .pc-bar{grid-column:1/-1;height:8px;background:var(--surface)}
+.pc-strip .pc-fair{grid-column:1/-1;font-size:13px;color:var(--ink)}
+.pc-bar em,.ch-rate-bar em{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink)}
+.ch-rate-bar{position:relative}
+/* correcting a game under way or finished */
+.fix-seat{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:6px 0}
+.fix-seat .input{flex:1 1 90px;min-width:0}
+/* a long name takes the whole row, the buttons go under it */
+.fix-seat.long .input{flex-basis:210px;padding:9px 4px 9px 8px;font-size:15px}
+.fix-add{width:100%;min-width:0}
+.fix-seat .mv{display:flex;gap:2px;margin-left:auto}
+.fix-seat .mv:empty{display:none}
+.field .chip{color:var(--ink)}
+.fix-link{margin-top:4px}
 .pc-filter{align-self:flex-start}
 @media (max-width:899px){body.has-phead .topbar{display:none}
   /* the main action at the bottom of the screen, where the thumb is, even when the tab is short (above the tab bar of the app) */

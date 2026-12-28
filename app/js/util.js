@@ -58,10 +58,12 @@
 
   let toastTimer = null;
   BH.clearToast = () => { clearTimeout(toastTimer); const r = document.getElementById("toast-root"); if (r) r.innerHTML = ""; };
-  BH.toast = (text, action) => {
+  // lift: how far above the bottom to show it, in px (over the foot of an open sheet)
+  BH.toast = (text, action, lift) => {
     const root = document.getElementById("toast-root");
     if (!root) return;
     clearTimeout(toastTimer);
+    root.style.bottom = lift ? lift + "px" : "";
     root.innerHTML = `<div class="toast"><span>${BH.esc(text)}</span>${action ? `<button type="button">${BH.esc(action.label)}</button>` : ""}</div>`;
     if (action) root.querySelector("button").addEventListener("click", () => { root.innerHTML = ""; action.run(); });
     toastTimer = setTimeout(() => { root.innerHTML = ""; }, action ? 6000 : 3200);

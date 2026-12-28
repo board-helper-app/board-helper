@@ -42,7 +42,45 @@
     } });
 
   /* game options offered when creating a game (e.g. Flip 7's solo challenge): the ones that apply now */
-  // the options as last time: of the latest finished game of this kind that kept any (one recorded afterwards keeps none)
+  /* another player in a seat of a game under way or finished (written down by mistake, or two mixed up): everything kept
+     by the player's id — the rounds, the pad, the result — goes over to the new one. map: { oldId: newId }, all at once,
+     so two players may change places */
+  BH.swapPlayers = (s, map) => {
+    const to = v => (typeof v === "string" && Object.prototype.hasOwnProperty.call(map, v) ? map[v] : v);
+    const walk = v => (Array.isArray(v) ? v.map(walk) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [to(k), walk(x)])) : to(v));
+    for (const k of ["players", "first", "winners", "rounds", "final", "finalDetail", "race", "coop"]) if (s[k] !== undefined) s[k] = walk(s[k]);
+    return s;
+  };
+  /* what a game was played with — the expansions and the mode: its key and its name for the filter of the statistics.
+     A game recorded afterwards by an older version kept no mode, although the game has some: «режим не записан» */
+  BH.variantOf = s => {
+    const g = BH.game(s.gameId), opts = s.opts || {}, on = ((g && g.options) || []).filter(o => opts[o.id]);
+    const exp = ((g && g.expansions) || []).filter(e => (s.exp || []).includes(e.id));
+    const lost = !!g && !Object.keys(opts).length && BH.gameOptions(g, BH.ctxOf(s)).length > 0;
+    const names = exp.map(e => e.short || e.name).concat(on.map(o => o.short || o.label), lost ? ["режим не записан"] : []);
+    return { key: [...exp.map(e => e.id), "|", ...on.map(o => o.id), lost ? "?" : ""].join(" "), name: names.length ? names[0].charAt(0).toUpperCase() + names.join(", ").slice(1) : "Обычная игра" };
+  };
+  /* the share of wins if everybody at the table were equal: 1 of 4 players, 1 of 2 pairs, 2 of 5 when two won together.
+     A game played alone counts as it ended, so it neither helps nor spoils the comparison */
+  BH.fairShare = s => { const sides = BH.sidesOf(s); return sides.filter(sd => sd.some(id => s.winners.includes(id))).length / Math.max(1, sides.length); };
+  // the modes after the number of players has changed: the ones that still apply stay as chosen, new ones take their default
+  BH.refitOpts = s => {
+    const g = BH.game(s.gameId), old = s.opts || {}; s.opts = {};
+    for (let k = 0; k < 2; k++) for (const o of BH.gameOptions(g, BH.ctxOf(s))) if (!(o.id in s.opts)) s.opts[o.id] = o.id in old ? !!old[o.id] : !!o.default;
+    const fit = BH.gameOptions(g, BH.ctxOf(s)).map(o => o.id);
+    for (const id of Object.keys(s.opts)) if (!fit.includes(id)) delete s.opts[id];
+    return s;
+  };
+  /* the evening a game belongs to: a game begun after midnight (before 5 in the morning) is still the evening before;
+     on the night of the New Year it stays in its own year */
+  BH.eveningOf = t => {
+    const own = new Date(t).setHours(0, 0, 0, 0), d = new Date(t); if (d.getHours() >= 5) return own;
+    d.setDate(d.getDate() - 1); const eve = d.setHours(0, 0, 0, 0);
+    return new Date(eve).getFullYear() === new Date(own).getFullYear() ? eve : own;
+  };
+  // the longest time of a game in minutes: «30–45 мин» — 45
+  BH.maxMinutes = g => { const n = String((g && g.time) || "").match(/\d+/g); return n ? Math.max(...n.map(Number)) : 0; };
+  // the options as last time: of the latest finished game of this kind that kept any (one recorded by an older version kept none)
   BH.lastOpts = (sessions, gameId) => {
     const fin = (sessions || []).filter(s => s.gameId === gameId && s.status === "finished" && s.opts && Object.keys(s.opts).length);
     return fin.length ? Object.assign({}, fin.reduce((a, s) => ((s.created || 0) > (a.created || 0) ? s : a)).opts) : {};
@@ -210,7 +248,7 @@
     played.sort((a, b) => BH.sessionDate(a) - BH.sessionDate(b));
     const evenings = new Map(), games = new Map(), wins = new Map(), runs = new Map(), bestRuns = new Map();
     for (const s of played) {
-      const day = new Date(BH.sessionDate(s)).setHours(0, 0, 0, 0);
+      const day = BH.eveningOf(BH.sessionDate(s));
       const duration = s.startedAt && s.finishedAt > s.startedAt ? s.finishedAt - s.startedAt : 0;
       evenings.set(day, (evenings.get(day) || 0) + duration);
       games.set(s.gameId, (games.get(s.gameId) || 0) + 1);
@@ -402,6 +440,7 @@
     const favPlace = [...places.entries()].sort((a, b) => b[1] - a[1])[0];
     return {
       played: mine.length, rated: solo.length, wins, rate: solo.length ? wins / solo.length : 0,
+      fair: solo.length ? solo.reduce((a, s) => a + BH.fairShare(s), 0) / solo.length : null,
       team: { n: team.length, wins: team.filter(s => s.winners.includes(pid)).length },
       time: mine.reduce((a, s) => a + dur(s), 0), hIndex: h, longestStreak: longest, currentStreak: current,
       games: list, opponents: [...opp.values()].sort((a, b) => b.n - a.n || b.myWins - a.myWins),

@@ -237,7 +237,7 @@
     ],
 
     finishNote(s) {
-      if (s.players.length > 2 || !(s.opts && s.opts.challenge) || BH.hasFinal(s)) return "";
+      if (s.players.length > 2 || !(s.opts && s.opts.challenge) || !s.rounds.length || BH.hasFinal(s)) return "";
       const n = s.rounds.length, best = Math.max(0, ...Object.values(BH.totals(s)));
       const rounds = `${n} ${BH.plural(n, "раунд", "раунда", "раундов")}`;
       if (best < 200) return { ok: false, text: `Вызов: партию завершили на ${best} ${BH.plural(best, "очке", "очках", "очках")} за ${rounds}, до 200 не дошли.` };

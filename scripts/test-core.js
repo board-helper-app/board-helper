@@ -1212,7 +1212,7 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.strictEqual(BH.chances.forPlay(BH.session("now")).kind, "wins");
     BH.state.settings.chances = false;
     assert.strictEqual(BH.chances.forPlay(BH.session("now")), null, "switched off");
-    assert.strictEqual(JSON.stringify(BH._normalize({ settings: {} }).settings), JSON.stringify({ theme: "auto", voiceRate: 1, speakAnswers: true, chances: true, kidsChances: false }));
+    assert.strictEqual(JSON.stringify(BH._normalize({ settings: {} }).settings), JSON.stringify({ theme: "auto", voiceRate: 1, speakAnswers: true, awake: true, chances: true, kidsChances: false }));
   });
   t("chances by wins: a newcomer is not «the favourite» against one who lost; 3:0 is about 75%, not a sure thing", () => {
     load([1, 2, 3].map(i => fin("p" + i, "goldfever", ["b", "c"], ["c"])).concat([cur("goldfever", ["b", "d"])]));
@@ -4310,4 +4310,48 @@ t("a sheet closed without saving is given back once, over the same game only", (
   for (let i = 0; i < 12; i++) D.keep("k" + i, "b", { i });
   assert.ok([...Array(12).keys()].filter(i => D.take("k" + i, "b")).length <= 8);
   assert.ok(!JSON.stringify(BH.state).includes("k11"));
+});
+t("a player changed for another one takes over everything written; two may change places", () => {
+  const s = () => ({ id: "s", gameId: "dixit", placeId: "a", exp: ["a"], opts: { a: true }, players: ["a", "b", "c"], first: "a", winners: ["a"], final: { a: 5, b: 3 }, finalDetail: { a: { cards: [1], x: 2 } },
+    rounds: [{ at: 1, leader: "a", scores: { a: 3, b: 1, c: 0 }, flags: { a: { bust: true } }, detail: { b: { vote: "a" } } }], race: { how: "goal", counts: { a: 2 }, out: "a" } });
+  const x = JSON.parse(JSON.stringify(BH.swapPlayers(s(), { a: "z" })));
+  assert.deepStrictEqual(x.players, ["z", "b", "c"]); assert.strictEqual(x.first, "z"); assert.deepStrictEqual(x.winners, ["z"]);
+  assert.deepStrictEqual(x.final, { z: 5, b: 3 }); assert.deepStrictEqual(x.finalDetail, { z: { cards: [1], x: 2 } });
+  assert.deepStrictEqual(x.rounds[0], { at: 1, leader: "z", scores: { z: 3, b: 1, c: 0 }, flags: { z: { bust: true } }, detail: { b: { vote: "z" } } });
+  assert.deepStrictEqual(x.race, { how: "goal", counts: { z: 2 }, out: "z" });
+  assert.strictEqual(x.placeId, "a"); assert.deepStrictEqual(x.exp, ["a"]); assert.deepStrictEqual(x.opts, { a: true });
+  const y = JSON.parse(JSON.stringify(BH.swapPlayers(s(), { a: "b", b: "a" })));
+  assert.deepStrictEqual(y.players, ["b", "a", "c"]); assert.deepStrictEqual(y.final, { b: 5, a: 3 }); assert.deepStrictEqual(y.rounds[0].scores, { b: 3, a: 1, c: 0 });
+});
+t("the variant of a game: the expansions and the mode; one recorded without its mode says so", () => {
+  const v = (gameId, opts, exp = []) => BH.variantOf({ gameId, players: ["a", "b", "c"], exp, opts });
+  assert.strictEqual(v("flip7v", { brutal: false }).name, "Обычная игра");
+  assert.match(v("flip7v", { brutal: true }).name, /жесток/i);
+  assert.strictEqual(v("flip7v", {}).name, "Режим не записан");
+  assert.notStrictEqual(v("flip7v", {}).key, v("flip7v", { brutal: false }).key);
+  assert.strictEqual(v(BH.games.find(g => !(g.options || []).length && !(g.expansions || []).length).id, {}).name, "Обычная игра", "a game without modes has nothing to lose");
+});
+t("the fair share of wins: by the sides at the table", () => {
+  const s = (gameId, n, winners = ["p0"]) => ({ gameId, players: Array.from({ length: n }, (_, i) => "p" + i), exp: [], opts: {}, winners });
+  assert.strictEqual(BH.fairShare(s("azul", 4)), 0.25); assert.strictEqual(BH.fairShare(s("crokinole", 4)), 0.5, "two pairs"); assert.strictEqual(BH.fairShare(s("crokinole", 2)), 0.5);
+  assert.strictEqual(BH.fairShare(s("azul", 4, ["p0", "p1"])), 0.5, "a shared win"); assert.strictEqual(BH.fairShare(s("sagrada", 1, [])), 0, "alone and lost"); assert.strictEqual(BH.fairShare(s("sagrada", 1)), 1);
+});
+t("another number of players: the modes that still apply stay, new ones take their default", () => {
+  const fit = (gameId, n, opts) => ({ ...BH.refitOpts({ gameId, exp: [], players: Array.from({ length: n }, (_, i) => "p" + i), opts }).opts });
+  assert.strictEqual(fit("fourtails", 2, {}).duel, true); assert.ok(!("duel" in fit("fourtails", 3, { duel: true })));
+  assert.ok(!("challenge" in fit("flip7", 3, { challenge: true }))); assert.strictEqual(fit("flip7", 2, { challenge: true }).challenge, true);
+});
+t("the challenge of Flip 7 is judged by its rounds only: a game recorded without them says nothing", () => {
+  for (const id of ["flip7", "flip7v"]) assert.strictEqual(BH.game(id).finishNote({ gameId: id, players: ["a", "b"], exp: [], opts: { challenge: true }, rounds: [], winners: ["a"] }), "", id);
+});
+t("an evening goes on after midnight, not into another year", () => {
+  const d = (...a) => new Date(...a).getTime();
+  assert.strictEqual(BH.eveningOf(d(2026, 4, 10, 1, 30)), d(2026, 4, 9)); assert.strictEqual(BH.eveningOf(d(2026, 4, 10, 5, 0)), d(2026, 4, 10));
+  assert.strictEqual(BH.eveningOf(d(2026, 4, 1, 0, 10)), d(2026, 3, 30)); assert.strictEqual(BH.eveningOf(d(2027, 0, 1, 1, 0)), d(2027, 0, 1));
+  const s = (id, at) => ({ id, gameId: "azul", status: "finished", players: ["a"], winners: ["a"], created: at, rounds: [] });
+  assert.strictEqual(BH.yearReview([s("1", d(2026, 4, 9, 22)), s("2", d(2026, 4, 10, 0, 40))], 2026).evenings, 1);
+});
+t("every game tells its longest time and fits the filter of the catalogue", () => {
+  for (const g of BH.games) if (g.time) assert.ok(BH.maxMinutes(g) >= 5 && BH.maxMinutes(g) <= 240, g.id + " " + g.time);
+  assert.strictEqual(BH.maxMinutes({ time: "30–45 мин" }), 45); assert.strictEqual(BH.maxMinutes({}), 0);
 });

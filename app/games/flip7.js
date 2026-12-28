@@ -173,7 +173,7 @@
     ],
 
     finishNote(s) {
-      if (s.players.length > 2 || !(s.opts && s.opts.challenge) || BH.hasFinal(s)) return "";
+      if (s.players.length > 2 || !(s.opts && s.opts.challenge) || !s.rounds.length || BH.hasFinal(s)) return "";
       const n = s.rounds.length, best = Math.max(0, ...Object.values(BH.totals(s)));
       if (best < 200) return { ok: false, text: `Вызов не выполнен: партию завершили на ${best} ${BH.plural(best, "очке", "очках", "очках")}, до 200 не дошли.` };
       return n < 5 ? { ok: true, text: `Вызов выполнен: 200 очков за ${n} ${BH.plural(n, "раунд", "раунда", "раундов")}.` } : { ok: false, text: `Вызов не выполнен: понадобилось ${n} ${BH.plural(n, "раунд", "раунда", "раундов")}, а нужно меньше пяти.` };

@@ -78,7 +78,7 @@
     for (const g of BH.games) routes.push("#/games/" + g.id);
     for (const p of S.players) routes.push("#/players/" + p.id);
     for (const p of S.places) routes.push("#/places/" + p.id);
-    for (const s of S.sessions) { routes.push("#/s/" + s.id); if (s.status !== "finished") routes.push("#/s/" + s.id + "/rules"); }
+    for (const s of S.sessions) { routes.push("#/s/" + s.id, "#/s/" + s.id + "/edit"); if (s.status !== "finished") routes.push("#/s/" + s.id + "/rules"); }
     for (const r of routes) { await visit(r); out.push(...await withTabs(r)); }
     // the new game form, every step open
     await visit("#/new");

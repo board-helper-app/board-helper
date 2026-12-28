@@ -172,7 +172,7 @@
         }
       }
       else if (r.a === "games" && r.b) { const g = BH.game(r.b); nav = "games"; if (g) { html = viewGame(g); after = () => BH.rulesUI.bind(main, g); } else html = notFound("Такой игры нет в каталоге."); }
-      else if (r.a === "games") { html = viewGames(); nav = "games"; }
+      else if (r.a === "games") { html = viewGames(); nav = "games"; after = filterGames; }
       else if (r.a === "players" && r.b) {
         const p = BH.player(r.b); nav = "menu";
         if (!p && backOf() !== null && !ovPushed) { history.back(); html = ""; }   // a deleted player, reached with Back / Forward
@@ -194,6 +194,7 @@
     document.body.classList.toggle("has-phead", !!main.querySelector(".phead"));
     BH.$$("[data-nav]").forEach(a => { if (a.dataset.nav === nav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     if (after) { try { after(); } catch (e) { console.error(e); } }
+    keepAwake();
     renderOverlay();
     updateSync();
     BH.assets.hydrate(main);
@@ -206,7 +207,7 @@
   BH.uiBusy = () => {
     const a = document.activeElement;
     const typing = a && a.matches && a.matches("main input:not([type=checkbox]), main textarea") && a.value;   // half-typed text would be lost by a redraw
-    return !!(sheet || dialog || ask || spinning || typing);
+    return !!(sheet || dialog || ask || spinning || typing || fixing);
   };
   const notFound = text => `<div class="empty"><p>${esc(text)}</p><p style="margin-top:12px"><a class="btn" href="#/">На главную</a></p></div>`;
   // a back link to the previous screen steps back in the history instead of adding an entry,
@@ -458,7 +459,7 @@
       <section class="panel"><div class="list">
         ${row("#/settings/sync", IC.cloud, "Синхронизация", BH.cloud.cfg ? "с GitHub, включена" : "не подключена")}
         ${row("#/settings/voice", IC.mic, "Голосовой помощник", voice)}
-        ${row("#/settings/theme", IC.sun, "Оформление", "тема: " + theme)}
+        ${row("#/settings/theme", IC.sun, "Оформление и экран", "тема: " + theme)}
         ${row("#/settings/chances", IC.odds, "Шансы в партии", st.chances === false ? "не показывать" : st.kidsChances ? "во всех играх" : "кроме детских игр")}
         ${row("#/settings/backup", IC.save, "Копия данных", "сохранить в файл или загрузить")}
       </div></section>
@@ -500,8 +501,7 @@
     draft.step = g0 && g0.expansions.length ? "exp" : nextStep();
   }
   const draftCtx = () => ({ players: draft.players.length, exp: new Set(draft.exp), has: id => draft.exp.includes(id), opt: id => !!draft.opts[id] });
-  // the options in play: a game recorded afterwards has none (they stay ticked in the draft in case the date is put back)
-  const draftOpts = () => (draftPast() ? {} : draft.opts || {});
+  const draftOpts = () => (draft && draft.opts) || {};
   const draftPast = () => !draft.editId && draft.date < Date.now() - PAST_MS;
   const localInput = ts => { const d = new Date(ts), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
   // options start as in the last game of this kind, else with their "default", the first time they apply (once: meant for the first game only)
@@ -514,14 +514,22 @@
   // what still keeps the game from being created, or "" when it is ready
   function draftProblem() {
     { const g0 = BH.game(draft.gameId), t = draft.tally || {}, w = ((g0 && g0.scoring) || {}).wins || 3;
-      if (g0 && BH.isCoop(g0) && draftPast()) {
-        if (t.ok === w && t.fail === w) return `Не бывает ${w} хранилищ и ${w} тревог сразу — игра кончается раньше`;
+      if (g0 && BH.isCoop(g0) && draftPast()) { const f = draftLosses(g0);
+        if (t.fail > f) return `В этом режиме банду ловят на ${f}-й тревоге — исправьте число тревог`;
+        if (t.ok === w && t.fail === f) return `Не бывает ${w} хранилищ и ${f} тревог сразу — игра кончается раньше`;
         if (t.ok === w && draft.coop === "lose") return `${w} хранилища — это победа банды`;
-        if (t.fail === w && draft.coop === "win") return `${w} тревоги — это поражение`;
+        if (draft.coop === "lose" && t.fail !== undefined && t.fail < f) return `Поражение — это ${f} тревоги. Исправьте число тревог или итог`;
+        if (draft.coop === "win" && t.ok !== undefined && t.ok < w) return `Победа — это ${w} хранилища. Исправьте число хранилищ или итог`;
+        if (t.fail === f && draft.coop === "win") return `${f} тревоги — это поражение`;
       } }
     const g = BH.game(draft.gameId);
-    if (!g) return "Выберите игру";
-    const n = draft.players.length;
+    // no result marked would be read as a defeat
+    return !g ? "Выберите игру" : tableProblem(g, draft.players.length) || (BH.isCoop(g) && draftPast() && !draft.coop ? "Отметьте итог: победа или поражение" : "");
+  }
+  // how many alarms end a cooperative game in the mode chosen (The Gang: 3, «Мастер-вор» — 2)
+  const draftLosses = g => { const l = g.scoring && g.scoring.losses; return typeof l === "function" ? l(draftCtx()) : l || 3; };
+  // so many players cannot play it — why, or ""
+  function tableProblem(g, n) {
     if (n < g.players.min) return `Нужно минимум ${g.players.min} ${BH.plural(g.players.min, "игрок", "игрока", "игроков")}`;
     if (n > g.players.max) return `«${g.name}»: не больше ${g.players.max} игроков`;
     if (g.players.only && !g.players.only.includes(n)) return `«${g.name}»: играют ${g.teams ? g.players.only.map(k => (k === 4 ? "4 — двумя парами" : `${k} игрока`)).join(" или ") : `${g.players.only.join(" или ")} игрока`}`;
@@ -548,7 +556,7 @@
   }
   // the first step that still needs something: the game, then the players until there are as many
   // as the game is meant for (a game that allows one player still opens the list), else none
-  const nextStep = () => { const g = BH.game(draft.gameId); return !g ? "game" : draftProblem() || draft.players.length < (g.players.recommendedMin || g.players.min) ? "players" : null; };
+  const nextStep = () => { const g = BH.game(draft.gameId); return !g ? "game" : tableProblem(g, draft.players.length) || draft.players.length < (g.players.recommendedMin || g.players.min) ? "players" : null; };
   const whenText = ts => {
     const t = BH.fmtTime(ts), day = new Date(); day.setHours(0, 0, 0, 0);
     const start = day.getTime(), prev = new Date(day); prev.setDate(prev.getDate() - 1);
@@ -620,8 +628,8 @@
         ${g && g.playersHint ? `<div class="note info">${esc(g.playersHint)}</div>` : ""}
         ${g && cnt >= g.players.min && g.players.recommendedMin && cnt < g.players.recommendedMin ? `<div class="note info">${esc(g.playersNote || `По правилам в «${g.name}» играют от ${g.players.recommendedMin} ${BH.plural(g.players.recommendedMin, "игрока", "игроков", "игроков")}.`)}</div>` : ""}`;
     }
-    const playersOk = !!g && !draftProblem();
-    const playersSum = cnt ? `<span class="faces">${draft.players.slice(0, 5).map(id => BH.avatar(BH.player(id), "sm")).join("")}</span>${cnt} ${BH.plural(cnt, "игрок", "игрока", "игроков")}${g && !playersOk ? ` · <span class="warn-t">${esc(draftProblem())}</span>` : ""}`
+    const playersOk = !!g && !tableProblem(g, cnt);
+    const playersSum = cnt ? `<span class="faces">${draft.players.slice(0, 5).map(id => BH.avatar(BH.player(id), "sm")).join("")}</span>${cnt} ${BH.plural(cnt, "игрок", "игрока", "игроков")}${g && !playersOk ? ` · <span class="warn-t">${esc(tableProblem(g, cnt))}</span>` : ""}`
       : '<span class="warn-t">Никого</span>';
     const playersSec = step2("players", "Игроки", playersSum, playersBody, playersOk && cnt >= (g.players.recommendedMin || g.players.min));
 
@@ -633,19 +641,19 @@
          <span class="mv"><button class="icon-btn" data-act="seat-up" data-i="${i}" aria-label="Выше: ${esc(p.name)}" ${i ? "" : "disabled"}>${I.up}</button><button class="icon-btn" data-act="seat-down" data-i="${i}" aria-label="Ниже: ${esc(p.name)}" ${i < cnt - 1 ? "" : "disabled"}>${I.down}</button></span></div>`; }).join("")}</div>
        <button type="button" class="btn ghost sm" data-act="seat-shuffle">${IC.dice}Рассадить случайно</button>`, true) : "";
 
-    // the game mode: the game's options (a challenge, a harder variant…); not for a game recorded afterwards
-    const opts = g && !past ? draftOptions(g) : [];
+    // the game mode: the game's options (a challenge, a harder variant…), for a game recorded afterwards too
+    const opts = g ? draftOptions(g) : [];
     const on = opts.filter(o => draft.opts[o.id]);
     const modeSec = opts.length ? step2("mode", "Режим игры", on.length ? esc(on.map(o => o.short || o.label).join(", ")) : "Обычная игра",
       `<div class="stack" style="gap:6px">${opts.map(o => `<label class="check" style="font-weight:500"><input type="checkbox" data-act="draft-opt" data-id="${esc(o.id)}" ${draft.opts[o.id] ? "checked" : ""}> ${esc(o.label)}</label>`).join("")}</div>`, true) : "";
 
     let resultSec = "";
     if (past && g && cnt && BH.isCoop(g)) {
-      const t = draft.tally || {}, wins = (g.scoring && g.scoring.wins) || 3, sc = t.ok !== undefined || t.fail !== undefined ? ` · ${t.ok ?? "?"}:${t.fail ?? "?"}` : "";
-      const row = (k, label) => `<div class="tally-row"><span class="label">${label}</span><div class="chips">${Array.from({ length: wins + 1 }, (_, n) => `<button class="chip" data-act="draft-tally" data-k="${k}" data-v="${n}" aria-pressed="${t[k] === n}">${n}</button>`).join("")}</div></div>`;
-      resultSec = step2("result", "Итог", (draft.coop === "win" ? "Банда победила" : draft.coop === "lose" ? "Банда попалась" : "Итог — по желанию") + sc,
-        `<p class="small muted">Счёт можно не вписывать. 3 хранилища — победа банды, 3 тревоги — поражение (в режиме «Мастер-вор» хватит 2 тревог).</p>
-        ${row("ok", "Хранилища вскрыли")}${row("fail", "Тревоги")}
+      const t = draft.tally || {}, wins = (g.scoring && g.scoring.wins) || 3, fails = draftLosses(g), sc = t.ok !== undefined || t.fail !== undefined ? ` · ${t.ok ?? "?"}:${t.fail ?? "?"}` : "";
+      const row = (k, label, most) => `<div class="tally-row"><span class="label">${label}</span><div class="chips">${Array.from({ length: most + 1 }, (_, n) => `<button class="chip" data-act="draft-tally" data-k="${k}" data-v="${n}" aria-pressed="${t[k] === n}">${n}</button>`).join("")}</div></div>`;
+      resultSec = step2("result", "Итог", (draft.coop === "win" ? "Банда победила" : draft.coop === "lose" ? "Банда попалась" : "Победа или поражение?") + sc,
+        `<p class="small muted">Счёт можно не вписывать. ${wins} хранилища — победа банды, ${fails} тревоги — поражение.</p>
+        ${row("ok", "Хранилища вскрыли", wins)}${row("fail", "Тревоги", fails)}
         <div class="chips" style="margin-top:12px"><button class="chip" data-act="draft-coop" data-v="win" aria-pressed="${draft.coop === "win"}"><span class="won">${IC.trophy}</span>Победа банды</button><button class="chip" data-act="draft-coop" data-v="lose" aria-pressed="${draft.coop === "lose"}">Поражение</button></div>`, !!draft.coop || !!sc);
     } else if (past && g && cnt && BH.isRace(g)) {
       const wn = draft.winners.filter(id => draft.players.includes(id));
@@ -679,7 +687,7 @@
       const chip = (v, label) => `<button type="button" class="chip" data-act="draft-one-mini" data-v="${esc(v)}" aria-pressed="${draft.mini === v}">${esc(label)}</button>`;
       resultSec = step2("result", "Итог", k ? "«" + esc(k.name) + "»" + (wn.length ? ": " + esc(wn.map(pname).join(", ")) : "") : wn.length ? "Победа: " + esc(wn.map(pname).join(", ")) : "Мини-игра и победитель — по желанию",
         `<p class="small muted">${esc(O.what)}</p>
-        <div class="chips" style="margin-top:8px">${BH.raceCards(g, { opts: {}, players: draft.players, exp: [] }).map(x => chip(x.id, x.name.replace(/­/g, ""))).join("")}${chip("many", "Несколько мини-игр")}</div>
+        <div class="chips" style="margin-top:8px">${BH.raceCards(g, { opts: draftOpts(), players: draft.players, exp: [] }).map(x => chip(x.id, x.name.replace(/­/g, ""))).join("")}${chip("many", "Несколько мини-игр")}</div>
         ${k ? `<p class="small muted" style="margin:12px 0 6px">${esc(k.count)} Побеждает тот, у кого ${k.goal === "fewest" ? "меньше" : "больше"} всех.</p>
           ${draft.players.map(id => { const p = BH.player(id) || { name: "?", color: "#888" }; return `<div class="race-row">${BH.avatar(p, "sm")}<span class="race-nm">${esc(p.name)}</span>
             <input class="input score-in" type="number" inputmode="numeric" min="0" max="55" data-act="draft-one-count" data-p="${esc(id)}" value="${(draft.oneCounts || {})[id] ?? ""}" placeholder="—" aria-label="${esc(O.unit[2] + ": " + p.name)}"></div>`; }).join("")}
@@ -688,7 +696,7 @@
         !!k || wn.length > 0);
     } else if (past && g && cnt) {
       // a game with a score pad (Iki): the pad kept from that evening can be written in line by line
-      const padNote = hasPad({ gameId: g.id, exp: draft.exp, players: draft.players, opts: {} }, g) ? `<div class="note info small" style="margin-top:14px">${padBy(g).form} — итог и победителя посчитает приложение.
+      const padNote = hasPad({ gameId: g.id, exp: draft.exp, players: draft.players, opts: draftOpts() }, g) ? `<div class="note info small" style="margin-top:14px">${padBy(g).form} — итог и победителя посчитает приложение.
         <button type="button" class="btn block" data-act="draft-save-pad" style="margin-top:8px" ${draftProblem() ? "disabled" : ""}>${I.edit}<span>Записать и вписать ${padBy(g).by}</span></button></div>` : "";
       const scored = draft.players.filter(id => draft.final[id] !== undefined && draft.final[id] !== "").length;
       const ptsWord = (BH.oneFixed(g) && g.scoring.one.word) || "очки", cap = t => t.charAt(0).toUpperCase() + t.slice(1);
@@ -715,7 +723,7 @@
     const g = BH.game(draft.gameId);
     if (!g) return;
     const opts = {};
-    if (!draftPast()) for (const o of BH.gameOptions(g, draftCtx())) opts[o.id] = !!draft.opts[o.id];   // a recorded game has no options in play
+    for (const o of draftOptions(g)) opts[o.id] = !!draft.opts[o.id];
     if (draft.editId) {
       const s = BH.session(draft.editId);
       if (!s) { draft = null; go("#/"); return; }
@@ -781,6 +789,64 @@
     goReplace("#/s/" + s.id + "/" + (s.status === "setup" ? "setup" : s.status === "first" ? "first" : "play"));
   }
 
+  /* ---------- a game under way or finished: its date, place and players put right ---------- */
+  /* #/s/<id>/edit of a game that has begun. The game itself, its rounds and its result stay; a player is changed for
+     another one, who takes over everything written for the first (BH.swapPlayers). Players are added, removed only while
+     nothing is written yet: later that would change the score */
+  let fixing = null;   // { id, date, placeId, seats: [{ from: the player in that seat before, null for a new one, id }] }
+  const startFix = s => { fixing = { id: s.id, date: s.created, placeId: s.placeId, seats: s.players.map(id => ({ from: id, id })) }; };
+  const canResize = s => s.status === "playing" && !s.rounds.length;
+  const canReseat = s => s.status === "playing" && s.players.length > 1 && !(s.rounds.length && BH.isTeamGame(s));
+  // only what is changed here may stop the saving: a wrong date, a number of players the game does not take
+  const fixProblem = (s, g) => (!Number.isFinite(fixing.date) || new Date(fixing.date).getFullYear() < 1990 ? "Проверьте дату" : fixing.date > Date.now() + 60000 && fixing.date !== s.created ? "Эта дата ещё не наступила"
+    : canResize(s) ? tableProblem(g, fixing.seats.length) : "");
+  const fixFoot = (s, g) => { const problem = fixProblem(s, g); return `${problem ? `<p class="foot-hint" id="foot-hint" role="status">${esc(problem)}</p>` : ""}<button class="btn primary big block" data-act="fix-save" ${problem ? 'disabled aria-describedby="foot-hint"' : ""}>Сохранить</button>`; };
+  const fixHome = s => "#/s/" + s.id + "/" + (s.status === "finished" ? "done" : "play");
+  function viewFix(s, g) {
+    if (!fixing || fixing.id !== s.id) startFix(s);
+    const done = s.status === "finished", size = canResize(s), order = canReseat(s), n = fixing.seats.length, taken = fixing.seats.map(x => x.id);
+    const pool = S().players.filter(p => !p.hidden || taken.includes(p.id)).sort((a, b) => a.name.localeCompare(b.name, "ru"));
+    const seat = (x, i) => { const p = BH.player(x.id) || { name: "?", color: "#888" };
+      return `<div class="fix-seat${p.name.length > 10 ? " long" : ""}">${BH.avatar(p, "sm")}<select class="input" data-act="fix-seat" data-i="${i}" aria-label="Игрок ${i + 1}">${pool.map(q => `<option value="${esc(q.id)}" ${q.id === x.id ? "selected" : ""}>${esc(q.name)}</option>`).join("")}</select>
+        <span class="mv">${order ? `<button type="button" class="icon-btn" data-act="fix-up" data-i="${i}" aria-label="Выше: ${esc(p.name)}" ${i ? "" : "disabled"}>${I.up}</button><button type="button" class="icon-btn" data-act="fix-down" data-i="${i}" aria-label="Ниже: ${esc(p.name)}" ${i < n - 1 ? "" : "disabled"}>${I.down}</button>` : ""}${size ? `<button type="button" class="icon-btn" data-act="fix-del" data-i="${i}" aria-label="Убрать: ${esc(p.name)}" ${n > 1 ? "" : "disabled"}>${I.x}</button>` : ""}</span></div>`; };
+    const free = pool.filter(p => !taken.includes(p.id));
+    const note = done ? "Записан не тот игрок? Выберите другого: очки и победа перейдут к нему."
+      : size ? "Порядок — по часовой стрелке, как сидите." : "Можно заменить одного игрока другим: очки прежнего перейдут к новому. Добавить или убрать игрока после первого раунда нельзя.";
+    return `<div class="stack">
+      <div>${backLink(fixHome(s), done ? "Итог" : "Партия")}<div class="page-head"><div><h1>Исправить партию</h1><p class="sub">${esc(g.name)}</p></div></div></div>
+      <section class="panel stack"><label class="field">Дата и время<input class="input" type="datetime-local" data-act="fix-date" value="${localInput(fixing.date)}" max="${localInput(Date.now())}"></label>
+        <div class="field">Место<div class="chips">${S().places.map(p => `<button type="button" class="chip" data-act="fix-place" data-id="${esc(p.id)}" aria-pressed="${p.id === fixing.placeId}">${esc(p.name)}</button>`).join("")}<button type="button" class="chip" data-act="fix-place" data-id="" aria-pressed="${!fixing.placeId}">Не указывать</button></div></div></section>
+      <section class="panel"><h2>Игроки</h2><p class="small muted" style="margin:4px 0 8px">${note}</p>
+        ${fixing.seats.map(seat).join("")}
+        ${size && free.length && n < g.players.max ? `<select class="input fix-add" data-act="fix-add" aria-label="Добавить игрока"><option value="">Добавить игрока…</option>${free.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select>` : ""}</section>
+      <div class="sticky-foot" id="fix-foot">${fixFoot(s, g)}</div>
+    </div>`;
+  }
+  function saveFix() {
+    const s = fixing && BH.session(fixing.id), g = s && BH.game(s.gameId);
+    if (!s || !g || fixProblem(s, g)) return;
+    // the game went on meanwhile on another device: its players are not the ones on the screen
+    const kept = fixing.seats.map(x => x.from).filter(Boolean), gone = s.players.filter(id => !kept.includes(id)), size = kept.length !== fixing.seats.length || gone.length;
+    if (kept.some(id => !s.players.includes(id)) || (size && !canResize(s))) { startFix(s); render(); BH.toast("Партия изменилась на другом устройстве. Проверьте и сохраните ещё раз"); return; }
+    const starter = s.first, wheel = !!BH.firstOf(g, s), sat = s.players.length, was = BH.variantOf(s).name;
+    BH.swapPlayers(s, Object.fromEntries(fixing.seats.filter(x => x.from && x.from !== x.id).map(x => [x.from, x.id])));
+    s.players = fixing.seats.map(x => x.id);
+    if (s.first && !s.players.includes(s.first)) s.first = null;
+    if (s.players.length !== sat) BH.refitOpts(s);
+    if (canResize(s) && !BH.firstOf(g, s)) s.first = null;
+    // who starts has left the table, or only now there is somebody to choose from: the wheel, then back to the game
+    else if (canResize(s) && (starter || !wheel) && !s.first) { s.status = "first"; s.setupDone.skipped = true; }
+    const mode = BH.variantOf(s).name;
+    // the length of a finished game stays: its start and its end move together with the date
+    if (s.status === "finished" && fixing.date !== s.created) { const by = fixing.date - s.created; if (s.startedAt) s.startedAt += by; if (s.finishedAt) s.finishedAt += by; }
+    s.created = fixing.date; s.placeId = fixing.placeId || null;
+    S().sessions.sort((a, b) => (b.created || 0) - (a.created || 0));
+    fixing = null; delete showChecks[s.id];
+    BH.saveNow();
+    goReplace("#/s/" + s.id + "/" + (s.status === "finished" ? "done" : s.status === "first" ? "first" : "play"));
+    BH.toast(mode === was ? "Партия исправлена" : "Партия исправлена. Теперь вариант такой: " + mode);
+  }
+
   /* ---------- session screens ---------- */
   function viewSession(s, sub) {
     const g = BH.game(s.gameId);
@@ -791,14 +857,14 @@
     if (sub === "first" && !F) sub = home === "first" ? "play" : home;   // a game without a first player has no wheel
     // a screen reached by "Back" that the game has already moved past shows where the game really is:
     // a finished game is only its result, a running game no longer returns to setup, the wheel or the form
-    if (s.status === "finished" && sub !== "done" && sub !== "rules") sub = "done";
+    if (s.status === "finished" && sub !== "done" && sub !== "rules" && sub !== "edit") sub = "done";
     else if (s.status !== "finished" && sub === "done") sub = home;
-    else if (s.status === "playing" && (sub === "setup" || sub === "edit" || (sub === "first" && s.rounds.length))) sub = "play";
+    else if (s.status === "playing" && (sub === "setup" || (sub === "first" && s.rounds.length))) sub = "play";
     // the address names the screen really shown, so "back" checks compare like with like
     const canon = "#/s/" + s.id + "/" + sub;
     if (SCREENS.includes(sub) && location.hash !== canon) history.replaceState(history.state, "", urlOf(canon));
     if (sub === "edit") {
-      if (s.status === "finished" || s.status === "playing" || s.rounds.length) return { html: notFound("Партия уже началась — игру и игроков в ней больше не поменять.") };
+      if (s.status === "finished" || s.status === "playing" || s.rounds.length) return { html: viewFix(s, g) };
       if (!draft || draft.editId !== s.id) startDraft(null, s);
       return { html: viewNew() };
     }
@@ -865,7 +931,7 @@
     return `<div class="stack setup-screen">
       <div class="phead">${backIcon(originOf())}${coverOf(g, "mini")}<div class="phead-t"><h1>${esc(g.name)}</h1><span class="phead-s">${where}</span></div>
         <a class="icon-btn phead-act" href="#/s/${esc(s.id)}/edit" aria-label="Изменить партию" title="Изменить партию">${I.edit}</a>${deleteBtn}</div>
-      <div class="setup-head"><span class="small muted">Шаги</span><button class="sec-link" data-act="setup-next">К игре${IC.chev}</button></div>
+      <div class="setup-head"><span class="small muted">Шаги</span>${done ? `<button class="sec-link" data-act="setup-next">К игре${IC.chev}</button>` : `<button class="btn sm" data-act="setup-next">Пропустить подготовку</button>`}</div>
       ${dots}
       <section class="setup-card${isDone ? " done" : ""}">
         <div class="art" data-act="art-zoom" title="Нажмите, чтобы увеличить"${BH.assets.attr(g.id, ((g.images || {}).steps || {})[st.id])}>${st.art || ""}</div>
@@ -917,9 +983,11 @@
   }
   // the first player found: the name instead of the wheel
   const firstResultHTML = p => `<div class="first-res">${BH.avatar(p, "xxl")}<b class="first-name">${esc(p.name)}</b></div>`;
-  // the wheel in the middle of the setup (Iki) goes back to the setup, else into the game
+  // the wheel in the middle of the setup (Iki) goes back to the setup, else into the game — as when the setup was left for the game
+  // (kept in the game itself, setupDone.skipped, so a reload or another device goes the same way)
+  const wheelMid = s => BH.firstMid(s) && !s.setupDone.skipped;
   const wheelButtons = (s, chosen) => chosen
-    ? `<button class="btn big" data-act="spin" aria-label="Крутить ещё раз">${I.wheel}<span class="lbl-l">Крутить ещё раз</span><span class="lbl-s">Ещё раз</span></button><button class="btn primary big" data-act="start-play">${s.status === "playing" ? "Готово" : BH.firstMid(s) ? "Дальше" : "Начать игру"}</button>`
+    ? `<button class="btn big" data-act="spin" aria-label="Крутить ещё раз">${I.wheel}<span class="lbl-l">Крутить ещё раз</span><span class="lbl-s">Ещё раз</span></button><button class="btn primary big" data-act="start-play">${s.status === "playing" ? "Готово" : wheelMid(s) ? "Дальше" : "Начать игру"}</button>`
     : `<button class="btn primary big" data-act="spin">${I.wheel}Крутить</button>`;
   // a burst of confetti from a point on the screen (none when the phone asks for less motion)
   function confetti(x0, y0, colors) {
@@ -1074,13 +1142,13 @@
   const playTab = {};   // session id -> the tab on screen
   function playShell(s, g, tabs, bar) {
     tabs = tabs.filter(Boolean);
-    const cur = pickTab(tabs, playTab[s.id]);
+    const cur = pickTab(tabs, playTab[s.id]), foot = cur === tabs[0] ? `<a class="btn ghost sm block fix-link" href="#/s/${esc(s.id)}/edit">${I.edit}<span>Исправить дату, место, игроков</span></a>` : "";
     const exp = expNames(s, g);
     const facts = exp.concat((g.options || []).filter(op => s.opts && s.opts[op.id]).map(op => op.short || op.label));
     return tabScreen({ back: originOf(), pic: coverOf(g, "mini"), title: g.name,
       sub: facts.length ? `<span class="phead-f">${IC.bolt}<span>${esc(facts.join(" · "))}</span></span>` : "",
       side: `<button class="btn finish sm" data-act="finish-menu" aria-label="Завершить партию" title="Завершить партию">${I.flag}<span class="phead-fin">Завершить</span></button>`,
-      tabs: tabBar("play-tab", cur.id, tabs, "Разделы партии"), body: cur.html, bar });
+      tabs: tabBar("play-tab", cur.id, tabs, "Разделы партии"), body: cur.html + foot, bar });
   }
   const rulesTab = (s, g) => ({ id: "rules", label: "Правила",
     html: `<section class="panel"><div class="sec-h"><h2>Правила</h2><a class="sec-link" href="#/s/${s.id}/rules">Все правила${IC.chev}</a></div>${BH.rulesUI.panel(g, "", { compact: true })}</section>` });
@@ -1273,7 +1341,8 @@
   function doneScreen(s, g, tabs, canReopen) {
     tabs = tabs.filter(Boolean);
     const cur = pickTab(tabs, doneTab[s.id]);
-    return tabScreen({ back: originOf(), pic: coverOf(g, "mini"), title: g.name, sub: doneSub(s), side: deleteBtn,
+    return tabScreen({ back: originOf(), pic: coverOf(g, "mini"), title: g.name, sub: doneSub(s),
+      side: `<a class="icon-btn phead-act" href="#/s/${esc(s.id)}/edit" aria-label="Исправить партию" title="Исправить дату, место, игроков">${I.edit}</a>${deleteBtn}`,
       tabs: tabBar("done-tab", cur.id, tabs, "Разделы итога"), body: cur.html, bar: doneBar(s, canReopen) });
   }
   function viewDoneRace(s, g) {
@@ -1471,12 +1540,23 @@
   }
 
   /* ---------- games catalogue ---------- */
+  const gfilter = { players: "", time: "" };   // the games fit for so many players, and no longer than so many minutes
+  function filterGames() {
+    const inp = BH.$('[data-act="games-q"]'), q = (inp ? inp.value : "").trim().toLowerCase().replace(/ё/g, "е"); let any = false;
+    BH.$$(".glist .grow").forEach(a => { const g = BH.game(a.dataset.g);
+      const on = (!q || a.dataset.name.includes(q)) && (!gfilter.players || BH.fitsPlayers(g, +gfilter.players)) && (!gfilter.time || (BH.maxMinutes(g) || Infinity) <= +gfilter.time);
+      a.hidden = !on; any = any || on; });
+    const none = BH.$("#games-none"); if (none) none.hidden = any;
+  }
   function viewGames() {
-    const list = gamesByPlays(), n = BH.games.length;
+    const list = gamesByPlays(), n = BH.games.length, most = Math.min(10, Math.max(...BH.games.map(g => g.players.max)));
+    const opt = (v, t, cur) => `<option value="${v}" ${String(v) === cur ? "selected" : ""}>${t}</option>`;
     return `<div class="stack">
       <div class="page-head"><div><h1>Игры</h1><p class="sub">${n} ${BH.plural(n, "игра", "игры", "игр")} в коллекции, сначала самые играемые</p></div></div>
-      ${n > 6 ? `<div class="search search-pin">${I.search}<input class="input" type="search" data-act="games-q" placeholder="По названию" aria-label="Поиск игры" autocomplete="off"></div>` : ""}
-      <div class="glist">${list.map(({ g, n: k }) => `<a class="grow" href="#/games/${esc(g.id)}" data-name="${gameSearchName(g)}">
+      ${n > 6 ? `<div class="search search-pin">${I.search}<input class="input" type="search" data-act="games-q" placeholder="По названию" aria-label="Поиск игры" autocomplete="off"></div>
+      <div class="st-filters"><label class="st-filter"><span>Сколько вас</span><select class="input" data-act="gf-players">${opt("", "Неважно", gfilter.players)}${Array.from({ length: most }, (_, i) => opt(i + 1, (i + 1) + " " + BH.plural(i + 1, "игрок", "игрока", "игроков"), gfilter.players)).join("")}</select></label>
+        <label class="st-filter"><span>Время партии</span><select class="input" data-act="gf-time">${opt("", "Неважно", gfilter.time)}${[15, 20, 30, 45, 60].map(m => opt(m, "До " + m + " минут", gfilter.time)).join("")}</select></label></div>` : ""}
+      <div class="glist">${list.map(({ g, n: k }) => `<a class="grow" href="#/games/${esc(g.id)}" data-g="${esc(g.id)}" data-name="${gameSearchName(g)}">
           ${coverOf(g)}
           <span class="t"><b>${esc(g.name)}</b>${meta([[IC.people, playersRange(g), "Игроков"], g.time && [IC.clock, esc(g.time), "Время партии"]], "plain")}</span>
           <span class="grow-n${k ? "" : " zero"}" title="Сыграно партий">${IC.cards}${k ? k + " " + BH.plural(k, "партия", "партии", "партий") : "не играли"}</span>
@@ -1495,12 +1575,19 @@
     const opts = Object.assign({}, PERIODS); for (const y of years) opts["y" + y] = y + " год";
     if (!(gcard.period in opts)) gcard.period = "all";
     const st = BH.gameStats(g.id, fin.filter(x => inPeriod(x, gcard.period)));
+    // the overview may be narrowed to one variant (the expansions and the mode) and one size of the table: a record of the
+    // harder mode does not compare with the usual game
+    const variants = new Map(fin.map(x => BH.variantOf(x)).map(v => [v.key, v.name])), tables = [...new Set(fin.map(x => x.players.length))].sort((a, b) => a - b);
+    if (!variants.has(gcard.variant)) gcard.variant = ""; if (!tables.includes(+gcard.table)) gcard.table = "";
+    const narrowed = !!(gcard.variant || gcard.table), stV = narrowed ? BH.gameStats(g.id, fin.filter(x => inPeriod(x, gcard.period) && (!gcard.variant || BH.variantOf(x).key === gcard.variant) && (!gcard.table || x.players.length === +gcard.table))) : st;
+    const pick = (act, label, all, list, cur) => (list.length > 1 ? `<label class="st-filter"><span>${label}</span><select class="input" data-act="${act}"><option value="">${all}</option>${list.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>` : "");
+    const picks = pick("gc-variant", "Вариант игры", "Все варианты", [...variants], gcard.variant) + pick("gc-table", "За столом", "Любой состав", tables.map(n => [n, n + " " + BH.plural(n, "игрок", "игрока", "игроков")]), gcard.table);
     const live = S().sessions.filter(x => x.gameId === g.id && x.status !== "finished");
     const period = `<label class="small muted pc-sort">Период<select class="input" data-act="gc-period" aria-label="Период">${Object.entries(opts).map(([k, v]) => `<option value="${k}" ${k === gcard.period ? "selected" : ""}>${v}</option>`).join("")}</select></label>`;
     const periodSel = `<select class="input sel-sm" data-act="gc-period" aria-label="Период">${Object.entries(opts).map(([k, v]) => `<option value="${k}" ${k === gcard.period ? "selected" : ""}>${v}</option>`).join("")}</select>`;
     const about = `${g.tagline ? `<p>${esc(g.tagline)}</p>` : ""}<div class="spread about-row">${g.publisher ? meta([[IC.building, esc(g.publisher + (g.year ? ", " + g.year : "")), "Издатель"]], "plain") : "<span></span>"}${fin.length ? periodSel : ""}</div>`;
     const tabs = [
-      { id: "stats", label: "Обзор", html: about + (fin.length ? gameStatsHTML(g, st) : `<p class="muted small">В эту игру ещё не играли. Статистика появится после первой партии.</p>`) },
+      { id: "stats", label: "Обзор", html: about + (picks ? `<div class="st-filters">${picks}</div>` : "") + (fin.length ? gameStatsHTML(g, stV, variants.size > 1 && !gcard.variant) : `<p class="muted small">В эту игру ещё не играли. Статистика появится после первой партии.</p>`) },
       { id: "sessions", label: "Партии", n: fin.length + live.length, html: `${live.length ? `<section class="panel"><div class="sec-h"><h2>Идут сейчас</h2><span class="badge accent">${live.length}</span></div><div class="list">${live.map(sessionLine).join("")}</div></section>` : ""}
         ${fin.length ? period : ""}
         ${st.sessions.length ? `<section class="panel"><div class="list">${st.sessions.map(sessionLine).join("")}</div></section>` : `<p class="muted small">${fin.length ? "За этот период партий нет." : live.length ? "Сыгранных партий пока нет." : "В эту игру ещё не играли."}</p>`}` },
@@ -1553,8 +1640,9 @@
   };
   // "3,4 раунда" but "5 раундов": a fraction takes the genitive singular
   const avgWord = (n, one, few, many) => Number.isInteger(n) ? BH.plural(n, one, few, many) : few;
-  function gameStatsHTML(g, st) {
-    if (!st.played) return `<p class="muted small">За этот период партий нет.</p>`;
+  // mixed: games of several variants together — the record says which one it belongs to
+  function gameStatsHTML(g, st, mixed) {
+    if (!st.played) return `<p class="muted small">Таких партий нет.</p>`;
     const name = id => { const q = BH.player(id); return q ? esc(q.name) : "?"; };
     const parties = n => n + " " + BH.plural(n, "партия", "партии", "партий");
     const kpi = (v, label) => `<div class="kpi"><b>${v}</b><span>${label}</span></div>`;
@@ -1574,7 +1662,7 @@
       <section class="panel">
         <h2 style="margin-bottom:6px">Рекорды</h2>
         ${factsList([
-          line(BH.isPick(g) ? "Больше всех побед за партию" : "Лучший счёт", !pickTo && best && (best.v || lowerWins(g)) ? two(best.v, `${name(best.id)}, ${BH.fmtDate(best.at)}`) : ""),
+          line(BH.isPick(g) ? "Больше всех побед за партию" : "Лучший счёт", !pickTo && best && (best.v || lowerWins(g)) ? two(best.v, `${name(best.id)}, ${BH.fmtDate(best.at)}${mixed && BH.session(best.sid) ? "<br>" + esc(BH.variantOf(BH.session(best.sid)).name) : ""}`) : ""),
           ...(st.minis || []).map(m => { const k = BH.miniOf(g, m.mini), O = g.scoring.one;
             return line(`«${esc(k.name)}», ${k.goal === "fewest" ? "меньше" : "больше"} всех ${esc(O.unit[2])}`, two(m.v, `${name(m.id)}, ${BH.fmtDate(m.at)}`)); }),
           line("Чаще всех побеждает", top && top.wins && !BH.isTeam(g) ? two(name(top.id), top.wins + " " + BH.plural(top.wins, "победа", "победы", "побед")) : ""),
@@ -1664,7 +1752,8 @@
     const rate = `<section class="pc-strip" style="--pc:${esc(p.color)}">
         <div class="pc-strip-t"><b class="num">${st.played && !st.rated ? "—" : pct + "%"}</b><span>${st.played && !st.rated ? "только кооперативные партии" : `побед · ${st.wins} из ${st.rated}`}</span></div>
         <select class="input" data-act="pc-period" aria-label="Период">${Object.entries(opts).map(([k, v]) => `<option value="${k}" ${k === pcard.period ? "selected" : ""}>${v}</option>`).join("")}</select>
-        <div class="pc-bar" role="img" aria-label="${st.wins} ${BH.plural(st.wins, "победа", "победы", "побед")} из ${st.rated} ${BH.plural(st.rated, "партии", "партий", "партий")}"><i style="width:${st.rated ? pct : 0}%"></i></div>
+        <div class="pc-bar" role="img" aria-label="${st.wins} ${BH.plural(st.wins, "победа", "победы", "побед")} из ${st.rated} ${BH.plural(st.rated, "партии", "партий", "партий")}"><i style="width:${st.rated ? pct : 0}%"></i>${st.rated && st.fair ? `<em style="left:${Math.round(100 * st.fair)}%"></em>` : ""}</div>
+        ${st.rated && st.fair ? `<span class="pc-fair">При равных шансах было бы ${Math.round(100 * st.fair)}%</span>` : ""}
       </section>`;
     const sub = isMe ? `<span class="phead-me">это вы</span>` : p.hidden ? "скрыт из выбора" : esc(st.played + " " + BH.plural(st.played, "партия", "партии", "партий"));
     return tabScreen({ back: backSmartTo("#/players", "Игроки"), pic: `<span class="phead-av">${BH.avatar(p)}${isMe ? STAR : ""}</span>`, title: p.name, sub,
@@ -1837,7 +1926,7 @@
       const mine = fin.filter(s => s.players.includes(p.id) && !BH.isTeam(BH.game(s.gameId)));
       const wins = mine.filter(s => s.winners.includes(p.id)).length;
       const g0 = statsGame ? BH.playerStats(p.id, fin).games[0] : null, best = g0 && g0.best !== null ? g0.best : null;   // one game: lowest wins where it should
-      return { p, played: mine.length, wins, rate: mine.length ? wins / mine.length : 0, best };
+      return { p, played: mine.length, wins, rate: mine.length ? wins / mine.length : 0, fair: mine.length ? mine.reduce((a, s) => a + BH.fairShare(s), 0) / mine.length : null, best };
     }).filter(x => x.played);
     // a row per game played: the games, the last one, who wins it most (in a cooperative game — the team's wins), the record
     // score and the average game (the user found the count and the date alone dull, 30.11.2026)
@@ -1897,6 +1986,10 @@
     else if (sub === "voice") body = viewVoiceSettings();
     else if (sub === "theme") body = `<section class="panel stack"><h2>Оформление</h2>
         <div class="spread"><span>Тема</span><div class="seg">${seg("theme", "auto", "Как в системе")}${seg("theme", "light", "Светлая")}${seg("theme", "dark", "Тёмная")}</div></div>
+      </section>
+      <section class="panel stack"><h2>Экран во время партии</h2>
+        <p class="small muted">Экран не гаснет, пока открыта партия. Если полчаса его не касаться, он погаснет как обычно.</p>
+        <div class="spread"><span>Не гасить</span><div class="seg">${seg("awake", true, "Вкл")}${seg("awake", false, "Выкл")}</div></div>
       </section>`;
     else if (sub === "chances") body = `<section class="panel stack"><h2>Шансы в партии</h2>
         <p class="small muted">Во время партии на её экране видно фаворита и шансы каждого на победу. Их считают по очкам прошлых раундов или по тому, кто у кого раньше выигрывал.</p>
@@ -2019,7 +2112,7 @@
       <div class="sheet-body">
         ${a.phase === "type" && a.error ? `<div class="note">${esc(a.error)}</div>` : ""}
         ${body}
-        ${typing ? `<form class="row" data-form="ask"><input class="input" name="q" maxlength="400" placeholder="Или напишите вопрос" value="${a.phase === "type" ? esc(a.text) : ""}" aria-label="Вопрос"><button class="btn" type="submit">Спросить</button></form>` : ""}
+        ${typing ? `<form class="row" data-form="ask"><input class="input" name="q" maxlength="400" placeholder="Или напишите" value="${a.phase === "type" ? esc(a.text) : ""}" aria-label="Вопрос"><button class="btn" type="submit">Спросить</button></form>` : ""}
       </div>
       ${foot ? `<div class="sheet-foot">${foot}</div>` : ""}
     </div></div>`;
@@ -2049,7 +2142,7 @@
         <label class="field">Репозиторий<input class="input" name="repo" required value="board-helper-data" autocapitalize="off" spellcheck="false"></label>
         <label class="field">Токен доступа<input class="input" name="token" type="password" required placeholder="github_pat_…" autocomplete="off"></label>
         <label class="field">Пароль шифрования<input class="input" name="pass" type="password" minlength="8" placeholder="не меньше 8 символов" autocomplete="new-password"></label>
-        <label class="field">Повторите пароль<input class="input" name="pass2" type="password" placeholder="нужно только на первом устройстве" autocomplete="new-password"></label>
+        <label class="field">Повторите пароль<input class="input" name="pass2" type="password" placeholder="на первом устройстве" autocomplete="new-password"></label>
         <div><button class="btn primary" type="submit">Подключить</button></div>
       </form>
       <p class="small" id="sync-status" role="status">${esc(syncMsg)}</p>
@@ -2150,6 +2243,8 @@
   // the entries alone, to tell whether anything was typed: not which player is open; no discs in a zone (Крокинол) is the same as none
   const sheetText = sh => BH.looseText(Object.assign({}, sh, { open: null }, sh.kind === "sides" ? { entries: Object.entries(sh.entries).map(([id, e]) => [id, e.manual, Object.entries(e.counts).filter(x => x[1]).sort()]) } : null));
   const FIX_LIFE = 3600000;   // a correction left unsaved is given back within the hour: later the recorded values are what one expects to see
+  // the top of the open sheet's foot, from the bottom of the screen: a message must not lie on the result and the button
+  const sheetFoot = () => { const f = overlayRoot.querySelector(".sheet-foot"); return f ? Math.round(window.innerHeight - f.getBoundingClientRect().top) + 8 : 0; };
   function showSheet(s) {
     const blank = JSON.stringify(sheet), key = sheetKey(sheet), base = sheetBaseOf(s, sheet);
     sheetWas = { key, base, text: sheetText(sheet) };
@@ -2164,7 +2259,7 @@
     if (kept) BH.toast("Несохранённые записи на месте", { label: "Сбросить", run: () => {
       if (!sheet || dialog || !sheetWas || sheetWas.key !== key) return;
       sheet = JSON.parse(blank); renderOverlay();
-    } });
+    } }, sheetFoot());
   }
   function keepSheet() {
     if (!sheet) return;
@@ -2176,7 +2271,7 @@
     if (!sheetWas) return;
     if (sheetText(sheet) !== sheetWas.text) BH.sheetDrafts.keep(sheetWas.key, sheetWas.base, sheet);
   }
-  function dropSheet() { keepSheet(); sheet = null; }
+  function dropSheet() { if (sheet) BH.clearToast(); keepSheet(); sheet = null; }
   // a phone may close the app while it is out of sight: the open sheet is kept for then, and let go when the app is back
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") keepSheet();
@@ -2348,7 +2443,7 @@
       const f = BH.endFilled(g, d, ctx), probs = BH.endProblems(g, d, endOpts(s, g), ctx);
       const label = (text, hint, x) => `<span class="end-l"><b>${esc(text)}</b>${hint ? `<small>${esc(hint)}</small>` : ""}</span>${x && (x.points || x.majority) ? `<span class="end-pts num${endPtsText(g, x, d, sheet.entries).startsWith("−") ? " neg" : ""}" data-pts="${id}:${x.id}">${esc(endPtsText(g, x, d, sheet.entries))}</span>` : ""}`;
       const lo = x => (x && x.min !== undefined ? x.min : 0);
-      const row = (text, hint, key, value, x) => `<label class="end-row${x && (x.points || x.majority) ? " pts" : ""}">${label(text, hint, x)}<input class="input score-in" type="number" inputmode="numeric" min="${lo(x)}" step="1" data-act="end-in" data-p="${id}" data-k="${key}" value="${esc(value)}" placeholder="0" aria-label="${esc(p.name + ": " + text)}"></label>`;
+      const row = (text, hint, key, value, x) => `<label class="end-row${x && (x.points || x.majority) ? " pts" : ""}">${label(text, hint, x)}<input class="input score-in" type="number" inputmode="numeric" enterkeyhint="next" min="${lo(x)}" step="1" data-act="end-in" data-p="${id}" data-k="${key}" value="${esc(value)}" placeholder="0" aria-label="${esc(p.name + ": " + text)}"></label>`;
       const tick = x => `<label class="end-row end-tick${x.points ? " pts" : ""}">${label(x.label, x.hint, x)}<input class="end-check" type="checkbox" data-act="end-in" data-p="${id}" data-k="${x.id}" ${d[x.id] ? "checked" : ""} aria-label="${esc(p.name + ": " + x.label)}"></label>`;
       // a list of cards (Ticket to Ride: the tickets): what is added, a tap takes it away; below — the values to add
       const picks = x => { const got = BH.endPicked(x, d);
@@ -2368,7 +2463,7 @@
     return `<div class="overlay" data-act="overlay-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h">
       <div class="sheet-head"><div class="sheet-t"><h2 id="sheet-h">${esc(BH.endW(g).title)}</h2></div><button class="icon-btn" data-act="close-sheet" aria-label="Закрыть">${I.x}</button></div>
       <div class="sheet-body">
-        <details class="note info small end-how"${s.players.some(id => BH.endFilled(g, sheet.entries[id], ctx)) ? "" : " open"}><summary>Как считать</summary><ol>${(typeof e.steps === "function" ? e.steps(ctx) : e.steps).map(t => `<li>${fmtStep(t, g.id)}</li>`).join("")}</ol></details>
+        <details class="note info small end-how"${s.players.some(id => BH.endFilled(g, sheet.entries[id], ctx)) || S().sessions.some(x => x.gameId === g.id && x.finalDetail) ? "" : " open"}><summary>Как считать</summary><ol>${(typeof e.steps === "function" ? e.steps(ctx) : e.steps).map(t => `<li>${fmtStep(t, g.id)}</li>`).join("")}</ol></details>
         ${tableHTML}
         ${body}
         <div class="note" id="end-tie" hidden></div>
@@ -3080,6 +3175,10 @@
         break;
       }
       case "draft-now": draft.date = Date.now(); render(); break;
+      case "fix-place": if (fixing) { fixing.placeId = el.dataset.id || null; render(); } break;
+      case "fix-up": case "fix-down": if (fixing) { const i = +el.dataset.i, j = act === "fix-up" ? i - 1 : i + 1, a = fixing.seats; if (a[i] && a[j]) { [a[i], a[j]] = [a[j], a[i]]; render(); } } break;
+      case "fix-del": if (fixing && fixing.seats.length > 1) { fixing.seats.splice(+el.dataset.i, 1); render(); } break;
+      case "fix-save": saveFix(); break;
       case "exp-next": if (draft) { draft.step = nextStep(); quiet(); render();
         if (draft.step) { refocus('[data-act="draft-step"][data-step="' + draft.step + '"]'); const n = BH.$("#step-" + draft.step); if (n) n.scrollIntoView({ block: "nearest" }); } } break;
       case "draft-random": {   // a random game from the collection that fits the players already chosen
@@ -3097,7 +3196,13 @@
       }
       case "draft-coop": draft.coop = draft.coop === el.dataset.v ? null : el.dataset.v; render(); break;
       // a race has one winner — unless the way it ended has several (goal.many: Цербер, everyone in the boat)
-      case "draft-one-mini": draft.mini = draft.mini === el.dataset.v ? null : el.dataset.v; draft.winners = []; render(); break;
+      case "draft-one-mini": {
+        draft.mini = draft.mini === el.dataset.v ? null : el.dataset.v; draft.winners = [];
+        // what was played tells the mode: one mini-game, or several
+        const og = BH.game(draft.gameId), opt = og && og.scoring.one && og.scoring.one.opt;
+        if (opt && draft.mini && draft.opts[opt] !== (draft.mini !== "many")) { for (const o of og.options) draft.opts[o.id] = false; draft.opts[opt] = draft.mini !== "many"; }
+        render(); break;
+      }
       case "draft-one-win": draft.winners = draft.winners.includes(el.dataset.id) ? [] : [el.dataset.id]; render(); break;
       case "draft-race-winner": { const g0 = BH.game(draft.gameId), id = el.dataset.id, on = draft.winners.includes(id);
         const gl = g0 && BH.raceGoals(g0, { opts: draftOpts(), players: draft.players, exp: draft.exp || [] }).find(x => x.how === draft.raceHow);
@@ -3148,8 +3253,8 @@
       case "draft-tally": {
         const t = draft.tally = draft.tally || {}, k = el.dataset.k, v = +el.dataset.v;
         if (t[k] === v) delete t[k]; else t[k] = v;
-        const wins = ((BH.game(draft.gameId) || {}).scoring || {}).wins || 3;
-        if (t.ok === wins) draft.coop = "win"; else if (t.fail === wins) draft.coop = "lose";
+        const tg = BH.game(draft.gameId), wins = ((tg || {}).scoring || {}).wins || 3;
+        if (t.ok === wins) draft.coop = "win"; else if (tg && t.fail === draftLosses(tg)) draft.coop = "lose";
         render(); break;
       }
       case "draft-winner": { const i = draft.winners.indexOf(el.dataset.id); i >= 0 ? draft.winners.splice(i, 1) : draft.winners.push(el.dataset.id); render(); break; }
@@ -3175,7 +3280,8 @@
       case "art-zoom": { const c = el.closest(".setup-card"); if (!c) break; const on = c.classList.toggle("zoomed"); if (on) el.style.height = ""; else fitSetup(); break; }
       case "setup-done": {
         const steps = BH.setupSteps(s), st = steps[setupAt.i];
-        if (st && !s.setupDone[st.id]) { s.setupDone[st.id] = true; BH.saveNow(); }
+        // the steps are walked again: the setup is not skipped any more
+        if (st && (!s.setupDone[st.id] || s.setupDone.skipped)) { s.setupDone[st.id] = true; if (s.setupDone.skipped) s.setupDone.skipped = false; BH.saveNow(); }
         // the wheel before its own step (Iki), the first time: the setup goes on from that step after it
         const at = BH.firstAt(BH.game(s.gameId), s);
         if (at >= 0 && !s.first && setupAt.i + 1 === at) { quiet(); BH.speech.stop(); goReplace("#/s/" + s.id + "/first"); }
@@ -3183,7 +3289,16 @@
         else { quiet(); leaveSetup(s); }
         break;
       }
-      case "setup-next": leaveSetup(s); break;
+      case "setup-next": {
+        const id = s.id, skipped = !BH.setupSteps(s).some(x => s.setupDone[x.id]);
+        s.setupDone.skipped = true;
+        leaveSetup(s);
+        if (skipped) BH.toast("Подготовка пропущена", { label: "Вернуть", run: () => {
+          const c = BH.session(id); if (!c || c.status === "finished" || c.rounds.length) return;
+          c.setupDone.skipped = false; c.status = "setup"; delete c.startedAt; BH.saveNow(); goReplace("#/s/" + id + "/setup"); } });
+        { const t = skipped && BH.$("#toast-root .toast"); if (t) t.dataset.for = id; }
+        break;
+      }
 
       /* first player */
       case "spin": {
@@ -3215,7 +3330,7 @@
       case "start-play":
         spinToken++;
         if (!s.first) s.first = s.players[0];
-        if (BH.firstMid(s)) { const at = BH.firstAt(BH.game(s.gameId), s); setupPos[s.id] = BH.setupSteps(s)[at].id; s.status = "setup"; BH.saveNow(); BH.wheel.reset(); goReplace("#/s/" + s.id + "/setup"); break; }
+        if (wheelMid(s)) { const at = BH.firstAt(BH.game(s.gameId), s); setupPos[s.id] = BH.setupSteps(s)[at].id; s.status = "setup"; BH.saveNow(); BH.wheel.reset(); goReplace("#/s/" + s.id + "/setup"); break; }
         if (s.status !== "playing") { s.status = "playing"; s.startedAt = Date.now(); }
         BH.saveNow(); BH.wheel.reset();
         // opened from the game screen ("Первый"): step back to it; from setup: the wheel leaves the history
@@ -3458,7 +3573,7 @@
         const k = el.dataset.k; let v = el.dataset.v;
         if (k === "voiceRate") v = Number(v);
         if (k === "speakAnswers") { v = v === "true"; if (!v) { BH.voice.stopAudio(); BH.speech.stop(); } }
-        if (k === "chances" || k === "kidsChances") v = v === "true";
+        if (k === "chances" || k === "kidsChances" || k === "awake") v = v === "true";
         S().settings[k] = v; BH.saveNow(); applyTheme(); render(); break;
       }
       case "say-test": {
@@ -3500,9 +3615,21 @@
     if (el.dataset.act === "stats-game") { statsGame = el.value; render(); refocus('[data-act="stats-game"]'); }
     if (el.dataset.act === "stats-period") { statsPeriod = el.value; render(); refocus('[data-act="stats-period"]'); }
     if (el.dataset.act === "pl-period") { plcard.period = el.value; render(); refocus('[data-act="pl-period"]'); }
+    if (el.dataset.act === "gc-variant" || el.dataset.act === "gc-table") { gcard[el.dataset.act.slice(3)] = el.value; render(); refocus('[data-act="' + el.dataset.act + '"]'); }
+    if (el.dataset.act === "gf-players" || el.dataset.act === "gf-time") { gfilter[el.dataset.act.slice(3)] = el.value; filterGames(); }
     if (el.dataset.act === "gc-period") { gcard.period = el.value; render(); refocus('[data-act="gc-period"]'); }
     if (el.dataset.act === "pc-period") { pcard.period = el.value; render(); refocus('[data-act="pc-period"]'); }
     if (el.dataset.act === "pc-sort") { pcard.sort = el.value; render(); refocus('[data-act="pc-sort"]'); }
+    if (el.dataset.act === "fix-date" && fixing) { const s = BH.session(fixing.id), g = s && BH.game(s.gameId), foot = BH.$("#fix-foot"); fixing.date = new Date(el.value).getTime(); if (g && foot) foot.innerHTML = fixFoot(s, g); }
+    if (el.dataset.act === "fix-seat" && fixing) {
+      // the one chosen already sits here: the two change places
+      // (nothing written yet — only their seats, and who starts stays the same)
+      const i = +el.dataset.i, a = fixing.seats, j = a.findIndex(x => x.id === el.value), s = BH.session(fixing.id);
+      if (j >= 0 && s && canResize(s)) [a[i], a[j]] = [a[j], a[i]];
+      else { if (j >= 0) a[j].id = a[i].id; a[i].id = el.value; }
+      render(); refocus(`[data-act="fix-seat"][data-i="${i}"]`);
+    }
+    if (el.dataset.act === "fix-add" && fixing && el.value) { fixing.seats.push({ from: null, id: el.value }); render(); }
     if (el.dataset.act === "draft-date" && draft) {
       const t = new Date(el.value).getTime();
       if (Number.isFinite(t)) {
@@ -3516,6 +3643,8 @@
       draft.opts[el.dataset.id] = el.checked;
       const og = BH.game(draft.gameId), o = og && (og.options || []).find(x => x.id === el.dataset.id);
       if (el.checked && o && o.group) for (const x of og.options) if (x.group === o.group && x.id !== o.id) draft.opts[x.id] = false;
+      // the mode changed under a result already marked for the other one (Доббль: one mini-game or several)
+      if (og && og.scoring.one && og.scoring.one.opt === el.dataset.id && draft.mini && (draft.mini !== "many") !== el.checked) { draft.mini = null; draft.winners = []; }
       render(); refocus('[data-act="draft-opt"][data-id="' + el.dataset.id + '"]'); }
     if (el.dataset.act === "voice-name") { BH.voice.setVoice(el.value); BH.toast("Голос: " + el.options[el.selectedIndex].text); }
     if (el.dataset.act === "import" && el.files && el.files[0]) {
@@ -3549,9 +3678,7 @@
       return;
     }
     if (el.dataset.act === "games-q") {   // games list: filter in place, no redraw while typing
-      const q = el.value.trim().toLowerCase().replace(/ё/g, "е"); let any = false;
-      BH.$$(".glist .grow").forEach(a => { const on = !q || a.dataset.name.includes(q); a.hidden = !on; any = any || on; });
-      const none = BH.$("#games-none"); if (none) none.hidden = any;
+      filterGames();
       return;
     }
     if (el.dataset.act === "pick-q") {   // new game form: filter the games / players list in place
@@ -3695,6 +3822,14 @@
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
     }
+    // «Дальше» on the phone's number pad, Enter on a keyboard: the next cell; after the last one of a player — the next player
+    if (e.key === "Enter" && sheet && !dialog && e.target.matches && e.target.matches(".sheet input[type=number]")) {
+      e.preventDefault();
+      const cells = () => BH.$$(".sheet input[type=number]", overlayRoot).filter(x => x.offsetParent !== null && !x.disabled), list = cells(), i = list.indexOf(e.target);
+      let next = list[i + 1];
+      if (!next && sheet.kind === "end") { const s = BH.session(sheet.sid), p = s && s.players[s.players.indexOf(sheet.open) + 1]; if (p) { sheet.open = p; renderOverlay(); next = cells()[0]; } }
+      if (next) { next.focus(); next.select(); next.scrollIntoView({ block: "center" }); } else e.target.blur();
+    }
     if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("tr[data-act], .term[data-act]")) { e.preventDefault(); e.target.click(); }
   });
 
@@ -3719,7 +3854,10 @@
     if (route().a !== "settings") { syncMsg = ""; }
     const rt = route();
     if (rt.a !== "new" && !(rt.a === "s" && rt.c === "edit" && draft && draft.editId === rt.b)) draft = null;
+    if (!(rt.a === "s" && rt.c === "edit" && fixing && fixing.id === rt.b)) fixing = null;
     editPlayer = null; editKeep = null; editPlace = null;   // an open player / place form closes on any move
+    // «Вернуть» belongs to its game: gone from it — gone with it
+    { const t = BH.$("#toast-root .toast[data-for]"); if (t && t.dataset.for !== rt.b) BH.clearToast(); }
     dropSheet(); dialog = null; ovPushed = false; quiet();
     if (ask) { stopListening(); if (askCtl) askCtl.abort(); askCtl = null; ask = null; }
     if (reloadIfReady()) return;
@@ -3727,6 +3865,25 @@
     window.scrollTo(0, 0);
   });
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+
+  /* ---------- the screen stays on during a game ---------- */
+  /* the setup, the wheel and the play screen: the phone lies on the table and is looked at between the turns. Half an hour
+     without a touch — let it sleep; a touch asks again. The system drops the lock when the app goes out of sight */
+  const AWAKE_MS = 30 * 60000;
+  let lock = null, locking = false, touchedAt = Date.now();
+  const wantAwake = () => { const r = route(), s = r.a === "s" && BH.session(r.b); return S().settings.awake !== false && !!s && s.status !== "finished" && document.visibilityState === "visible" && Date.now() - touchedAt < AWAKE_MS; };
+  async function keepAwake() {
+    if (!navigator.wakeLock || locking) return;
+    if (!wantAwake()) { if (lock) { const l = lock; lock = null; l.release().catch(() => {}); } return; }
+    if (lock) return;
+    locking = true;
+    try { const l = await navigator.wakeLock.request("screen"); lock = l; l.addEventListener("release", () => { if (lock === l) lock = null; }); } catch (e) { /* refused (a low battery): the screen works as usual */ }
+    locking = false;
+    if (lock && !wantAwake()) keepAwake();
+  }
+  document.addEventListener("pointerdown", () => { touchedAt = Date.now(); keepAwake(); }, { passive: true });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") touchedAt = Date.now(); keepAwake(); });
+  setInterval(keepAwake, 60000);
 
   /* ---------- a new version ---------- */
   // reload into a downloaded update: at once only just after the start (nothing begun yet), otherwise at the next
@@ -3747,7 +3904,7 @@
   }
 
   /* ---------- start ---------- */
-  BH.version = "0.101.0";
+  BH.version = "0.102.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

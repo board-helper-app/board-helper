@@ -66,11 +66,12 @@
       return `<a class="ch-rate${faint ? " faint" : ""}${places[k] === 0 && r.wins ? " first" : ""}" href="#/players/${esc(r.p.id)}" aria-label="${places[k] + 1} место, ${esc(r.p.name)}: ${pct}% побед, ${wins(r.wins)} ${ofGames(r.played)}${faint ? ", мало партий" : ""}${sc !== null ? ", лучший счёт " + esc(sc) : ""}">
         <span class="ch-rank" aria-hidden="true">${places[k] + 1}</span>
         <span class="ch-rate-n"><b>${esc(r.p.name)}</b><small>${r.wins} из ${r.played}${sc !== null ? `, лучший счёт ${esc(sc)}` : ""}</small></span>
-        <span class="ch-rate-bar" aria-hidden="true"><i style="width:${Math.max(pct, r.wins ? 2 : 0)}%;background:${esc(r.p.color)}"></i></span>
+        <span class="ch-rate-bar" aria-hidden="true"><i style="width:${Math.max(pct, r.wins ? 2 : 0)}%;background:${esc(r.p.color)}"></i>${r.fair ? `<em style="left:${Math.round(100 * r.fair)}%"></em>` : ""}</span>
         <span class="ch-rate-pct" aria-hidden="true">${pct}%</span></a>`; };
     const seg = `<div class="seg ch-sort" role="group" aria-label="Порядок">${Object.entries(C.SORTS).map(([k, v]) => `<button type="button" data-act="stats-sort" data-v="${k}" aria-pressed="${(byRate ? "rate" : "wins") === k}">${v}</button>`).join("")}</div>`;
     return `<section class="panel ch"><div class="sec-h"><h2>Рейтинг</h2>${seg}</div>
       <div class="ch-rates">${order.map(line).join("")}</div>
+      ${rows.some(r => r.fair) ? `<p class="small muted ch-note">Чёрточка на полоске — сколько было бы побед, если бы у всех за столом были равные шансы.</p>` : ""}
       ${rows.some(few) ? `<p class="small muted ch-note">Бледные строки — у игроков меньше ${C.MIN_GAMES} партий, их процент пока случаен.</p>` : ""}</section>`;
   };
 
@@ -90,7 +91,7 @@
     let time = 0;
     for (const s of list) {
       plays.set(s.gameId, (plays.get(s.gameId) || 0) + 1);
-      const t = BH.sessionDate(s); if (t) days.add(new Date(t).setHours(0, 0, 0, 0));
+      const t = BH.sessionDate(s); if (t) days.add(BH.eveningOf(t));
       if (s.startedAt && s.finishedAt > s.startedAt) time += s.finishedAt - s.startedAt;
       if (BH.isTeam(BH.game(s.gameId))) continue;
       for (const id of s.players) {
