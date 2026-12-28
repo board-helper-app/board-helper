@@ -4274,3 +4274,40 @@ t("all bundled IKI inline icons are available offline", () => {
     assert.ok(sw.includes('"ic-' + name + '"'), name);
   }
 });
+t("a random pick fits the exact numbers of players", () => {
+  const three = BH.games.filter(x => BH.fitsPlayers(x, 3)).map(x => x.id);
+  for (const id of ["quoridor", "crokinole", "zoollywood", "fastrack"]) assert.ok(!three.includes(id), id);
+  assert.ok(three.includes("azul"));
+  for (const n of [2, 4]) assert.ok(BH.fitsPlayers(BH.game("quoridor"), n), n);
+});
+t("the options of the last game of this kind, not of one recorded afterwards", () => {
+  const s = (created, opts, o) => Object.assign({ gameId: "flip7v", status: "finished", created, opts }, o);
+  const list = [s(1, { brutal: false }), s(3, { brutal: true }), s(4, {}), s(5, { brutal: false }, { status: "playing" }), s(6, { brutal: false }, { gameId: "flip7" })];
+  assert.strictEqual(JSON.stringify(BH.lastOpts(list, "flip7v")), '{"brutal":true}');
+  BH.lastOpts(list, "flip7v").brutal = false; assert.strictEqual(list[1].opts.brutal, true);
+  assert.strictEqual(JSON.stringify(BH.lastOpts([], "flip7v")), "{}");
+});
+t("a game taken up again keeps the time played", () => {
+  const min = 60000, now = 100 * 3600000, s = { startedAt: 1000 * min, finishedAt: 1030 * min };
+  assert.strictEqual(now - BH.resumeStart(s, now), 30 * min);
+  assert.strictEqual(BH.resumeStart({ startedAt: 5, finishedAt: 5 }, now), now);
+  assert.strictEqual(BH.resumeStart({ startedAt: 0, finishedAt: 0 }, now), 0);
+  assert.strictEqual(BH.resumeStart({ startedAt: 0, finishedAt: 500 }, now), 0);
+});
+t("values compared loosely: written and read back are the same, a changed one is not", () => {
+  const L = BH.looseText;
+  assert.strictEqual(L({ b: 1, a: { x: false, y: [] } }), L({ a: {}, b: "1", c: null }));
+  assert.notStrictEqual(L({ a: 0 }), L({ a: "" })); assert.notStrictEqual(L(["", "1"]), L(["1", ""])); assert.notStrictEqual(L(["1,2"]), L(["1", "2"]));
+});
+t("a sheet closed without saving is given back once, over the same game only", () => {
+  const D = BH.sheetDrafts, sheet = { kind: "end", entries: { a: { track: "61" } } };
+  D.keep("s1:end:new", "base", sheet);
+  assert.strictEqual(D.take("s1:end:new", "base").entries.a.track, "61");
+  assert.strictEqual(D.take("s1:end:new", "base"), null);
+  D.keep("s1:end:new", "base", sheet); assert.strictEqual(D.take("s1:end:new", "other"), null); assert.strictEqual(D.take("s1:end:new", "base"), null);
+  D.keep("s1:end:new", "base", sheet); assert.ok(D.take("s1:end:new", "base", 3600000));
+  D.keep("s1:end:new", "base", sheet); assert.strictEqual(D.take("s1:end:new", "base", -1), null);
+  for (let i = 0; i < 12; i++) D.keep("k" + i, "b", { i });
+  assert.ok([...Array(12).keys()].filter(i => D.take("k" + i, "b")).length <= 8);
+  assert.ok(!JSON.stringify(BH.state).includes("k11"));
+});

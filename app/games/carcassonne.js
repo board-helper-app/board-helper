@@ -242,7 +242,7 @@
     },
 
     options: [
-      { id: "nofields", label: "Первая партия: без полей и крестьян", short: "без полей", default: false },
+      { id: "nofields", label: "Первая партия: без полей и крестьян", short: "без полей", default: false, once: true },
     ],
 
     rules: [

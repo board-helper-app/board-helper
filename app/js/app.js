@@ -74,7 +74,7 @@
     if (ovPushed && !(e.state && e.state.ov)) {   // Back pressed while an overlay is open: just close it
       ovPushed = false;
       if (ask) { stopListening(); if (askCtl) askCtl.abort(); askCtl = null; BH.voice.stopAudio(); ask = null; }
-      sheet = null; dialog = null;
+      dropSheet(); dialog = null;
       renderOverlay();
     }
   });
@@ -494,19 +494,22 @@
       placeId: (last && BH.place(last.placeId) ? last.placeId : (S().places[0] || {}).id) || null,
       players: me && !me.hidden ? [me.id] : [],                    // me first; the rest in one tap
       lastPlayers: visiblePlayers(last ? last.players : []),
-      opts: {}, final: {}, winners: [],
+      opts: {}, lastOpts: BH.lastOpts(S().sessions, gid), final: {}, winners: [],
     };
     const g0 = BH.game(gid);
     draft.step = g0 && g0.expansions.length ? "exp" : nextStep();
   }
   const draftCtx = () => ({ players: draft.players.length, exp: new Set(draft.exp), has: id => draft.exp.includes(id), opt: id => !!draft.opts[id] });
+  // the options in play: a game recorded afterwards has none (they stay ticked in the draft in case the date is put back)
+  const draftOpts = () => (draftPast() ? {} : draft.opts || {});
   const draftPast = () => !draft.editId && draft.date < Date.now() - PAST_MS;
   const localInput = ts => { const d = new Date(ts), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
-  // options default to their "default" the first time they apply
+  // options start as in the last game of this kind, else with their "default", the first time they apply (once: meant for the first game only)
   function draftOptions(g) {
-    const list = BH.gameOptions(g, draftCtx());
-    for (const o of list) if (!(o.id in draft.opts)) draft.opts[o.id] = !!o.default;
-    return list;
+    const last = draft.lastOpts || {};
+    // twice: an option may apply only with or without another one, filled in by the first pass
+    for (let k = 0; k < 2; k++) for (const o of BH.gameOptions(g, draftCtx())) if (!(o.id in draft.opts)) draft.opts[o.id] = o.id in last && !o.once ? !!last[o.id] : !!o.default;
+    return BH.gameOptions(g, draftCtx());
   }
   // what still keeps the game from being created, or "" when it is ready
   function draftProblem() {
@@ -529,13 +532,13 @@
   function draftResultProblem() {
     const g = BH.game(draft.gameId);
     if (!g || !draftPast() || !BH.isRace(g) || !draft.raceHow) return "";
-    const gl = BH.raceGoals(g, { opts: draft.opts || {}, players: draft.players, exp: draft.exp || [] }).find(x => x.how === draft.raceHow);
+    const gl = BH.raceGoals(g, { opts: draftOpts(), players: draft.players, exp: draft.exp || [] }).find(x => x.how === draft.raceHow);
     return gl && gl.many && draft.winners.filter(id => draft.players.includes(id)).length < gl.min ? `${gl.chip}: отметьте, ${gl.ask.replace(/\?$/, "").toLowerCase()}` : "";
   }
   function pickDraftGame(id) {
     if (draft.gameId !== id) {
       const last = lastSessionFor(id);
-      draft.gameId = id; draft.opts = {}; draft.mini = null; draft.oneCounts = {}; draft.raceHow = null; draft.raceCounts = {}; draft.raceOut = null; draft.raceEnder = null;
+      draft.gameId = id; draft.opts = {}; draft.lastOpts = BH.lastOpts(S().sessions, id); draft.mini = null; draft.oneCounts = {}; draft.raceHow = null; draft.raceCounts = {}; draft.raceOut = null; draft.raceEnder = null;
       draft.exp = last && last.gameId === id ? last.exp.slice() : defaultExp(BH.game(id));
       if (!draft.editId) draft.lastPlayers = visiblePlayers(last ? last.players : []);
     }
@@ -647,7 +650,7 @@
     } else if (past && g && cnt && BH.isRace(g)) {
       const wn = draft.winners.filter(id => draft.players.includes(id));
       const how = draft.raceHow, chips = ids => ids.map(id => `<button class="chip" data-act="draft-race-winner" data-id="${id}" aria-pressed="${wn.includes(id)}">${esc((BH.player(id) || { name: "?" }).name)}</button>`).join("");
-      const sc = g.scoring, goals = BH.raceGoals(g, { opts: draft.opts || {}, players: draft.players, exp: draft.exp || [] }), countHow = sc.count && sc.count.how, ask = sc.count || goals.length > 1;
+      const sc = g.scoring, goals = BH.raceGoals(g, { opts: draftOpts(), players: draft.players, exp: draft.exp || [] }), countHow = sc.count && sc.count.how, ask = sc.count || goals.length > 1;
       // a count with a player out (День сырка: the third mousetrap): who it is, then the others' counts
       const O = sc.count && sc.count.out, outHow = O && O.how, counting = !!how && (how === countHow || how === outHow);
       const howChip = (v, label) => `<button class="chip" data-act="draft-race-how" data-v="${v}" aria-pressed="${how === v}">${esc(label)}</button>`, goal = goals.find(x => x.how === how);
@@ -659,7 +662,7 @@
         (ask ? `<p class="small muted">Чем кончилась партия?</p>
         <div class="chips" style="margin-top:8px">${goals.map(x => howChip(x.how, x.chip)).join("")}${outHow ? howChip(outHow, O.chip) : ""}${countHow ? howChip(countHow, sc.count.chip) : ""}</div>` : "")
         + (counting ? outSec + (O && how === outHow && !draft.raceOut ? "" : raceRowsHTML(draftCounted(g), g, "counts", draft.raceCounts || {}, "draft-race-count") + `<div id="race-draft-res">${raceDraftResHTML(g)}</div>`)
-          : `<div class="label" style="margin:12px 0 6px">${ask && goal ? esc(goal.ask) : "Победитель"}</div>${g.teams && draft.players.length === 4 && g.teams({ players: 4, opt: k => !!(draft.opts || {})[k], has: () => false, exp: new Set() }) ? `<p class="small muted" style="margin:-2px 0 8px">Пары по порядку за столом: 1-й игрок с 3-м, 2-й — с 4-м. Нажатие отмечает пару.</p>` : ""}${goal && goal.many ? `<p class="small muted" style="margin:-2px 0 8px">${esc(goal.text)}</p>` : ""}<div class="chips">${chips(draft.players)}</div>`), (wn.length > 0 || !!how) && !draftResultProblem());
+          : `<div class="label" style="margin:12px 0 6px">${ask && goal ? esc(goal.ask) : "Победитель"}</div>${g.teams && draft.players.length === 4 && g.teams({ players: 4, opt: k => !!draftOpts()[k], has: () => false, exp: new Set() }) ? `<p class="small muted" style="margin:-2px 0 8px">Пары по порядку за столом: 1-й игрок с 3-м, 2-й — с 4-м. Нажатие отмечает пару.</p>` : ""}${goal && goal.many ? `<p class="small muted" style="margin:-2px 0 8px">${esc(goal.text)}</p>` : ""}<div class="chips">${chips(draft.players)}</div>`), (wn.length > 0 || !!how) && !draftResultProblem());
     } else if (past && g && cnt && g.teams && g.teams({ players: cnt, opt: () => false, has: () => false, exp: new Set() }) && cnt === 4) {
       const pairs = [[draft.players[0], draft.players[2]], [draft.players[1], draft.players[3]]];
       const nm = sd => sd.map(id => (BH.player(id) || { name: "?" }).name).join(" и ");
@@ -2133,6 +2136,52 @@
 
   /* a game counted by discs in zones for each side (crokinole): one entry per side, the round settled between the sides */
   const sideRaw = (e, Z) => (e.manual !== null && e.manual !== undefined && e.manual !== "" ? Math.max(0, Math.round(Number(e.manual)) || 0) : Z.zones.reduce((a, z) => a + z.z * (e.counts[z.z] || 0), 0));
+  /* A sheet closed without saving keeps what was typed (BH.sheetDrafts): a tap beside the sheet must not cost the whole pad.
+     sheetWas: the sheet as opened, before anything was typed — with its key and what it was opened over */
+  let sheetWas = null;
+  const sheetKey = sh => [sh.sid, sh.kind || "round", sh.index === null || sh.index === undefined ? "new" : sh.index].join(":");
+  // what the entries belong to: the players, the mode, the rounds so far, the round or the result being fixed
+  // (the final pad does not depend on the rounds: one more marked after it leaves the pad as it is)
+  function sheetBaseOf(s, sh) {
+    const i = sh.index === null || sh.index === undefined ? s.rounds.length : sh.index;
+    return BH.looseText([s.players, s.exp, s.opts, s.status, s.finishedAt || null, s.winners, s.final, s.finalDetail, s.endTable, s.mini,
+      sh.kind === "end" ? null : [s.rounds.length, BH.leaderAt(s, i), s.rounds[i]]]);
+  }
+  // the entries alone, to tell whether anything was typed: not which player is open; no discs in a zone (Крокинол) is the same as none
+  const sheetText = sh => BH.looseText(Object.assign({}, sh, { open: null }, sh.kind === "sides" ? { entries: Object.entries(sh.entries).map(([id, e]) => [id, e.manual, Object.entries(e.counts).filter(x => x[1]).sort()]) } : null));
+  const FIX_LIFE = 3600000;   // a correction left unsaved is given back within the hour: later the recorded values are what one expects to see
+  function showSheet(s) {
+    const blank = JSON.stringify(sheet), key = sheetKey(sheet), base = sheetBaseOf(s, sheet);
+    sheetWas = { key, base, text: sheetText(sheet) };
+    const fix = s.status === "finished" || (sheet.index !== null && sheet.index !== undefined);
+    const kept = BH.sheetDrafts.take(key, base, fix ? FIX_LIFE : 0);
+    if (kept) {
+      const es = sheet.entries;   // over the blank rows: a row new in this version of the app has its cell
+      Object.assign(sheet, kept);
+      if (es) sheet.entries = Object.fromEntries(Object.keys(es).map(id => [id, Object.assign(es[id], (kept.entries || {})[id])]));
+    }
+    BH.clearToast(); ovOpen(); renderOverlay();
+    if (kept) BH.toast("Несохранённые записи на месте", { label: "Сбросить", run: () => {
+      if (!sheet || dialog || !sheetWas || sheetWas.key !== key) return;
+      sheet = JSON.parse(blank); renderOverlay();
+    } });
+  }
+  function keepSheet() {
+    if (!sheet) return;
+    if (sheet.kind === "show") {   // the check of The Gang lives in showChecks while the app is open; a copy is for when it is closed
+      const s = BH.session(sheet.sid), st = showChecks[sheet.sid]; if (!s || !st) return;
+      if (showAll(st).some(Boolean)) BH.sheetDrafts.keep(sheetKey(sheet), sheetBaseOf(s, sheet), st); else BH.sheetDrafts.drop(sheetKey(sheet));
+      return;
+    }
+    if (!sheetWas) return;
+    if (sheetText(sheet) !== sheetWas.text) BH.sheetDrafts.keep(sheetWas.key, sheetWas.base, sheet);
+  }
+  function dropSheet() { keepSheet(); sheet = null; }
+  // a phone may close the app while it is out of sight: the open sheet is kept for then, and let go when the app is back
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") keepSheet();
+    else if (sheet && sheetWas && sheet.kind !== "show") BH.sheetDrafts.drop(sheetWas.key);
+  });
   function openSidesSheet(s, index) {
     const editing = index !== null && index !== undefined && s.rounds[index], entries = {};
     for (const sd of BH.sidesOf(s)) {
@@ -2140,7 +2189,7 @@
       entries[sd[0]] = { counts: Object.assign({}, (d && d.sel && d.sel.counts) || {}), manual: d && d.manual !== null && d.manual !== undefined ? String(d.manual) : null };
     }
     sheet = { kind: "sides", sid: s.id, index: editing ? index : null, entries, open: null };
-    BH.clearToast(); ovOpen(); renderOverlay();
+    showSheet(s);
   }
   // what the round gives: the line under the sides
   function sidesResult(s, g) {
@@ -2214,9 +2263,7 @@
       if (!g.calc && Number(entries[id].manual) === 0) entries[id].manual = null;
     }
     sheet = { sid: s.id, index: editing ? index : null, entries, open: g.calc ? s.players[0] : null };
-    BH.clearToast();
-    ovOpen();
-    renderOverlay();
+    showSheet(s);
     const first = overlayRoot.querySelector(".sheet-body button, .sheet-body input"); if (first) first.focus({ preventScroll: true });
   }
 
@@ -2247,7 +2294,7 @@
     }
     // the cards on the table (Саграда: the public objectives): marked once for everybody, before the players
     sheet = { kind: "end", sid: s.id, entries, open: e.table && !(s.endTable || []).length ? null : s.players[0], table: (s.endTable || []).slice() };
-    BH.clearToast(); ovOpen(); renderOverlay();
+    showSheet(s);
   }
   const pname = id => (BH.player(id) || { name: "?" }).name;
   // the context of the score pad: the cards on the table as marked in it, not yet saved
@@ -2444,13 +2491,11 @@
         { label: "Удалить партию", danger: true, run: () => confirmDelete(s) }] });
   }
   // Летели дракончики: the marks of a podium sheet closed without saving come back when it is opened again
-  const raceKept = {};
   function openRaceSheet(s) {
-    const kept = raceKept[s.id], same = kept && s.players.every(id => id in kept.counts) && Object.keys(kept.counts).length === s.players.length;
-    sheet = same ? kept : { kind: "race", sid: s.id, counts: Object.fromEntries(s.players.map(id => [id, ""])), last: null, out: null };
+    sheet = { kind: "race", sid: s.id, counts: Object.fromEntries(s.players.map(id => [id, ""])), last: null, out: null };
     // Летели дракончики: the podium, top first, and the dragons on each player's goal card count the points
-    if (!same && BH.game(s.gameId).scoring.count.podium) { Object.assign(sheet, { podium: [null, null, null], goals: Object.fromEntries(s.players.map(id => [id, []])) }); raceKept[s.id] = sheet; }
-    BH.clearToast(); ovOpen(); renderOverlay();
+    if (BH.game(s.gameId).scoring.count.podium) Object.assign(sheet, { podium: [null, null, null], goals: Object.fromEntries(s.players.map(id => [id, []])) });
+    showSheet(s);
   }
   // the points of each player whose goal card is marked in full; a card not marked in full — its number is typed by hand
   function podiumRecount(s) {
@@ -2550,7 +2595,7 @@
     const rd = index !== null && index !== undefined ? s.rounds[index] : null;
     const nobody = (BH.game(s.gameId) || {}).scoring.pickNobody;
     sheet = { kind: "pick", sid: s.id, index: rd ? index : null, mini: rd ? rd.mini || null : null, win: rd ? s.players.find(id => Number(rd.scores[id]) > 0) || (nobody ? "none" : null) : null };
-    BH.clearToast(); ovOpen(); renderOverlay();
+    showSheet(s);
   }
   function pickSheetHTML() {
     const s = BH.session(sheet.sid), g = BH.game(s.gameId), sc = g.scoring, W = BH.roundW(g), idx = sheet.index !== null ? sheet.index : s.rounds.length;
@@ -2588,7 +2633,7 @@
     const lead = rd ? (s.players.includes(rd.leader) ? rd.leader : BH.leaderAt(s, index)) : BH.leaderAt(s, s.rounds.length);
     const got = rd ? s.players.filter(id => id !== lead && Number(rd.scores[id]) > 0) : [];
     sheet = { kind: "guess", sid: s.id, index: rd ? index : null, lead, got, none: !!rd && !got.length };
-    BH.clearToast(); ovOpen(); renderOverlay();
+    showSheet(s);
   }
   function guessSheetHTML() {
     const s = BH.session(sheet.sid), g = BH.game(s.gameId), G = g.scoring.guess, W = BH.roundW(g), idx = sheet.index !== null ? sheet.index : s.rounds.length;
@@ -2630,7 +2675,7 @@
     const votes = {};
     if (rd) for (const id of s.players) { const d = rd.detail && rd.detail[id]; if (d && s.players.includes(d.vote)) votes[id] = d.vote; }
     sheet = { kind: "vote", sid: s.id, index: rd ? index : null, lead, votes };
-    BH.clearToast(); ovOpen(); renderOverlay();
+    showSheet(s);
   }
   const voteLone = (g, s) => { const L = g.scoring.vote.lone; return typeof L === "function" ? L(BH.ctxOf(s)) : L || null; };
   function voteSheetHTML() {
@@ -2672,7 +2717,7 @@
     const counts = {}, fixed = BH.oneFixed(BH.game(s.gameId));
     if ((s.mini || fixed) && s.final) for (const id of s.players) if (Number.isInteger(s.final[id])) counts[id] = s.final[id];
     sheet = { kind: "one", sid: s.id, mini: s.mini || null, counts, win: s.mini && !fixed ? s.winners[0] || null : null };
-    BH.clearToast(); ovOpen(); renderOverlay();
+    showSheet(s);
   }
   const oneState = () => {
     const s = BH.session(sheet.sid), g = BH.game(s.gameId), r = BH.oneResult(g, sheet.mini, s.players, sheet.counts), fixed = BH.oneFixed(g);
@@ -2774,11 +2819,12 @@
   const SUIT = { s: "♠", h: "♥", d: "♦", c: "♣" };
   function openShowCheck(s) {
     const g = BH.game(s.gameId), C = g.heist.check, act = g.heist.active(s.coop || g.heist.start(BH.ctxOf(s))), pocket = C.pocket(act);
-    let st = showChecks[s.id];
+    const sh = { kind: "show", sid: s.id };
+    let st = showChecks[s.id] || (showChecks[s.id] = BH.sheetDrafts.take(sheetKey(sh), sheetBaseOf(s, sh)));
     if (!st || st.pocket !== pocket || st.heist !== s.rounds.length || Object.keys(st.hands).join() !== s.players.join())
       st = showChecks[s.id] = { heist: s.rounds.length, pocket, board: Array(5).fill(null), order: [], cur: 0, retina: null, finger: null, muscle: null, rank: null, slot: "b:0",
         hands: Object.fromEntries(s.players.map(id => [id, Array(pocket).fill(null)])) };
-    sheet = { kind: "show", sid: s.id }; BH.clearToast(); ovOpen(); renderOverlay();
+    sheet = sh; BH.clearToast(); ovOpen(); renderOverlay();
   }
   const showState = () => showChecks[sheet.sid];
   const showCtx = () => { const s = BH.session(sheet.sid), g = BH.game(s.gameId), H = g.heist, act = H.active(s.coop || H.start(BH.ctxOf(s)));
@@ -3037,7 +3083,7 @@
       case "exp-next": if (draft) { draft.step = nextStep(); quiet(); render();
         if (draft.step) { refocus('[data-act="draft-step"][data-step="' + draft.step + '"]'); const n = BH.$("#step-" + draft.step); if (n) n.scrollIntoView({ block: "nearest" }); } } break;
       case "draft-random": {   // a random game from the collection that fits the players already chosen
-        const n = draft.players.length, fits = BH.games.filter(x => !n || (n >= x.players.min && n <= x.players.max));
+        const n = draft.players.length, fits = BH.games.filter(x => !n || BH.fitsPlayers(x, n));
         if (!fits.length) { BH.toast(`Нет игр на ${n} ${BH.plural(n, "игрока", "игроков", "игроков")}`); break; }
         const pool = fits.filter((x, i, a) => a.length < 2 || x.id !== draft.gameId);
         const pick = pool[Math.floor(Math.random() * pool.length)];
@@ -3054,9 +3100,9 @@
       case "draft-one-mini": draft.mini = draft.mini === el.dataset.v ? null : el.dataset.v; draft.winners = []; render(); break;
       case "draft-one-win": draft.winners = draft.winners.includes(el.dataset.id) ? [] : [el.dataset.id]; render(); break;
       case "draft-race-winner": { const g0 = BH.game(draft.gameId), id = el.dataset.id, on = draft.winners.includes(id);
-        const gl = g0 && BH.raceGoals(g0, { opts: draft.opts || {}, players: draft.players, exp: draft.exp || [] }).find(x => x.how === draft.raceHow);
+        const gl = g0 && BH.raceGoals(g0, { opts: draftOpts(), players: draft.players, exp: draft.exp || [] }).find(x => x.how === draft.raceHow);
         // a race in teams (Zoollywood for four): a tap on a player marks the pair, partners sit across (1-й с 3-м, 2-й с 4-м)
-        const pair = g0 && g0.teams && draft.players.length === 4 && g0.teams({ players: 4, opt: k => !!(draft.opts || {})[k], has: () => false, exp: new Set() })
+        const pair = g0 && g0.teams && draft.players.length === 4 && g0.teams({ players: 4, opt: k => !!draftOpts()[k], has: () => false, exp: new Set() })
           ? [[draft.players[0], draft.players[2]], [draft.players[1], draft.players[3]]].find(sd => sd.includes(id)) : null;
         draft.winners = pair ? (on ? [] : pair.slice()) : gl && gl.many ? (on ? draft.winners.filter(x => x !== id) : [...draft.winners, id]) : on ? [] : [id]; render(); break; }
       case "draft-race-how": draft.raceHow = draft.raceHow === el.dataset.v ? null : el.dataset.v; draft.winners = []; draft.raceEnder = null; draft.raceOut = null; render(); break;
@@ -3087,7 +3133,7 @@
         const counts = Object.fromEntries(BH.raceCounted(rs.players, st.out).filter(id => sheet.counts[id] !== "" && sheet.counts[id] !== null).map(id => [id, Math.max(0, Math.round(Number(sheet.counts[id])) || 0)]));
         // Летели дракончики: the podium and the goal cards marked in full are kept to show in the result
         const pod = C.podium && sheet.podium.every(Boolean) ? { podium: sheet.podium.slice(), goals: Object.fromEntries(rs.players.filter(id => sheet.goals[id].length === C.podium.pick).map(id => [id, sheet.goals[id].slice()])) } : {};
-        delete raceKept[rs.id]; sheet = null; rs.race = st.out ? { how: C.out.how, counts, out: st.out } : Object.assign({ how: C.how, counts }, pod); finish(rs, st.winners); break; }
+        sheet = null; rs.race = st.out ? { how: C.out.how, counts, out: st.out } : Object.assign({ how: C.how, counts }, pod); finish(rs, st.winners); break; }
       // Летели дракончики: the dragon on a step of the podium (once on one step only), the dragons of a goal card
       case "pod-step": { if (!sheet || !sheet.podium) break; const i = +el.dataset.i, c = el.dataset.c;
         sheet.podium[i] = sheet.podium[i] === c ? null : c; sheet.last = null; podiumRecount(BH.session(sheet.sid)); renderOverlay(); break; }
@@ -3281,16 +3327,17 @@
           break;
         }
         const st = BH.standings(s), best = st.length ? st[0].total : 0, w = st.filter(x => x.total === best).map(x => x.id);
-        openDialog({ title: "Завершить партию?", text: s.rounds.length ? (w.length > 1 ? `Больше всех ${BH.roundW(BH.game(s.gameId)).pts} сейчас у нескольких игроков: ${w.map(id => (BH.player(id) || {}).name).join(", ")}. Запишется ничья` : `Победителем запишется тот, у кого сейчас больше всех ${BH.roundW(BH.game(s.gameId)).pts}: ${w.map(id => (BH.player(id) || {}).name).join(", ")}`) + "." : BH.roundW(BH.game(s.gameId)).noneYet,
+        const most = BH.lowerWinsOf(s) ? "меньше всех" : "больше всех";   // Корова 006: the fewest points win
+        openDialog({ title: "Завершить партию?", text: s.rounds.length ? (w.length > 1 ? `${most[0].toUpperCase() + most.slice(1)} ${BH.roundW(BH.game(s.gameId)).pts} сейчас у нескольких игроков: ${w.map(id => (BH.player(id) || {}).name).join(", ")}. Запишется ничья` : `Победителем запишется тот, у кого сейчас ${most} ${BH.roundW(BH.game(s.gameId)).pts}: ${w.map(id => (BH.player(id) || {}).name).join(", ")}`) + "." : BH.roundW(BH.game(s.gameId)).noneYet,
           buttons: [
             ...(s.rounds.length ? [{ label: "Завершить и записать", primary: true, run: () => { closeDialog(); finish(s, w); } }] : []),
             { label: "Удалить партию", danger: true, run: () => confirmDelete(s) },
             { label: "Продолжить игру", run: closeDialog }] });
         break;
       }
-      case "close-sheet": sheet = null; renderOverlay(); break;
+      case "close-sheet": dropSheet(); renderOverlay(); break;
       case "term": { const tg = BH.game(el.dataset.game); if (tg) openTerm(tg, el.dataset.term, s); break; }
-      case "overlay-bg": if (e.target === el) { if (dialog) closeDialog(); else if (ask) closeAsk(); else { sheet = null; renderOverlay(); } } break;
+      case "overlay-bg": if (e.target === el) { if (dialog) closeDialog(); else if (ask) closeAsk(); else { dropSheet(); renderOverlay(); } } break;
       /* voice questions */
       case "ask-open": openAsk(el.dataset.game || (s && s.gameId), s ? s.id : null); break;
       case "ask-close": closeAsk(); break;
@@ -3342,7 +3389,7 @@
       /* done */
       case "rematch": { if (el.disabled) break; el.disabled = true;   // a double tap must not create two games
         startDraft(s.gameId); Object.assign(draft, { exp: s.exp.slice(), placeId: s.placeId, players: s.players.slice(), opts: Object.assign({}, s.opts) }); saveDraft(); break; }
-      case "reopen": s.status = "playing"; s.winners = []; delete s.finishedAt; delete s.race; BH.saveNow(); goReplace("#/s/" + s.id + "/play"); break;
+      case "reopen": s.startedAt = BH.resumeStart(s, Date.now()); s.status = "playing"; s.winners = []; delete s.finishedAt; delete s.race; BH.saveNow(); goReplace("#/s/" + s.id + "/play"); break;
       // a cooperative race recorded without its result: its result set on the done screen, once
       case "done-team-how": {
         const tg = BH.game(s.gameId), gl = BH.isTeamRace(tg) && !(s.race && s.race.how) && BH.raceGoals(tg, s).find(x => x.how === el.dataset.v); if (!gl) break;
@@ -3637,7 +3684,7 @@
   });
 
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape") { if (dialog) closeDialog(); else if (ask) closeAsk(); else if (sheet) { sheet = null; renderOverlay(); } }
+    if (e.key === "Escape") { if (dialog) closeDialog(); else if (ask) closeAsk(); else if (sheet) { dropSheet(); renderOverlay(); } }
     // keep Tab inside an open sheet or dialog
     if (e.key === "Tab" && (sheet || dialog || ask)) {
       const items = BH.$$('button:not([disabled]), input:not([disabled]), [tabindex="0"]', overlayRoot).filter(x => x.offsetParent !== null);
@@ -3673,7 +3720,7 @@
     const rt = route();
     if (rt.a !== "new" && !(rt.a === "s" && rt.c === "edit" && draft && draft.editId === rt.b)) draft = null;
     editPlayer = null; editKeep = null; editPlace = null;   // an open player / place form closes on any move
-    sheet = null; dialog = null; ovPushed = false; quiet();
+    dropSheet(); dialog = null; ovPushed = false; quiet();
     if (ask) { stopListening(); if (askCtl) askCtl.abort(); askCtl = null; ask = null; }
     if (reloadIfReady()) return;
     render();
@@ -3700,7 +3747,7 @@
   }
 
   /* ---------- start ---------- */
-  BH.version = "0.100.0";
+  BH.version = "0.101.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

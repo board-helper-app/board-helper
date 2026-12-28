@@ -157,7 +157,7 @@
       pickHint: "Раунд выигрывает тот, у кого больше всех очков после отмены одинаковых сумм. Если отменились все, отметьте «Никто»: сразу начинается новый раунд." },
 
     options: [
-      { id: "first", label: "Набор карт для первой партии", short: "первая партия", default: false },
+      { id: "first", label: "Набор карт для первой партии", short: "первая партия", default: false, once: true },
       { id: "collector", group: "promo", label: "С промокартой «Коллекционер»", short: "Коллекционер", when: c => !c.opt("first"), default: false },
       { id: "faun", group: "promo", label: "С промокартой «Фавн»", short: "Фавн", when: c => !c.opt("first"), default: false },
     ],

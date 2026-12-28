@@ -42,6 +42,13 @@
     } });
 
   /* game options offered when creating a game (e.g. Flip 7's solo challenge): the ones that apply now */
+  // the options as last time: of the latest finished game of this kind that kept any (one recorded afterwards keeps none)
+  BH.lastOpts = (sessions, gameId) => {
+    const fin = (sessions || []).filter(s => s.gameId === gameId && s.status === "finished" && s.opts && Object.keys(s.opts).length);
+    return fin.length ? Object.assign({}, fin.reduce((a, s) => ((s.created || 0) > (a.created || 0) ? s : a)).opts) : {};
+  };
+  // can that many play it: within the range, and one of the exact numbers when the game names them (Коридор: 2 or 4)
+  BH.fitsPlayers = (g, n) => n >= g.players.min && n <= g.players.max && (!g.players.only || g.players.only.includes(n));
   BH.gameOptions = (g, ctx) => (g.options || []).filter(o => !o.when || o.when(ctx));
 
   /* totals: from the rounds, or the final scores typed in for a game recorded afterwards */
@@ -177,6 +184,17 @@
 
   /* everything the player card shows, from the finished games the player took part in.
      sessions: the games to count (already narrowed to a period by the caller). */
+  /* a finished game taken up again: the time between its end and now is not play. The start moves forward, so the length
+     goes on from what was played (30 minutes fixed the next day stay about 30, not a day); the date of the game is `created`.
+     With no start known the length stays unknown */
+  BH.resumeStart = (s, now) => (s.startedAt ? now - Math.max(0, (s.finishedAt || 0) - s.startedAt) : s.startedAt);
+  /* a value as text for comparing: the order of keys, 1 or "1", and empty marks (null, false, "", {}, []) make no difference —
+     so data read back from the storage or the sync equals what was written */
+  BH.looseText = v => {
+    if (Array.isArray(v)) return v.length ? "[" + v.map(BH.looseText).join(",") + "]" : "";
+    if (v && typeof v === "object") { const t = Object.keys(v).sort().map(k => [k, BH.looseText(v[k])]).filter(x => x[1]).map(x => JSON.stringify(x[0]) + ":" + x[1]).join(","); return t && "{" + t + "}"; }
+    return v === null || v === undefined || v === false || v === "" ? "" : JSON.stringify(String(v));
+  };
   // the day a game was played: when it was started (as on the calendar and in the lists)
   BH.sessionDate = s => s.created || s.finishedAt || 0;
 

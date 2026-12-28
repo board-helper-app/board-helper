@@ -230,6 +230,23 @@
   });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") BH.saveNow(); });
 
+  /* What was typed on a score sheet closed without saving (a tap beside it, Back, the phone closing the app): kept apart from
+     the data, on this device only, and given back when the same sheet is opened again. base says what the sheet was opened
+     over (js/app.js sheetBaseOf): when the game has changed since, the old entries no longer fit and are dropped */
+  const DRAFTS = KEY + "-sheets", MAX_DRAFTS = 8;
+  const readDrafts = () => { try { const d = JSON.parse(localStorage.getItem(DRAFTS)); return isObj(d) ? d : {}; } catch (e) { return {}; } };
+  const writeDrafts = d => { try { localStorage.setItem(DRAFTS, JSON.stringify(d)); } catch (e) { /* no room: the sheet works without it */ } };
+  BH.sheetDrafts = {
+    keep: (key, base, sheet) => {
+      const d = readDrafts(); d[key] = { base, sheet, at: Date.now() };
+      Object.keys(d).sort((a, b) => (d[b].at || 0) - (d[a].at || 0)).slice(MAX_DRAFTS).forEach(k => { delete d[k]; });
+      writeDrafts(d);
+    },
+    drop: key => { const d = readDrafts(); if (key in d) { delete d[key]; writeDrafts(d); } },
+    // life: how long it is still wanted, in ms (without it — as long as the game has not changed)
+    take: (key, base, life) => { const x = readDrafts()[key]; BH.sheetDrafts.drop(key); return isObj(x) && x.base === base && isObj(x.sheet) && !(life && Date.now() - x.at > life) ? x.sheet : null; },
+  };
+
   /* ---------- lookups ---------- */
   BH.player = id => BH.state.players.find(p => p.id === id) || null;
   BH.meId = () => { const r = (BH.state.profile || [])[0]; return r ? r.player : null; };
