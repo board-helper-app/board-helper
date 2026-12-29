@@ -12,7 +12,7 @@
    - подсказка в пустом поле (placeholder) шире самого поля. */
 (() => {
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const BOX = ".panel,.entry,.sheet,.sess-hero,.pl,.kpi,.item,.grow,.gcard,.pc-game,.setup-card,.stat-tile,.pick-row,.step,.note,.btn,.chip,.badge,.mi,.tile,.flag,.card-t,.seat,.pc-line";
+  const BOX = ".panel,.entry,.sheet,.sess-hero,.pl,.kpi,.item,.grow,.gcard,.pc-game,.setup-card,.cl-sec,.cl-row,.cl-first,.stat-tile,.pick-row,.step,.note,.btn,.chip,.badge,.mi,.tile,.flag,.card-t,.seat,.pc-line";
   const SCROLLERS = ".hscroll,.scroll-x,.pick-list";
   // texts that may be cut on purpose: what a person typed and made very long is shortened in a row
   const allowCut = el => el.closest(".mi") || el.closest(".back") || (el.matches(".ell") && el.closest(".sheet-next"));
@@ -99,11 +99,20 @@
       const t3 = document.querySelector('[data-act="draft-tally"][data-k="ok"][data-v="3"]'); if (t3) { t3.click(); await wait(250); }
       out.push(...scan("#/new [сыгранная кооперативная партия]"));
     }
-    // setup: every step
+    // setup: every step and the checklist view (with one preview dialog)
     for (const s of S.sessions.filter(x => x.status === "setup")) {
       await visit("#/s/" + s.id + "/setup");
+      const toSteps = document.querySelector('[data-act="setup-view"][data-v="steps"]');
+      if (toSteps && toSteps.getAttribute("aria-selected") !== "true") { toSteps.click(); await wait(300); }
       const n = document.querySelectorAll(".setup-dots button").length;
       for (let k = 0; k < n; k++) { document.querySelector(`.setup-dots [data-i="${k}"]`).click(); await wait(300); out.push(...scan(`#/s/${s.id}/setup [шаг ${k + 1}]`)); }
+      const toList = document.querySelector('[data-act="setup-view"][data-v="list"]');
+      if (toList) {
+        toList.click(); await wait(300);
+        out.push(...scan(`#/s/${s.id}/setup [список]`));
+        const pic = document.querySelector('[data-act="setup-preview"]');
+        if (pic) { pic.click(); await wait(300); out.push(...scan(`#/s/${s.id}/setup [схема]`)); await closeOverlay(); }
+      }
     }
     // the wheel, and the name once chosen: the buttons are seen without scrolling, with room to spare
     // (the first player is taken off only in memory for a moment, nothing is saved)

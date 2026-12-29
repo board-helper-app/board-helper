@@ -265,6 +265,7 @@
     bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg>',
     puzzle: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h3.5a2 2 0 1 1 4 0H16v3.5a2 2 0 1 1 0 4V19H5z"/></svg>',
     cake: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M5.5 20v-7h13v7M5.5 15.5c1.6 1.2 3 1.2 4.3 0s3-1.2 4.4 0 2.9 1.2 4.3 0M12 13v-3M12 6.5c-.9-.9-.9-2 0-3 .9 1 .9 2.1 0 3z"/></svg>',
+    pic: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.5"/><path d="M4.5 17l5-5 3.5 3.5 2.5-2.5 4 4"/></svg>',
   };
   /* The parts of a screen, each with its own look (docs/ui.md):
      topline — back on the left, actions on the object on the right;
@@ -900,16 +901,33 @@
     return list.length > 2 ? [list.length + " " + BH.plural(list.length, "дополнение", "дополнения", "дополнений")] : list.map(e => e.short || e.name); };
   const deleteBtn = `<button class="icon-btn" data-act="delete-session" aria-label="Удалить партию" title="Удалить партию">${I.trash}</button>`;
 
-  /* setup: one step per screen — its picture, title and text fit above the button (fitSetup sizes the
-     picture to the screen); the dots show every step and jump to it; swipe or ‹ to move back and forth */
+  /* setup: step by step (one step per screen, picture sized by fitSetup) or a one-screen checklist («Список»).
+     Familiar games (2+ finished sessions) open as a checklist; one tap switches between the two views. */
   const setupPos = {};             // session id -> the id of the step on screen
+  const setupView = {};            // session id -> "steps" | "list"
+  const setupReturn = new Set();   // session id -> return from wheel back to setup checklist
   const setupAt = { sid: null, i: 0 };   // the step on screen now (index in the current steps)
+  const setupViewOf = s => setupView[s.id] || BH.setupAutoView(S().sessions, s.gameId);
+  function openSetupStep(s, g, k) {
+    const steps = BH.setupSteps(s), st = steps[k]; if (!st) return;
+    const stDone = !!s.setupDone[st.id];
+    openDialog({ term: "setup:" + st.id, from: "setup:" + st.id, title: st.title,
+      html: `${st.art ? `<div class="term-art"${BH.assets.attr(g.id, ((g.images || {}).steps || {})[st.id])}>${st.art}</div>` : ""}<div class="term-text">${textHTML(st.text, g.id)}</div>`,
+      buttons: [
+        { label: stDone ? "Снять отметку" : "Готово", primary: true, run: () => {
+          const cur = fresh(s); if (cur) { cur.setupDone[st.id] = !stDone; if (cur.setupDone.skipped) cur.setupDone.skipped = false; BH.saveNow(); }
+          closeDialog(); render();
+        } },
+        { label: "Закрыть", run: closeDialog },
+      ] });
+  }
   function viewSetup(s, g) {
     const steps = BH.setupSteps(s);
     if (!steps.length) return `<div class="stack">${topline(backToOrigin())}<p class="muted">Подготовка не нужна.</p><button class="btn primary big" data-act="setup-next">Дальше</button></div>`;
     let k = steps.findIndex(x => x.id === setupPos[s.id]);
     if (k < 0) { k = steps.findIndex(x => !s.setupDone[x.id]); if (k < 0) k = steps.length - 1; }
     setupAt.sid = s.id; setupAt.i = k; setupPos[s.id] = steps[k].id;
+    const mode = setupViewOf(s), isList = mode === "list";
     const i = k, st = steps[i], last = i === steps.length - 1;
     const done = steps.filter(x => s.setupDone[x.id]).length, isDone = !!s.setupDone[st.id];
     // the wheel comes next: after the last step, or before its own step (Iki) while nobody is chosen yet
@@ -919,9 +937,55 @@
     const parts = BH.setupParts(s), part = parts && parts.find(p => p.idx.includes(i)), partNext = part && parts[parts.indexOf(part) + 1];
     const partEnd = !!partNext && part.idx[part.idx.length - 1] === i;
     const next = toWheel ? "дальше: " + esc(F.label.toLowerCase()) : last ? "к игре" : partEnd ? "дальше: " + esc(partNext.short.toLowerCase()) : "дальше";
-    // in a part the name is long: no «готово N» (the green dots tell it); the line breaks only before «шаг N из M»
-    const where = part ? `${esc(part.name)}&nbsp;· <span class="nw">шаг ${part.idx.indexOf(i) + 1} из ${part.idx.length}</span>`
+    const plN = s.players.length;
+    const where = isList
+      ? `Подготовка&nbsp;· <span class="nw">${plN} ${BH.plural(plN, "игрок", "игрока", "игроков")}</span>${done ? `, <span class="nw">готово ${done} из ${steps.length}</span>` : ""}`
+      : part ? `${esc(part.name)}&nbsp;· <span class="nw">шаг ${part.idx.indexOf(i) + 1} из ${part.idx.length}</span>`
       : `Подготовка&nbsp;· <span class="nw">шаг ${i + 1} из ${steps.length}</span>${done ? `, готово ${done}` : ""}`;
+    const modeBar = `<div class="setup-mode" role="tablist" aria-label="Вид подготовки">
+      <button type="button" role="tab" data-act="setup-view" data-v="steps" aria-selected="${!isList}">Пошагово</button>
+      <button type="button" role="tab" data-act="setup-view" data-v="list" aria-selected="${isList}">Список</button>
+    </div>`;
+    const headRow = `<div class="setup-head">${modeBar}${done ? `<button class="sec-link" data-act="setup-next">К игре${IC.chev}</button>` : `<button class="btn sm" data-act="setup-next">Пропустить</button>`}</div>`;
+    const pheadHTML = `<div class="phead">${backIcon(originOf())}${coverOf(g, "mini")}<div class="phead-t"><h1>${esc(g.name)}</h1><span class="phead-s">${where}</span></div>
+      <a class="icon-btn phead-act" href="#/s/${esc(s.id)}/edit" aria-label="Изменить партию" title="Изменить партию">${I.edit}</a>${deleteBtn}</div>`;
+
+    if (isList) {
+      const firstPl = s.first ? BH.player(s.first) : null;
+      const firstRowHTML = () => {
+        if (!F || at < 0) return "";
+        if (firstPl) return `<div class="cl-first done"><span class="cl-first-av">${BH.avatar(firstPl, "sm")}</span><div class="cl-body"><span class="cl-t">${esc(F.label)}: ${esc(firstPl.name)}</span><span class="cl-s">Имя подставлено в шаги ниже</span></div><button type="button" class="btn sm" data-act="setup-first">Изменить</button></div>`;
+        return `<button type="button" class="cl-first" data-act="setup-first"><span class="cl-first-ic">${I.wheel}</span><span class="cl-body"><span class="cl-t">Выбрать: ${esc(F.label.toLowerCase())}</span><span class="cl-s">Нужно для следующих шагов раскладки</span></span><span class="cl-first-go">${IC.chev}</span></button>`;
+      };
+      const rowHTML = idx => {
+        const x = steps[idx], stDone = !!s.setupDone[x.id], brief = BH.setupBriefOf(x);
+        const pre = idx === at ? firstRowHTML() : "";
+        return `${pre}<div class="cl-row${stDone ? " done" : ""}">
+          <button type="button" class="cl-chk" data-act="setup-toggle" data-id="${esc(x.id)}" aria-pressed="${stDone}" aria-label="${esc(x.title)}${stDone ? ", готово" : ""}">${stDone ? I.check : ""}</button>
+          <div class="cl-body" data-act="setup-toggle" data-id="${esc(x.id)}"><span class="cl-t">${esc(x.title)}</span>${brief ? `<span class="cl-s">${fmtStep(brief, g.id)}</span>` : ""}</div>
+          ${x.qty ? `<span class="cl-val">${esc(x.qty)}</span>` : ""}
+          ${x.art ? `<button type="button" class="cl-pic" data-act="setup-preview" data-i="${idx}" aria-label="Схема: ${esc(x.title)}" title="Показать схему">${IC.pic}</button>` : ""}
+        </div>`;
+      };
+      const sections = parts
+        ? parts.map(p => {
+            const pDone = p.idx.filter(idx => s.setupDone[steps[idx].id]).length;
+            const label = p.id === "table" ? "На стол" : p.id === "players" ? (plN === 1 ? "Игроку" : "Каждому игроку") : p.name;
+            return `<section class="cl-sec"><div class="cl-sec-h"><span>${esc(label)}</span><em class="${pDone ? "has" : ""}">${pDone} из ${p.idx.length}</em></div>${p.idx.map(rowHTML).join("")}</section>`;
+          }).join("")
+        : `<section class="cl-sec">${steps.map((x, idx) => rowHTML(idx)).join("")}</section>`;
+      const listNext = F && (at < 0 || !s.first) ? "Готово, " + esc(F.label.toLowerCase()) : "Готово, к игре";
+      const hasArt = steps.some(x => x.art);
+      return `<div class="stack setup-screen setup-list">
+        ${pheadHTML}
+        ${headRow}
+        <div class="cl-wrap">${sections}${hasArt ? `<p class="cl-hint">Нажмите на значок схемы справа, чтобы открыть иллюстрацию и полный текст шага.</p>` : ""}</div>
+        <div class="game-bar setup-bar">
+          <button class="btn primary big" data-act="setup-finish"><span class="ell">${listNext}</span></button>
+        </div>
+      </div>`;
+    }
+
     // a dot names its step as the head does: in a part, «шаг 1 из 3» of that part
     const dot = k => { const p = parts && parts.find(x => x.idx.includes(k)), n = p ? `${p.idx.indexOf(k) + 1} из ${p.idx.length}` : k + 1;
       return `<button type="button" class="${s.setupDone[steps[k].id] ? "done" : ""}" data-act="setup-go" data-i="${k}" aria-current="${k === i ? "step" : "false"}" aria-label="Шаг ${n}: ${esc(steps[k].title)}${s.setupDone[steps[k].id] ? ", готово" : ""}"></button>`; };
@@ -929,9 +993,8 @@
       ? `<div class="setup-dots parts">${parts.map(p => `<div class="setup-part${p === part ? " cur" : ""}" role="group" aria-label="${esc(p.name)}" style="flex-grow:${p.idx.length}"><div class="setup-part-dots">${p.idx.map(dot).join("")}</div><span class="setup-part-n" aria-hidden="true">${esc(p.short)}</span></div>`).join("")}</div>`
       : `<div class="setup-dots" role="group" aria-label="Шаги подготовки">${steps.map((x, k) => dot(k)).join("")}</div>`;
     return `<div class="stack setup-screen">
-      <div class="phead">${backIcon(originOf())}${coverOf(g, "mini")}<div class="phead-t"><h1>${esc(g.name)}</h1><span class="phead-s">${where}</span></div>
-        <a class="icon-btn phead-act" href="#/s/${esc(s.id)}/edit" aria-label="Изменить партию" title="Изменить партию">${I.edit}</a>${deleteBtn}</div>
-      <div class="setup-head"><span class="small muted">Шаги</span>${done ? `<button class="sec-link" data-act="setup-next">К игре${IC.chev}</button>` : `<button class="btn sm" data-act="setup-next">Пропустить подготовку</button>`}</div>
+      ${pheadHTML}
+      ${headRow}
       ${dots}
       <section class="setup-card${isDone ? " done" : ""}">
         <div class="art" data-act="art-zoom" title="Нажмите, чтобы увеличить"${BH.assets.attr(g.id, ((g.images || {}).steps || {})[st.id])}>${st.art || ""}</div>
@@ -985,7 +1048,7 @@
   const firstResultHTML = p => `<div class="first-res">${BH.avatar(p, "xxl")}<b class="first-name">${esc(p.name)}</b></div>`;
   // the wheel in the middle of the setup (Iki) goes back to the setup, else into the game — as when the setup was left for the game
   // (kept in the game itself, setupDone.skipped, so a reload or another device goes the same way)
-  const wheelMid = s => BH.firstMid(s) && !s.setupDone.skipped;
+  const wheelMid = s => (BH.firstMid(s) && !s.setupDone.skipped) || setupReturn.has(s.id);
   const wheelButtons = (s, chosen) => chosen
     ? `<button class="btn big" data-act="spin" aria-label="Крутить ещё раз">${I.wheel}<span class="lbl-l">Крутить ещё раз</span><span class="lbl-s">Ещё раз</span></button><button class="btn primary big" data-act="start-play">${s.status === "playing" ? "Готово" : wheelMid(s) ? "Дальше" : "Начать игру"}</button>`
     : `<button class="btn primary big" data-act="spin">${I.wheel}Крутить</button>`;
@@ -3274,6 +3337,25 @@
       case "new-with": startDraft(el.dataset.id); go("#/new/" + el.dataset.id); break;
 
       /* setup */
+      case "setup-view": { if (s) { setupView[s.id] = el.dataset.v === "list" ? "list" : "steps"; render(); window.scrollTo(0, 0); } break; }
+      case "setup-toggle": { const id = el.dataset.id; if (s && id) { s.setupDone[id] = !s.setupDone[id]; if (s.setupDone.skipped) s.setupDone.skipped = false; BH.saveNow(); render(); } break; }
+      case "setup-preview": { if (s) openSetupStep(s, BH.game(s.gameId), Number(el.dataset.i)); break; }
+      case "setup-first": { if (s) { setupReturn.add(s.id); if (s.setupDone.skipped) { s.setupDone.skipped = false; BH.saveNow(); } quiet(); BH.speech.stop(); goReplace("#/s/" + s.id + "/first"); } break; }
+      case "setup-finish": {
+        if (s) {
+          const steps = BH.setupSteps(s), at = BH.firstAt(BH.game(s.gameId), s);
+          if (at >= 0 && !s.first) {
+            for (const x of steps.slice(0, at)) s.setupDone[x.id] = true;
+            s.setupDone.skipped = false; setupReturn.add(s.id);
+            BH.saveNow(); quiet(); BH.speech.stop(); goReplace("#/s/" + s.id + "/first");
+          } else {
+            for (const x of steps) s.setupDone[x.id] = true;
+            s.setupDone.skipped = false; setupReturn.delete(s.id);
+            BH.saveNow(); quiet(); leaveSetup(s);
+          }
+        }
+        break;
+      }
       case "setup-go": setupStep(s, Number(el.dataset.i)); break;
       case "setup-prev": setupStep(s, setupAt.i - 1); break;
       case "setup-undo": { const st = BH.setupSteps(s)[setupAt.i]; if (st) { s.setupDone[st.id] = false; BH.saveNow(); render(); refocus('[data-act="setup-done"]'); } break; }
@@ -3330,7 +3412,7 @@
       case "start-play":
         spinToken++;
         if (!s.first) s.first = s.players[0];
-        if (wheelMid(s)) { const at = BH.firstAt(BH.game(s.gameId), s); setupPos[s.id] = BH.setupSteps(s)[at].id; s.status = "setup"; BH.saveNow(); BH.wheel.reset(); goReplace("#/s/" + s.id + "/setup"); break; }
+        if (wheelMid(s)) { setupReturn.delete(s.id); const at = BH.firstAt(BH.game(s.gameId), s); if (at >= 0) setupPos[s.id] = BH.setupSteps(s)[at].id; s.status = "setup"; BH.saveNow(); BH.wheel.reset(); goReplace("#/s/" + s.id + "/setup"); break; }
         if (s.status !== "playing") { s.status = "playing"; s.startedAt = Date.now(); }
         BH.saveNow(); BH.wheel.reset();
         // opened from the game screen ("Первый"): step back to it; from setup: the wheel leaves the history
@@ -3904,7 +3986,7 @@
   }
 
   /* ---------- start ---------- */
-  BH.version = "0.103.0";
+  BH.version = "0.104.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

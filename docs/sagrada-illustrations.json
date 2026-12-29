@@ -1,0 +1,149 @@
+{
+  "version": "0.104.0",
+  "approved": "2026-12-30",
+  "outputDirectory": "app/games/sagrada-art",
+  "quality": 90,
+  "scenes": [
+    {
+      "key": "frame",
+      "file": "frame.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "4393d606fe4acb272097c34ec73cbb26445afc7f0b26172aa97a4c41ca47ea26",
+      "sha256": "3969d07cc6d7ee97bb59b0d1ea7dea8682f7d214de5057459db1d5dc5080f233",
+      "bytes": 66076,
+      "caption": "Планшет оконной рамы с картой витража в прорези: 4 ряда по 5 ячеек. Внизу уровень сложности — 4 и четыре точки."
+    },
+    {
+      "key": "window",
+      "file": "window.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "ddbdb67b828e39923084ae1a50540fb4de3d5a757446cdecf135d9108d02c9b3",
+      "sha256": "f40da3bb9562debde1cfab33c0eefdaa7e89b722e7f71952adcd4838d2ac52d6",
+      "bytes": 63272,
+      "caption": "Две карты витражей — четыре стороны. Выбрана одна сторона с уровнем сложности 4: игрок берёт 4 фишки привилегий."
+    },
+    {
+      "key": "private",
+      "file": "private.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "ed37d64adb45c35c6a996a732fdc6acb37c883b297bb64719719812a5804fe95",
+      "sha256": "9c3f39ef237a21e629a996ace2614d9db49c1051ca77e2770788cb4254e09e72",
+      "bytes": 125548,
+      "caption": "Карта личной цели «Оттенки синего» лежит лицом вниз. Открытая: по 3 ПО за каждый синий кубик."
+    },
+    {
+      "key": "table",
+      "file": "table.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "738da883a3252281afd7e84a1ef0a89dc9d78a0dc2494811834e282f08b22d72",
+      "sha256": "043d75b81170637f2ccf30dead618e201702447c41f8366e226aef0a9e08a5b6",
+      "bytes": 123642,
+      "caption": "В центре стола счётчик раундов от 1 до 10. Рядом 3 карты инструментов и 3 карты общих целей."
+    },
+    {
+      "key": "bag",
+      "file": "bag.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "20db381b1129f6ec95c725779bf7ea6f20595cf5cb1a55de89fc93ebdc1f9e4c",
+      "sha256": "ff937e7974848d5e36fdb69ad76ecdd1ab44038e69fed81991d5fd4765d7b4d5",
+      "bytes": 133310,
+      "caption": "Сколько кубиков в мешочке: вдвоём 50, по 10 каждого цвета; втроём 70, по 14; вчетвером все 90."
+    },
+    {
+      "key": "reserve",
+      "file": "reserve.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "7645c57ec9f40c50d87c3aa706ddb0771747aef11cc2e92170ad7af303c105ff",
+      "sha256": "8e970980347c216ece914e3cd747a6ea05d162fa2ea1089c2b0774fccc80f286",
+      "bytes": 106584,
+      "caption": "Первый игрок достаёт из мешочка кубики и бросает их: по 2 на игрока и ещё 1. Вдвоём 5, втроём 7, вчетвером 9, в одиночной игре 4."
+    },
+    {
+      "key": "draft",
+      "file": "draft.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "b58f5b2a477074af6bba4c1b78bdb0eac699e988c08fd45f53df60ec248923a7",
+      "sha256": "9a9e27c5cd65ae663ca192e8e8b4f8e6cf2af6e57dcdb23e1b0dc327f5691ed1",
+      "bytes": 109036,
+      "caption": "Порядок ходов вчетвером: 1, 2, 3, 4 по часовой стрелке, затем 5, 6, 7, 8 обратно. Первый игрок ходит первым и последним."
+    },
+    {
+      "key": "place",
+      "file": "place.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "fc3b6135a7bd281f2d0e486e155c7e032a79bfdcd24eca989b4152a83104247e",
+      "sha256": "6846a4c30db8ac31773f41516a0a43b8e5b23d1cac3ec9842bd462fd0051eacb",
+      "bytes": 60836,
+      "caption": "Первый кубик — в крайнюю ячейку. Следующий — рядом с выставленным: по стороне или по диагонали. Отмечены ячейки, куда можно положить второй."
+    },
+    {
+      "key": "cells",
+      "file": "cells.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "5bf24284e1f2b8d08791bb7c9daa354470cbda6d1125f01ff186f330200874f9",
+      "sha256": "016106c26e12ba975a9fec53f8231072815031bb0186c3bd6b9195c254a279fe",
+      "bytes": 79546,
+      "caption": "Белая ячейка — любой кубик. Красная ячейка — только красный кубик. Ячейка с числом 3 — только кубик со значением 3."
+    },
+    {
+      "key": "golden",
+      "file": "golden.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "8e15c3e973a1cb31bca9b28e5f3638c753bc00da35c854c2197c067a31241442",
+      "sha256": "b38cb13a874370837bc0efb1342327a5b9218c915885797a84b5b12b591215e6",
+      "bytes": 59044,
+      "caption": "Золотое правило: два красных кубика или две «тройки» не касаются сторонами. По диагонали — можно."
+    },
+    {
+      "key": "tools",
+      "file": "tools.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "4a39f9f9a2bdade867271d0ddb63cfe0ae26d1444b87f1764b9121daed446b2d",
+      "sha256": "5902cde6de9d7e9103039fd90095223ae04c6cde72bb17c4e1be4b5d57d879fe",
+      "bytes": 77162,
+      "caption": "Карта инструмента без фишек стоит 1 фишку привилегий. На карте уже есть фишка — следующий платит 2."
+    },
+    {
+      "key": "roundend",
+      "file": "roundend.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "9283e289ba1a7dd8ad924a2de4f752e6b65e41c470a17dc90229ffc4b2ec15a4",
+      "sha256": "e3ba8883031df09ed51abf3a7489e551278238bc59ea43124a18025323bd293d",
+      "bytes": 104006,
+      "caption": "Два оставшихся кубика лежат на номере 3 счётчика раундов. Мешочек переходит к игроку слева."
+    },
+    {
+      "key": "score",
+      "file": "score.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "72320c221d3dd1ec1d318cf7db94bca92fd97c09cbab51f55146541ad1761c44",
+      "sha256": "43c9fa53ebe1a5139498fb43777628b773c780c6fab26c1ab272590c87cdd520",
+      "bytes": 120762,
+      "caption": "Пример подсчёта: общие цели 10, 4 и 12, личная цель 9, фишек привилегий 0, пустых ячеек 3 — всего 32 ПО."
+    },
+    {
+      "key": "solo",
+      "file": "solo.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "84686f020e51bbd491949cbac18dfe23a2d07c21acf434485a22ffc4e839d7bf",
+      "sha256": "5044472cb63ab7995ffe1696faa0c6971910ad2cbb9b8e253e45b03039093475",
+      "bytes": 145338,
+      "caption": "Одиночная игра: на счётчике раундов кубики на 69 очков у Старого мастера. У игрока 72 — победа."
+    }
+  ],
+  "previewAudit": "PASS"
+}

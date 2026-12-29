@@ -9,8 +9,7 @@
    Disk, April 2026, 8 pages); the first edition of 2018 (rules.pdf from nastol.io) scores the private objective by the
    sum of the values and has other solo rules — the app follows the second one (the user, 01.12.2026: «только база»).
    The book names 3 of the 10 public objectives; the app names each card by its condition, as printed under the title,
-   with its VP — docs/rules-check.md. Our own diagrams: scripts/assets/sagrada-compose.mjs; the cover — the Crowd Games
-   box of the second edition.
+   with its VP — docs/rules-check.md. Approved illustrations and official Russian box front: docs/sagrada-illustrations.json.
    A game scored at the end (endScore): the score pad asks which public objectives lie on the table (endScore.table),
    then each player's counts; the app multiplies, breaks a tie by the book (tieRows, tieLastTurn) and plays the solo game
    against the Old Master (solo). */
@@ -20,7 +19,7 @@
 
   // our own pictures: [width, height, what is drawn]
   const plates = {
-    "frame": [768, 512, "Планшет оконной рамы с картой витража в прорези: 4 ряда по 5 ячеек. Внизу название витража и уровень сложности — 4."],
+    "frame": [768, 512, "Планшет оконной рамы с картой витража в прорези: 4 ряда по 5 ячеек. Внизу уровень сложности — 4 и четыре точки."],
     "window": [768, 512, "Две карты витражей — четыре стороны. Выбрана одна сторона с уровнем сложности 4: игрок берёт 4 фишки привилегий."],
     "private": [768, 512, "Карта личной цели «Оттенки синего» лежит лицом вниз. Открытая: по 3 ПО за каждый синий кубик."],
     "table": [768, 512, "В центре стола счётчик раундов от 1 до 10. Рядом 3 карты инструментов и 3 карты общих целей."],
@@ -117,30 +116,46 @@
     // the players first, the app does the table first so that what is left goes to the box at the end
     setup: [
       { id: "track", title: "Счётчик раундов", art: picture("roundend", true),
+        qty: "1–10",
+        brief: "В центр стола, номерами раундов вверх",
         text: "Положите [счётчик раундов|track] в центр стола стороной с номерами раундов вверх." },
       { id: "tools", title: "Карты инструментов", art: picture("tools", true),
+        qty: c => (solo(c) ? "1–5 шт" : "3 шт"),
+        brief: c => (solo(c) ? "Открыто рядом со счётчиком (1 — трудно, 5 — легко)" : "Перемешайте и откройте рядом со счётчиком"),
         text: c => (solo(c)
           ? "Перемешайте [карты инструментов|tool] и выложите лицом вверх рядом со счётчиком раундов от *1* до *5* карт.\n*1* карта — самая трудная игра, *5* — самая лёгкая."
           : "Перемешайте [карты инструментов|tool] и выложите *3* лицом вверх рядом со счётчиком раундов.") },
       { id: "goals", title: "Общие цели", art: picture("table", true),
+        qty: "3 шт",
+        brief: "Перемешайте и откройте рядом со счётчиком",
         text: "Перемешайте [карты общих целей|public] и выложите *3* лицом вверх рядом со счётчиком раундов.\nПри подсчёте очков приложение спросит, какие цели лежат на столе." },
       { id: "dice", title: "Кубики в мешочке", art: picture("bag", true),
+        qty: c => `${bagDice(c)} шт`,
+        brief: c => (bagDice(c) === 90 ? "Все кубики в [мешочек|bag] и встряхните" : `По *${bagDice(c) / 5}* каждого цвета · лишние в коробку`),
         text: c => (bagDice(c) === 90
           ? "Положите в [мешочек|bag] все *90* кубиков и встряхните его."
           : `${solo(c) ? "Одиночная игра готовится как игра вдвоём. " : ""}Положите в [мешочек|bag] *${bagDice(c)}* кубиков — по *${bagDice(c) / 5}* каждого цвета — и встряхните его.\nОстальные кубики уберите в коробку.`) },
       { id: "frame", part: "players", title: "Планшет и маркер", art: picture("frame", true),
+        qty: "1 цвет",
+        brief: "Маркер положите рядом со счётчиком раундов",
         text: c => (solo(c)
           ? "Возьмите [планшет оконной рамы|frame] и маркер очков того же цвета.\nМаркер положите рядом со счётчиком раундов."
           : "Раздайте каждому [планшет оконной рамы|frame] и маркер очков того же цвета.\nМаркеры положите рядом со счётчиком раундов: они понадобятся при подсчёте.") },
       { id: "private", part: "players", title: "Личная цель", art: picture("private", true),
+        qty: "1 шт",
+        brief: c => (solo(c) ? "Посмотрите карту и положите лицом вниз" : "Посмотрите тайно и положите лицом вниз"),
         text: c => (solo(c)
           ? "Возьмите *1* случайную [карту личной цели|private], посмотрите её и положите лицом вниз."
           : "Раздайте каждому по *1* случайной [карте личной цели|private].\nКаждый тайно смотрит свою карту и кладёт её лицом вниз.") },
       { id: "window", part: "players", title: "Витраж", art: picture("window", true),
+        qty: "из 2 → 1",
+        brief: "Выберите *1* из *4* сторон и вставьте в прорезь",
         text: c => (solo(c)
           ? "Возьмите *2* случайные [карты витражей|window] и выберите *1* из *4* сторон.\nПросуньте карту этой стороной вверх в прорезь внизу планшета."
           : "Раздайте каждому по *2* случайные [карты витражей|window]. Каждый выбирает *1* из *4* сторон.\nКарту просовывают этой стороной вверх в прорезь внизу планшета.") },
       { id: "favor", part: "players", title: "Фишки привилегий", art: picture("tools", true),
+        qty: "по углу",
+        brief: c => (solo(c) ? "По углу витража · лишние маркеры рядом" : "По числу в углу витража · лишнее в коробку"),
         text: c => (solo(c)
           ? "Возьмите столько [фишек привилегий|favor], сколько указано в правом нижнем углу витража.\nОстальные маркеры очков положите рядом: ими накрывают раунды без кубиков. Остальное уберите в коробку."
           : "Каждый берёт столько [фишек привилегий|favor], сколько указано в правом нижнем углу выбранного витража.\nОставшиеся карты, планшеты, маркеры и фишки уберите в коробку.") },

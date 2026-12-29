@@ -4355,3 +4355,36 @@ t("every game tells its longest time and fits the filter of the catalogue", () =
   for (const g of BH.games) if (g.time) assert.ok(BH.maxMinutes(g) >= 5 && BH.maxMinutes(g) <= 240, g.id + " " + g.time);
   assert.strictEqual(BH.maxMinutes({ time: "30–45 мин" }), 45); assert.strictEqual(BH.maxMinutes({}), 0);
 });
+t("setup checklist mode: familiar games open as a list; brief and qty fit every pilot game", () => {
+  const fin = (gameId, status = "finished") => ({ gameId, status });
+  assert.strictEqual(BH.setupAutoView([], "azul"), "steps");
+  assert.strictEqual(BH.setupAutoView([fin("azul")], "azul"), "steps");
+  assert.strictEqual(BH.setupAutoView([fin("azul"), fin("azul", "playing")], "azul"), "steps");
+  assert.strictEqual(BH.setupAutoView([fin("azul"), fin("azul")], "azul"), "list");
+  assert.strictEqual(BH.setupAutoView([fin("iki"), fin("iki")], "azul"), "steps");
+  assert.strictEqual(BH.setupBriefOf({ text: "Первая строка.\nВторая строка." }), "Первая строка.");
+  assert.strictEqual(BH.setupBriefOf({ brief: "Коротко", text: "Длинно" }), "Коротко");
+  const checks = [
+    { gameId: "azul", players: ["a", "b", "c"], exp: [], opts: {}, first: "a", setupDone: {} },
+    { gameId: "azul", players: ["a", "b", "c", "d"], exp: [], opts: { grey: true }, first: "a", setupDone: {} },
+    { gameId: "sagrada", players: ["a"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "sagrada", players: ["a", "b", "c"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "iki", players: ["a", "b"], exp: ["akebono"], opts: { elder: true }, setupDone: {} },
+    { gameId: "iki", players: ["a", "b", "c"], exp: ["akebono"], opts: {}, first: "a", setupDone: {} },
+    { gameId: "iki", players: ["a", "b", "c", "d"], exp: ["akebono"], opts: {}, first: "a", setupDone: {} },
+    { gameId: "iki", players: ["a", "b", "c", "d"], exp: [], opts: {}, first: "a", setupDone: {} },
+  ];
+  for (const s of checks) {
+    const g = BH.game(s.gameId), steps = BH.setupSteps(s);
+    for (const st of steps) {
+      assert.ok(st.brief && st.brief.length <= 105, `${s.gameId}/${st.id}: brief too long (${st.brief})`);
+      assert.ok(st.qty && st.qty.length <= 16, `${s.gameId}/${st.id}: qty too long (${st.qty})`);
+      for (const tid of BH.termsIn(st.brief)) assert.ok(BH.termOf(s.gameId, tid), `${s.gameId}/${st.id}: unknown term ${tid} in brief`);
+      for (const m of String(st.brief).matchAll(/\{([a-z0-9-]+)\|[^}]+\}/g)) assert.ok(g.inlineIcons && g.inlineIcons[m[1]], `${s.gameId}/${st.id}: unknown icon ${m[1]} in brief`);
+    }
+  }
+  assert.strictEqual(BH.setupSteps(checks[0]).find(x => x.id === "factories").qty, "7 шт");
+  assert.strictEqual(BH.setupSteps(checks[3]).find(x => x.id === "dice").qty, "70 шт");
+  assert.strictEqual(BH.setupSteps(checks[5]).find(x => x.id === "start-open").qty, "4 пары");
+  assert.strictEqual(BH.setupSteps(checks[6]).find(x => x.id === "start-open").qty, "5 пар");
+});

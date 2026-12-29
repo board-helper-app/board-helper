@@ -99,8 +99,13 @@
       title: typeof st.title === "function" ? st.title(ctx) : st.title,
       text: typeof st.text === "function" ? st.text(ctx) : st.text,
       art: typeof st.art === "function" ? st.art(ctx) : st.art,
+      brief: typeof st.brief === "function" ? st.brief(ctx) : st.brief,
+      qty: typeof st.qty === "function" ? st.qty(ctx) : st.qty,
     }));
   };
+  // familiar games (2+ finished sessions) open setup as a compact checklist; new ones — step by step
+  BH.setupAutoView = (sessions, gameId) => ((sessions || []).filter(x => x && x.gameId === gameId && x.status === "finished").length >= 2 ? "list" : "steps");
+  BH.setupBriefOf = st => { if (!st) return ""; if (st.brief) return st.brief; return String(st.text || "").split("\n")[0].trim(); };
 
   /* the setup in two parts (Iki: «Подготовка отдельного игрока»): the steps with part: "players" come after the rest.
      null for a game whose setup is one list; else the parts that have steps here, each with the indexes of its steps */
