@@ -4382,11 +4382,18 @@ t("setup checklist mode: familiar games open as a list; brief and qty fit every 
     { gameId: "iki", players: ["a", "b", "c"], exp: ["akebono"], opts: {}, first: "a", setupDone: {} },
     { gameId: "iki", players: ["a", "b", "c", "d"], exp: ["akebono"], opts: {}, first: "a", setupDone: {} },
     { gameId: "iki", players: ["a", "b", "c", "d"], exp: [], opts: {}, first: "a", setupDone: {} },
+    { gameId: "ttreurope", players: ["a", "b", "c"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "ttreurope", players: ["a", "b", "c", "d", "e"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "tiwanaku", players: ["a"], exp: [], opts: { hard: true }, setupDone: {} },
+    { gameId: "tiwanaku", players: ["a", "b", "c"], exp: [], opts: { short: true }, setupDone: {} },
+    { gameId: "tiwanaku", players: ["a", "b", "c", "d"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "marrakech", players: ["a", "b"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "marrakech", players: ["a", "b", "c", "d"], exp: [], opts: {}, setupDone: {} },
   ];
   for (const s of checks) {
     const g = BH.game(s.gameId), steps = BH.setupSteps(s);
     for (const st of steps) {
-      assert.ok(st.brief && st.brief.length <= 105, `${s.gameId}/${st.id}: brief too long (${st.brief})`);
+      assert.ok(st.brief && BH.plainText(st.brief).length <= 105, `${s.gameId}/${st.id}: brief too long (${st.brief})`);
       assert.ok(st.qty && st.qty.length <= 16, `${s.gameId}/${st.id}: qty too long (${st.qty})`);
       for (const tid of BH.termsIn(st.brief)) assert.ok(BH.termOf(s.gameId, tid), `${s.gameId}/${st.id}: unknown term ${tid} in brief`);
       for (const m of String(st.brief).matchAll(/\{([a-z0-9-]+)\|[^}]+\}/g)) assert.ok(g.inlineIcons && g.inlineIcons[m[1]], `${s.gameId}/${st.id}: unknown icon ${m[1]} in brief`);
@@ -4459,11 +4466,24 @@ t("round cheat card, round events, and endScore phone controls", () => {
   assert.strictEqual(BH.endControlOf(iki.endScore.extra.find(x => x.id === "fish"), iki.endScore.max), "buttons");
   assert.strictEqual(BH.endControlOf(iki.endScore.tie, iki.endScore.max), "stepper");
   // validate inline icons in every brief/or/event of pilot games
-  for (const [gid, c, rounds] of [["iki", ikiCtx(3, true), [1, 3, 5, 12, 13]], ["iki", ikiCtx(2, false), [1, 5, 8]], ["sagrada", sgCtx(3), [1, 10]], ["sagrada", sgCtx(1), [1, 10]], ["azul", { players: 3, opt: () => false, has: () => false, exp: new Set() }, [0]]]) {
+  for (const [gid, c, rounds] of [
+    ["iki", ikiCtx(3, true), [1, 3, 5, 12, 13]], ["iki", ikiCtx(2, false), [1, 5, 8]],
+    ["sagrada", sgCtx(3), [1, 10]], ["sagrada", sgCtx(1), [1, 10]],
+    ["azul", { players: 3, opt: () => false, has: () => false, exp: new Set() }, [0]],
+    ["ttreurope", { players: 3, opt: () => false, has: () => false, exp: new Set() }, [0]],
+    ["ttreurope", { players: 5, opt: () => false, has: () => false, exp: new Set() }, [0]],
+    ["tiwanaku", { players: 1, opt: () => false, has: () => false, exp: new Set() }, [0]],
+    ["tiwanaku", { players: 1, opt: id => id === "hard", has: () => false, exp: new Set() }, [0]],
+    ["tiwanaku", { players: 3, opt: () => false, has: () => false, exp: new Set() }, [0]],
+    ["marrakech", { players: 2, opt: () => false, has: () => false, exp: new Set() }, [0]],
+    ["marrakech", { players: 4, opt: () => false, has: () => false, exp: new Set() }, [0]],
+  ]) {
     const gg = BH.game(gid);
     for (const r of rounds) {
-      for (const p of BH.stagesOf(gg, c, r, rounds[rounds.length - 1])) {
+      const stList = BH.stagesOf(gg, c, r, rounds[rounds.length - 1]);
+      for (const p of stList) {
         const strs = [p.brief, ...(p.or || []).flatMap(o => [o.title, o.text])].filter(Boolean);
+        if (stList.length > 1) assert.ok(p.brief && BH.plainText(p.brief).length <= 125, `${gid} r${r}/${p.title}: brief missing or too long (${p.brief})`);
         for (const str of strs) {
           for (const m of String(str).matchAll(/\{([a-z0-9-]+)\|[^}]+\}/g)) assert.ok(gg.inlineIcons && gg.inlineIcons[m[1]], `${gid} r${r}: unknown icon ${m[1]}`);
           for (const tid of BH.termsIn(str)) assert.ok(BH.termOf(gid, tid), `${gid} r${r}: unknown term ${tid}`);
@@ -4471,4 +4491,7 @@ t("round cheat card, round events, and endScore phone controls", () => {
       }
     }
   }
+  assert.strictEqual(BH.stagesOf(BH.game("tiwanaku"), { players: 3, opt: () => false, has: () => false, exp: new Set() }, 0, 0)[0].or.length, 2);
+  assert.strictEqual(BH.stagesOf(BH.game("tiwanaku"), { players: 1, opt: () => false, has: () => false, exp: new Set() }, 0, 0)[0].or.length, 2);
+  assert.strictEqual(BH.endControlOf(BH.game("ttreurope").endScore.extra.find(x => x.id === "stations"), 400), "buttons");
 });

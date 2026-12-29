@@ -1,0 +1,88 @@
+{
+  "version": "0.106.0",
+  "approved": "2026-12-30",
+  "outputDirectory": "app/games/marrakech-art",
+  "quality": 86,
+  "scenes": [
+    {
+      "key": "setup",
+      "file": "setup.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "9e501b9974d7b31462bccbbc730bd8a9426074ffa5ad92e0bbc0606fc3a68a95",
+      "sha256": "36157803306486d04695d1503304e34ad620c89b05e424dfd31c009a18b43f0c",
+      "bytes": 93042,
+      "caption": "Рыночная площадь 7 × 7, Ассам на центральной клетке. У каждого 30 дирхамов (5 монет по 1 и 5 по 5) и ковры своего цвета."
+    },
+    {
+      "key": "turn",
+      "file": "turn.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "3f8be7682de8f75ed4722f83953b55e7194d7846b931b78111dbb34fc4af49ab",
+      "sha256": "955b9dd8b8e1ecdef028eafae6951c8c74eb677e21aa5d5a74204fce935fce86",
+      "bytes": 105020,
+      "caption": "Ассама можно оставить как стоит или повернуть на 90° вправо или влево. Развернуть назад нельзя."
+    },
+    {
+      "key": "move",
+      "file": "move.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "25c8c89ac490ed7e97596d3c850cb71e5fbc00e5c5a5d89d4b64dc916f5e4233",
+      "sha256": "d95a1169186d4306d751a623134a82c41a63aebcbca1633acd62ed24ad6ed054",
+      "bytes": 103434,
+      "caption": "Выпало 3 тапка: Ассам делает шаг до края, по стрелке разворачивается на соседний ряд и делает ещё 2 шага. Стрелка за клетку не считается."
+    },
+    {
+      "key": "pay",
+      "file": "pay.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "bbaf1e00c2a7d85fdc31379aed5cf8fabdae922d30200009e199c85ec00f05ce",
+      "sha256": "9f3c15fb1c5d9aaee5f060a92f72144026238f21ee2e6de73fb22ce1ec2f5b36",
+      "bytes": 101376,
+      "caption": "Ассам встал на синий ковёр: синие клетки, соединённые сторонами, — группа из 5 клеток. Игрок платит владельцу 5 дирхамов."
+    },
+    {
+      "key": "place",
+      "file": "place.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "083234349bfb22cddb8b94c88e23559b748c76bd9d7dbf4524adc9b7c0247f82",
+      "sha256": "b19618ce53733ab996e8923eec72c593154b9f734cc95f94939a0828974fd7bc",
+      "bytes": 90276,
+      "caption": "Новый ковёр кладут так, чтобы одна его сторона касалась одной из четырёх сторон клетки с Ассамом: 12 положений."
+    },
+    {
+      "key": "cover",
+      "file": "cover.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "a5e92bbae70327502e1363b2bb01b87cf8bf4948a4e3af8a28411b17dede3096",
+      "sha256": "ee0091c542be8d2ed133dc46cb897c9c3ff1d6a1dc080885bc9694352096e0ce",
+      "bytes": 70886,
+      "caption": "Можно: на две пустые клетки, на пустую клетку и половину ковра, на половины двух ковров. Нельзя: целиком на ковёр противника."
+    },
+    {
+      "key": "score",
+      "file": "score.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "6afea34de1150ed4165cd08b4ee2a354de64a4b39c9a98d0b00ffaea761a5078",
+      "sha256": "b710b7afa691487a9767d40490a517b94e1473b701f17408fdc5e6d8e6800853",
+      "bytes": 110744,
+      "caption": "Подсчёт: 14 видимых половин ковров и 23 дирхама — 37 очков."
+    },
+    {
+      "key": "duo",
+      "file": "duo.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "8f93100d3928afb040a1b6ab9a2096c38d4fac8f64d1dc1951642a4325361fb8",
+      "sha256": "006b7b4fb42e48cb4458c8d5ac86182961b86c069415a617b61c66601c3f64ff",
+      "bytes": 95702,
+      "caption": "Вдвоём: у каждого 24 ковра двух цветов, перемешанных в одну стопку; в свой ход игрок берёт верхний."
+    }
+  ]
+}

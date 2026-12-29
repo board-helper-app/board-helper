@@ -1,0 +1,126 @@
+{
+  "version": "0.106.0",
+  "approved": "2026-12-30",
+  "outputDirectory": "app/games/ttreurope-art",
+  "quality": 86,
+  "cover": {
+    "file": "app/games/covers/ttreurope.webp",
+    "width": 512,
+    "height": 512,
+    "source": "Tesera official Russian flat box front (1700)",
+    "sha256": "d5a29cd2df05d745f88fd4edc0d431ee1b0bb9ba48c00b24195f9119dd49dd52",
+    "bytes": 144460
+  },
+  "scenes": [
+    {
+      "key": "setup",
+      "file": "setup.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "e53ba8c07107e7ae4e72543cae444a9d65ca8418864c2bb3216f67ccf027fc19",
+      "sha256": "58721de386ac96e3f6cc9b2b93d8820c57e3e53954622f9aaea4c25b0651ae4a",
+      "bytes": 109360,
+      "caption": "Поле в центре; у каждого 45 вагончиков, 3 станции и маркер на старте трека. Рядом колода составов и 5 открытых карт, колода обычных маршрутов, памятка и «Европейский экспресс»."
+    },
+    {
+      "key": "tickets",
+      "file": "tickets.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "784653ae8bf3d1ed7c36948e0f30ba8c687f605aeefcfb83d48351b72ef1753d",
+      "sha256": "67e25d42391cda9099b67fc61804ccbd4a1fdaaf12a4c9f7f6beab6c8532bfa6",
+      "bytes": 56734,
+      "caption": "Каждому 1 длинный маршрут (синий фон) и 3 обычных (коричневый). Оставить нужно хотя бы 2 из 4."
+    },
+    {
+      "key": "cards",
+      "file": "cards.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "eb52889de73d0efc2110a5e1c00c1ada4f84df1254e25a39fa37e3aef9474f21",
+      "sha256": "c80e59a4d2f5e90b4547ab373e48b62bb22e85805eca08c90ab9340a21ef6378",
+      "bytes": 77856,
+      "caption": "Пять открытых карт составов и колода. Берут 2 карты: открытые или вслепую. Открытый локомотив — единственная карта хода."
+    },
+    {
+      "key": "route",
+      "file": "route.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "ccfca284dfc8e5cb5c6163020be2b1cff6cda649639514d50542672988825a23",
+      "sha256": "24beb6c09557788fccc4b8d120b1c07b21032e0f3e887a45c04c36b7b8f73a42",
+      "bytes": 87104,
+      "caption": "Красный перегон из 3 звеньев: 2 красные карты и локомотив. Вагончики на все звенья — 4 очка. Серый перегон проходят картами любого одного цвета."
+    },
+    {
+      "key": "points",
+      "file": "points.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "3f0d2fc680f7881a6c31091157f27219619b8ef92ede86587bc1d11b6b63cb51",
+      "sha256": "a32454ae163f07aee5ed137b5775b93c977961b0f42f8deace36a5a8299a12d1",
+      "bytes": 74310,
+      "caption": "Очки за перегон по длине: 1 — 1, 2 — 2, 3 — 4, 4 — 7, 6 — 15, 8 — 21."
+    },
+    {
+      "key": "double",
+      "file": "double.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "e3e6dfc8c280c8f1dcdee0092a79e38bcb737d3f8ea7cad681c794964f5e7e3c",
+      "sha256": "1ccfa4b38b2a401f1b426037ef9bc913a9c83b2ec71ec34e2172420719acd1a0",
+      "bytes": 68302,
+      "caption": "Двойной перегон: два параллельных пути между одними городами. Одному игроку оба занимать нельзя; вдвоём и втроём занимают только один."
+    },
+    {
+      "key": "ferry",
+      "file": "ferry.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "d0bb95167d449cb3c7142ca880f40b0d032af2f61fd64a081377c70e7512a66c",
+      "sha256": "ba7fea19562ab2b5148b527e51dc4bbfc6af0730d2c602633c83c264275a0ef4",
+      "bytes": 82258,
+      "caption": "Паром из 4 звеньев, на двух из них силуэт локомотива: нужны 2 локомотива и 2 карты одного цвета."
+    },
+    {
+      "key": "tunnel",
+      "file": "tunnel.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "f623aad6a633b5f9df8538ae1d869f8385d4583d8fd962be31f0022f046d00e9",
+      "sha256": "cff055441caf86e3134e6bdb4ed5b9a0bf7f7db6397af0799e20ba49e5f8bd9e",
+      "bytes": 74762,
+      "caption": "Зелёный туннель из 2 звеньев: сыграны 2 зелёные карты, открыты 3 карты колоды, одна из них зелёная — нужна ещё зелёная карта или локомотив."
+    },
+    {
+      "key": "station",
+      "file": "station.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "55a7da32e44fe89577c5bafe3a3e7601b2fe0c2e4355fca8af9c4972b79b88be",
+      "sha256": "e68b2680e0aaa73fc26d14b212c138fdabb9a3e1f8c6c3ce777213d0d82ffbb7",
+      "bytes": 64266,
+      "caption": "Станции: первая стоит 1 карту, вторая — 2 карты одного цвета, третья — 3 карты одного цвета. Станция даёт в конце один чужой перегон у своего города."
+    },
+    {
+      "key": "express",
+      "file": "express.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "5ca79e3806c498864ec204a4b108876de30d78c18c5ef7667661236c4334313d",
+      "sha256": "b7f4ad67859a01816219d51fee1c12f8ba5efd8d0fb6648ef1483ecc72ddf54d",
+      "bytes": 110474,
+      "caption": "Самая длинная непрерывная дорога из своих вагончиков — карта «Европейский экспресс» и 10 очков."
+    },
+    {
+      "key": "score",
+      "file": "score.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "bec0780e2ef5c1ececea418eed0aa829bf6e07877c63e016d566ed55852ab8ff",
+      "sha256": "67e9ef3f1d6c5bc4f1ee6c829b5717808f6a79e6cb48396619a8d6443b083561",
+      "bytes": 60350,
+      "caption": "Подсчёт: очки на треке, плюс пройденные маршруты, минус непройденные, по 4 за каждую станцию в резерве, 10 за «Европейский экспресс»."
+    }
+  ]
+}
