@@ -164,7 +164,13 @@ t("words of the game to tap lead to their terms", () => {
       for (const st of game.setup || []) texts.push(val(st.text, c));
       texts.push(...(val(R.reminder, c) || []));
       for (let r = 1; r <= last; r++) {
-        for (const p of BH.stagesOf(game, c, r, last)) texts.push(...(p.steps || [p.text]));
+        for (const p of BH.stagesOf(game, c, r, last)) {
+          texts.push(...(p.steps || [p.text]));
+          if (p.brief) texts.push(p.brief);
+          if (p.or) for (const o of p.or) texts.push(o.title, o.text);
+        }
+        const ev = BH.roundEventOf(game, c, r, last);
+        if (ev && ev.text) texts.push(ev.text);
         texts.push(...((typeof R.after === "function" ? R.after(c, r, last) : R.after) || []));
       }
       if (game.endScore && game.endScore.steps) texts.push(...val(game.endScore.steps, c));
@@ -4390,4 +4396,79 @@ t("setup checklist mode: familiar games open as a list; brief and qty fit every 
   assert.strictEqual(BH.setupSteps(checks[3]).find(x => x.id === "dice").qty, "90 шт");
   assert.strictEqual(BH.setupSteps(checks[5]).find(x => x.id === "start-open").qty, "4 пары");
   assert.strictEqual(BH.setupSteps(checks[6]).find(x => x.id === "start-open").qty, "5 пар");
+});
+t("round cheat card, round events, and endScore phone controls", () => {
+  const fin = (gameId, status = "finished") => ({ gameId, status });
+  assert.strictEqual(BH.roundAutoView([], "sagrada"), "stages");
+  assert.strictEqual(BH.roundAutoView([fin("sagrada")], "sagrada"), "stages");
+  assert.strictEqual(BH.roundAutoView([fin("sagrada"), fin("sagrada")], "sagrada"), "card");
+  assert.strictEqual(BH.stageBriefOf({ steps: ["Первая.", "Вторая."] }), "Первая.");
+  assert.strictEqual(BH.stageBriefOf({ brief: "Коротко", steps: ["Длинно"] }), "Коротко");
+
+  // endControlOf auto-selects buttons (0..5), stepper (0..20), number (>20 or negative), check, picks
+  assert.strictEqual(BH.endControlOf({ max: 5 }, 400), "buttons");
+  assert.strictEqual(BH.endControlOf({ max: 4 }, 400), "buttons");
+  assert.strictEqual(BH.endControlOf({ max: 3 }, 400), "buttons");
+  assert.strictEqual(BH.endControlOf({ max: 10 }, 400), "stepper");
+  assert.strictEqual(BH.endControlOf({ max: 20 }, 400), "stepper");
+  assert.strictEqual(BH.endControlOf({ max: 120 }, 400), "number");
+  assert.strictEqual(BH.endControlOf({ min: -5, max: 5 }, 400), "number");
+  assert.strictEqual(BH.endControlOf({ check: true }), "check");
+  assert.strictEqual(BH.endControlOf({ picks: [5, 10] }), "picks");
+  assert.strictEqual(BH.endControlOf({ max: 10, input: "number" }, 400), "number");
+
+  // Azul: 3 bonus rows use 0..5 buttons, track uses number; stage 1 has OR cards
+  const az = BH.game("azul");
+  assert.strictEqual(BH.endControlOf(az.endScore.extra.find(x => x.id === "track"), az.endScore.max), "number");
+  for (const id of ["rows", "cols", "colors"]) assert.strictEqual(BH.endControlOf(az.endScore.extra.find(x => x.id === id), az.endScore.max), "buttons");
+  const azSt = BH.stagesOf(az, { players: 3, opt: () => false, has: () => false, exp: new Set() }, 0, 0);
+  assert.strictEqual(azSt[0].or.length, 2);
+  assert.strictEqual(azSt[3].qty, "по 4");
+
+  // Sagrada (2018): round 10 event, reserve qty per player count, objectives/favor/empty controls
+  const sg = BH.game("sagrada");
+  const sgCtx = n => ({ players: n, opt: () => false, has: () => false, exp: new Set() });
+  assert.strictEqual(BH.roundEventOf(sg, sgCtx(3), 3, 10), null);
+  assert.ok(BH.roundEventOf(sg, sgCtx(3), 10, 10).text.includes("Последний"));
+  assert.strictEqual(BH.stagesOf(sg, sgCtx(1), 1, 10)[0].qty, "4 шт");
+  assert.strictEqual(BH.stagesOf(sg, sgCtx(3), 1, 10)[0].qty, "7 шт");
+  assert.strictEqual(BH.stagesOf(sg, sgCtx(4), 1, 10)[0].qty, "9 шт");
+  assert.strictEqual(BH.endControlOf(sg.endScore.extra.find(x => x.id === "colColor"), sg.endScore.max), "buttons");
+  assert.strictEqual(BH.endControlOf(sg.endScore.extra.find(x => x.id === "favor"), sg.endScore.max), "stepper");
+  assert.strictEqual(BH.endControlOf(sg.endScore.extra.find(x => x.id === "empty"), sg.endScore.max), "stepper");
+  assert.strictEqual(BH.endControlOf(sg.endScore.extra.find(x => x.id === "private"), sg.endScore.max), "number");
+
+  // Iki: fire & payday events across months 1..13, duel vs 3-4 players fire strength, OR choice on hire
+  const iki = BH.game("iki");
+  const ikiCtx = (n, akeOn) => ({ players: n, opt: () => false, has: id => akeOn && id === "akebono", exp: new Set(akeOn ? ["akebono"] : []) });
+  assert.strictEqual(BH.roundEventOf(iki, ikiCtx(3, true), 2, 13), null);
+  assert.ok(BH.roundEventOf(iki, ikiCtx(3, true), 1, 13).text.includes("Первый месяц"));
+  assert.ok(BH.roundEventOf(iki, ikiCtx(2, true), 1, 13).text.includes("Солнцем"));
+  assert.ok(BH.roundEventOf(iki, ikiCtx(3, true), 3, 13).text.includes("день платы"));
+  const fire5 = BH.roundEventOf(iki, ikiCtx(3, true), 5, 13);
+  assert.strictEqual(fire5.tone, "bad"); assert.strictEqual(fire5.icon, "flame");
+  assert.ok(fire5.text.includes("пожар силы 5") && fire5.text.includes("шкалы торговли"));
+  assert.ok(BH.roundEventOf(iki, ikiCtx(2, false), 5, 13).text.includes("пожар силы 4"));
+  assert.ok(!BH.roundEventOf(iki, ikiCtx(2, false), 5, 13).text.includes("торговли"));
+  assert.ok(BH.roundEventOf(iki, ikiCtx(3, true), 13, 13).text.includes("Нового года"));
+  const ikiM5 = BH.stagesOf(iki, ikiCtx(3, true), 5, 13);
+  assert.strictEqual(ikiM5[1].or.length, 2);
+  assert.strictEqual(ikiM5[3].qty, "сила 5");
+  assert.strictEqual(ikiM5[3].tone, "bad");
+  assert.strictEqual(BH.endControlOf(iki.endScore.extra.find(x => x.id === "types"), iki.endScore.max), "buttons");
+  assert.strictEqual(BH.endControlOf(iki.endScore.extra.find(x => x.id === "fish"), iki.endScore.max), "buttons");
+  assert.strictEqual(BH.endControlOf(iki.endScore.tie, iki.endScore.max), "stepper");
+  // validate inline icons in every brief/or/event of pilot games
+  for (const [gid, c, rounds] of [["iki", ikiCtx(3, true), [1, 3, 5, 12, 13]], ["iki", ikiCtx(2, false), [1, 5, 8]], ["sagrada", sgCtx(3), [1, 10]], ["sagrada", sgCtx(1), [1, 10]], ["azul", { players: 3, opt: () => false, has: () => false, exp: new Set() }, [0]]]) {
+    const gg = BH.game(gid);
+    for (const r of rounds) {
+      for (const p of BH.stagesOf(gg, c, r, rounds[rounds.length - 1])) {
+        const strs = [p.brief, ...(p.or || []).flatMap(o => [o.title, o.text])].filter(Boolean);
+        for (const str of strs) {
+          for (const m of String(str).matchAll(/\{([a-z0-9-]+)\|[^}]+\}/g)) assert.ok(gg.inlineIcons && gg.inlineIcons[m[1]], `${gid} r${r}: unknown icon ${m[1]}`);
+          for (const tid of BH.termsIn(str)) assert.ok(BH.termOf(gid, tid), `${gid} r${r}: unknown term ${tid}`);
+        }
+      }
+    }
+  }
 });

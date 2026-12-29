@@ -12,7 +12,7 @@
    - подсказка в пустом поле (placeholder) шире самого поля. */
 (() => {
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const BOX = ".panel,.entry,.sheet,.sess-hero,.pl,.kpi,.item,.grow,.gcard,.pc-game,.setup-card,.cl-sec,.cl-row,.cl-first,.stat-tile,.pick-row,.step,.note,.btn,.chip,.badge,.mi,.tile,.flag,.card-t,.seat,.pc-line";
+  const BOX = ".panel,.entry,.sheet,.sess-hero,.pl,.kpi,.item,.grow,.gcard,.pc-game,.setup-card,.cl-sec,.cl-row,.cl-first,.pl-pill,.sc-card,.rc-ev,.rc-row,.rc-or-card,.obj-c,.num-step,.stat-tile,.pick-row,.step,.note,.btn,.chip,.badge,.mi,.tile,.flag,.card-t,.seat,.pc-line";
   const SCROLLERS = ".hscroll,.scroll-x,.pick-list";
   // texts that may be cut on purpose: what a person typed and made very long is shortened in a row
   const allowCut = el => el.closest(".mi") || el.closest(".back") || (el.matches(".ell") && el.closest(".sheet-next"));
@@ -132,6 +132,16 @@
       V.ask = async () => ({ answer: "Да, можно. Остановившийся игрок не защищён: его карты остаются в раунде, и на него можно сыграть любое действие, кроме тех, что требуют активного игрока.", quote: "Карты остановившегося игрока остаются в раунде до самого конца, и их всё ещё можно украсть, поменять или сбросить.", page: "11–12", ref: (BH.game(S.sessions[0] && S.sessions[0].gameId) || BH.games[0]).rules[0].id, found: true });
       for (const s of S.sessions.filter(x => x.status === "playing")) {
         await visit("#/s/" + s.id + "/play");
+        // round view toggle («По этапам / Памятка») and stage preview dialog when present
+        const rvCard = document.querySelector('[data-act="round-view"][data-v="card"]');
+        if (rvCard) {
+          rvCard.click(); await wait(250);
+          out.push(...scan(`${s.id} [памятка раунда]`));
+          const sp = document.querySelector('[data-act="stage-preview"]');
+          if (sp) { sp.click(); await wait(250); out.push(...scan(`${s.id} [схема этапа]`)); await closeOverlay(); }
+          const rvSt = document.querySelector('[data-act="round-view"][data-v="stages"]');
+          if (rvSt) { rvSt.click(); await wait(250); out.push(...scan(`${s.id} [по этапам]`)); }
+        }
         // a cooperative game: the choice of a card, the finish dialog — looked at only, nothing is pressed in them
         if (document.querySelector('[data-act="heist"]')) {
           const ho = document.querySelector('[data-act="hc-open"]'); if (ho) { ho.click(); await wait(300); out.push(...scan(`${s.id} [карта ограбления]`)); await closeOverlay(); }
@@ -195,6 +205,8 @@
         if (!document.querySelector('[data-act="new-round"]')) {
           const fm = document.querySelector('[data-act="finish-menu"]'); if (fm) { fm.click(); await wait(300); out.push(...scan(`${s.id} [завершить]`)); }
           const go = document.querySelector('[data-act="dlg"][data-i="0"]'); if (go) { go.click(); await wait(350); }
+          const eh = document.querySelector('.overlay [data-act="end-help"]');
+          if (eh) { eh.click(); await wait(200); out.push(...scan(`${s.id} [подсчёт, как считать]`)); const eh2 = document.querySelector('.overlay [data-act="end-help"]'); if (eh2) { eh2.click(); await wait(150); } }
           const ids = [...document.querySelectorAll('.overlay [data-act="end-entry"][data-p]')].map(x => x.dataset.p);
           for (const id of [...new Set(ids)]) { const e = document.querySelector(`.overlay [data-act="end-entry"][data-p="${id}"]`); if (e && e.getAttribute("aria-expanded") !== "true") { e.click(); await wait(250); } out.push(...scan(`${s.id} [подсчёт славы, ${id}]`)); }
           await closeOverlay();

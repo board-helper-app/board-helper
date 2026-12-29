@@ -106,6 +106,15 @@
   // familiar games (2+ finished sessions) open setup as a compact checklist; new ones — step by step
   BH.setupAutoView = (sessions, gameId) => ((sessions || []).filter(x => x && x.gameId === gameId && x.status === "finished").length >= 2 ? "list" : "steps");
   BH.setupBriefOf = st => { if (!st) return ""; if (st.brief) return st.brief; return String(st.text || "").split("\n")[0].trim(); };
+  // familiar games (2+ finished sessions) open the round as a one-screen cheat card; new ones — stage by stage
+  BH.roundAutoView = (sessions, gameId) => ((sessions || []).filter(x => x && x.gameId === gameId && x.status === "finished").length >= 2 ? "card" : "stages");
+  BH.stageBriefOf = p => { if (!p) return ""; if (p.brief) return p.brief; return String((p.steps && p.steps[0]) || "").trim(); };
+  BH.roundEventOf = (g, ctx, r, last) => {
+    const ev = g && g.rounds && g.rounds.event;
+    if (!ev) return null;
+    const out = typeof ev === "function" ? ev(ctx, r, last) : ev;
+    return out && out.text ? out : null;
+  };
 
   /* the setup in two parts (Iki: «Подготовка отдельного игрока»): the steps with part: "players" come after the rest.
      null for a game whose setup is one list; else the parts that have steps here, each with the indexes of its steps */
@@ -618,6 +627,15 @@
   // it brings their sum (minus: taken away), and in a tie its count may compare (x.tieCount: the most tickets complete)
   //   x.unit: the counting word of what is picked, [one, few, many] (Четыре хвоста: the sides of travelling rabbits); cards by default
   BH.endPicked = (x, d) => (Array.isArray(d && d[x.id]) ? d[x.id].map(Number).filter(Number.isFinite) : []);
+  // which control an endScore numeric row should use on a phone: 1-tap buttons for 0..5, stepper for 0..20, else number input
+  BH.endControlOf = (x, fallbackMax) => {
+    if (!x || x.check || x.picks) return x && x.check ? "check" : x && x.picks ? "picks" : "number";
+    if (x.input) return x.input;
+    const lo = x.min !== undefined ? x.min : 0, hi = x.max !== undefined ? x.max : fallbackMax;
+    if (lo === 0 && Number.isInteger(hi) && hi >= 1 && hi <= 5) return "buttons";
+    if (lo === 0 && Number.isInteger(hi) && hi > 5 && hi <= 20) return "stepper";
+    return "number";
+  };
   // how many cells a player fills in: the cards and the numbers (a tick or a list of picks is not a cell — it may stay empty)
   BH.endCells = (g, ctx) => (g.endScore ? g.endScore.rows + BH.endExtra(g, ctx).filter(x => !x.check && !x.picks).length : 0);
   // what a row brings: the number typed, or the game's rule applied to it
