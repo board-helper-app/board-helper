@@ -2498,8 +2498,8 @@
     const s = BH.session(sheet.sid), g = BH.game(s.gameId), e = g.endScore, ctx = endCtx(s);
     const res = BH.endWinners(g, s.players, sheet.entries, ctx), cells = BH.endCells(g, ctx), extra = BH.endExtra(g, ctx);
     // the cards on the table, marked once for everybody before the players (docs/ui.md «Подсчёт итога удобный»)
-    const T = e.table, need = tableNeed(g, ctx);
-    const tableHTML = T ? `<section class="end-table"><div class="end-l"><b>${esc(T.label)}</b><small>${esc(sheet.table.length === need ? T.done : `отмечено ${sheet.table.length} из ${need}`)}</small></div>
+    const T = e.table, need = tableNeed(g, ctx), tDone = T && (typeof T.done === "function" ? T.done(ctx) : T.done);
+    const tableHTML = T ? `<section class="end-table"><div class="end-l"><b>${esc(T.label)}</b><small>${esc(sheet.table.length === need ? tDone : `отмечено ${sheet.table.length} из ${need}`)}</small></div>
         <div class="chips end-table-chips">${T.items.filter(it => sheet.table.length < need || sheet.table.includes(it.id)).map(it => `<button type="button" class="chip" data-act="end-table" data-id="${esc(it.id)}" aria-pressed="${sheet.table.includes(it.id)}"><span>${esc(it.name)}</span><b class="num">${esc(it.pts)}</b></button>`).join("")}</div></section>` : "";
     const body = s.players.map((id, i) => {
       const p = BH.player(id) || { name: "?", color: "#888" }, d = sheet.entries[id], open = sheet.open === id;
@@ -3986,7 +3986,7 @@
   }
 
   /* ---------- start ---------- */
-  BH.version = "0.104.0";
+  BH.version = "0.104.1";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

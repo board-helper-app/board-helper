@@ -1,5 +1,5 @@
 {
-  "version": "0.104.0",
+  "version": "0.104.1",
   "approved": "2026-12-30",
   "outputDirectory": "app/games/sagrada-art",
   "quality": 90,
@@ -29,10 +29,10 @@
       "file": "private.webp",
       "width": 768,
       "height": 512,
-      "sourceSha256": "ed37d64adb45c35c6a996a732fdc6acb37c883b297bb64719719812a5804fe95",
-      "sha256": "9c3f39ef237a21e629a996ace2614d9db49c1051ca77e2770788cb4254e09e72",
-      "bytes": 125548,
-      "caption": "Карта личной цели «Оттенки синего» лежит лицом вниз. Открытая: по 3 ПО за каждый синий кубик."
+      "sourceSha256": "cfeb7752f6e57512e61bb91dfd40a89623c901fa09e7f0620f233e652e6386dc",
+      "sha256": "ae8d75d5258a60029cfe7c847453ca454ebdabb3b88ea430f2d81448df310e3c",
+      "bytes": 95352,
+      "caption": "Карта личной цели «Оттенки синего» лежит лицом вниз. Открытая: сумма значений синих кубиков (2 + 5 + 1 = 8 ПО)."
     },
     {
       "key": "table",
@@ -49,10 +49,10 @@
       "file": "bag.webp",
       "width": 768,
       "height": 512,
-      "sourceSha256": "20db381b1129f6ec95c725779bf7ea6f20595cf5cb1a55de89fc93ebdc1f9e4c",
-      "sha256": "ff937e7974848d5e36fdb69ad76ecdd1ab44038e69fed81991d5fd4765d7b4d5",
-      "bytes": 133310,
-      "caption": "Сколько кубиков в мешочке: вдвоём 50, по 10 каждого цвета; втроём 70, по 14; вчетвером все 90."
+      "sourceSha256": "ed841bbb1f29ce39c9e7756cf63924ec625a7990adf940d99e5b7071dcad180d",
+      "sha256": "9f82b662c099c2c88ba07236c802bbb2d08c0070dfc8709a62c63d645f9ab6b2",
+      "bytes": 136374,
+      "caption": "Все 90 кубиков кладут в мешочек — по 18 каждого из пяти цветов, независимо от числа игроков."
     },
     {
       "key": "reserve",
@@ -129,21 +129,31 @@
       "file": "score.webp",
       "width": 768,
       "height": 512,
-      "sourceSha256": "72320c221d3dd1ec1d318cf7db94bca92fd97c09cbab51f55146541ad1761c44",
-      "sha256": "43c9fa53ebe1a5139498fb43777628b773c780c6fab26c1ab272590c87cdd520",
-      "bytes": 120762,
-      "caption": "Пример подсчёта: общие цели 10, 4 и 12, личная цель 9, фишек привилегий 0, пустых ячеек 3 — всего 32 ПО."
+      "sourceSha256": "d5be9c70797e476e74a1db0ffffa60b40c3d91cb7817d22a68b14e4748f946d2",
+      "sha256": "5a9446f94d04c8201241233dc7367c97f87230b19f6c7df3a36756291c7cbc14",
+      "bytes": 129902,
+      "caption": "Пример подсчёта: общие цели 10, 4 и 12, личная цель 17 (5 + 6 + 6), фишек привилегий 0, пустых ячеек 3 — всего 40 ПО."
     },
     {
       "key": "solo",
       "file": "solo.webp",
       "width": 768,
       "height": 512,
-      "sourceSha256": "84686f020e51bbd491949cbac18dfe23a2d07c21acf434485a22ffc4e839d7bf",
-      "sha256": "5044472cb63ab7995ffe1696faa0c6971910ad2cbb9b8e253e45b03039093475",
-      "bytes": 145338,
-      "caption": "Одиночная игра: на счётчике раундов кубики на 69 очков у Старого мастера. У игрока 72 — победа."
+      "sourceSha256": "6ea57736d42e6c36bf447381c0b402b30c32a711aaa88f28efea5f050ba88277",
+      "sha256": "dd03a91c257210a300b5eac786617d885e9724493390479e29910f02780887b6",
+      "bytes": 118294,
+      "caption": "Одиночная игра: на счётчике раундов кубики на 69 очков (нейтральный результат). У игрока 72 — победа."
     }
   ],
-  "previewAudit": "PASS"
+  "previewAudit": "PASS",
+  "cover": {
+    "edition": "Crowd Games 2018 (1st Russian edition)",
+    "width": 600,
+    "height": 600,
+    "sourceSha256": "fd422f8689b1c2715bf023d4f54446d90fc5f5099636ff5e9591b5f2163a68ec",
+    "sha256": "b52ba7ec1ebcdfc3d8429b92ea63f3c487616cf1a412afac0065b23b038b3b22",
+    "bytes": 195564,
+    "output": "app/games/covers/sagrada.webp",
+    "quality": 93
+  }
 }
