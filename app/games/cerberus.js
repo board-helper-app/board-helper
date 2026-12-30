@@ -7,7 +7,7 @@
    Source (sources/, not published): the Russian rules of Эврикус (8 pages; the PDF has no text layer, read page by page
    as pictures), checked against the English rules of La Boîte de Jeu (same 8 pages). The terms are those of the Russian
    book. Only the base game, played strictly by the book (the user, 30.11.2026).
-   Our own diagrams are drawn by scripts/assets/cerberus-compose.mjs; the cover is the whole 3D box of the Russian edition.
+   Our own illustrations (768×512) are tracked in docs/cerberus-illustrations.json; the cover is the flat front box of the Russian edition.
    A race without rounds: the play screen is the turn in four stages; at the end several players win — everyone in the boat,
    or everyone on Cerberus' side (scoring.goals with `many`). Every rule the app shows is listed in docs/rules-check.md. */
 (function () {
@@ -122,16 +122,23 @@
 
     // p. 1, steps 1–7 of the book; step 8 (the kindest player starts) is the wheel
     setup: [
-      { id: "board", title: "Игровое поле", art: picture("board", true),
+      { id: "board", title: "Игровое поле", qty: "4 участка", art: picture("board", true),
+        brief: "Соберите [поле|board]: стартовый, *2* промежуточных и [финальный|finalboard] участки; лишний уберите.",
         text: "Соберите [игровое поле|board]: стартовый участок, *2* любых промежуточных и [финальный|finalboard] с местами для лодок. Лишний промежуточный уберите в коробку.\nЧем больше [черепов|difficulty] на участках, тем сложнее игра." },
-      { id: "den", title: "Цербер и лодки", art: picture("boats", true),
+      { id: "den", title: "Цербер и лодки", qty: "3 лодки", art: picture("boats", true),
+        brief: "Поставьте Цербера в [Логово|den], а перемешанные [лодки|boat] положите рубашкой вверх в конец поля.",
         text: "Поставьте фишку Цербера на первую клетку поля — в [Логово Цербера|den].\nПеремешайте *3* [лодки|boat] и положите рубашкой вверх на места для лодок [финального участка|finalboard]." },
-      { id: "heroes", title: "Герои", art: picture("heroes", true),
+      { id: "heroes", title: "Герои", qty: "по 4 карты", art: picture("heroes", true),
+        brief: "Поставьте фишку своего героя на [Врата ада|gates] и возьмите [карты действий|action] стороной героя вверх.",
         text: "Каждый выбирает героя, ставит его фишку на клетку [Врата ада|gates] и берёт *4* [карты действий|action] своего цвета, стороной героя вверх." },
-      { id: "rage", title: "Шкала ярости", art: picture("rage", true),
+      { id: "rage", title: "Шкала ярости", qty: c => `кубик на ${three(c) ? "5" : "3"}`, art: picture("rage", true),
+        brief: c => (c.players < 7
+          ? `Поставьте [кубик скорости|speed] на клетку для *${c.players}* игроков, а лишние фишки — на [шкалу|rage] слева от него.`
+          : "Поставьте [кубик скорости|speed] на клетку [шкалы ярости|rage] для *7* игроков."),
         text: c => `Положите [кубик скорости|speed] на клетку [шкалы ярости|rage] для *${c.players}* игроков, цифрой *${three(c) ? "5" : "3"}* вверх; ${three(c) ? "6 сделает" : "4–6 сделают"} игру сложнее.`
           + (c.players < 7 ? "\nОставшиеся фишки героев поставьте на первые клетки шкалы, слева от кубика." : "") },
-      { id: "decks", title: "Колоды", art: picture("cards", true),
+      { id: "decks", title: "Колоды", qty: "2 колоды", art: picture("cards", true),
+        brief: "Отдельно перемешайте [карты поддержки|survival] и [карты коварства|betrayal] и положите рядом с полем.",
         text: "Отдельно перемешайте [карты поддержки|survival] и [карты коварства|betrayal]. Положите обе колоды рубашкой вверх рядом с полем." },
     ],
 
@@ -144,25 +151,29 @@
       art: picture("actioncard"),
       leader: false,
       stages: () => [
-        { title: "Карта действия", short: "Карта", art: stagePicture("actioncard"), page: 3,
+        { title: "Карта действия", short: "Карта", qty: "1 карта", art: stagePicture("actioncard"), page: 3,
+          brief: "Разыграй [карту действия|action], заплати [цену|cost] одного из двух эффектов и выполни его по [значкам цели|targets].",
           steps: [
             "Разыграй *1* [карту действия|action] с руки и выбери *один* из двух её эффектов.",
             "Сначала заплати [цену|cost]. Если заплатить нечем, этот эффект выбрать нельзя.",
             "Двигай фишки на *все* клетки эффекта; кого двигать, показывает [значок цели|targets].",
             "Карта остаётся перед тобой лицом вверх: на руку её вернёт только эффект карты."] },
-        { title: "Поддержка и коварство", short: "Бонус", art: stagePicture("cards"), page: 3,
+        { title: "Поддержка и коварство", short: "Бонус", qty: "0–1 карта", art: stagePicture("cards"), page: 3,
+          brief: "По желанию сыграй одну [карту поддержки|survival] или [коварства|betrayal] до или после карты действия.",
           steps: [
             "До или после карты действия можешь сыграть *одну* [карту поддержки|survival].",
             "[На стороне Цербера|side] вместо неё можешь сыграть *одну* [карту коварства|betrayal].",
             "[Простой эффект|survival] бесплатный, за усиленный платят цену: обычно сбрасывают карты, свои или чужие.",
             "Сыгранную карту положи в сброс рядом с полем. Играть её не обязательно."] },
-        { title: "Клетки и лодка", short: "Поле", art: stagePicture("finalboard"), page: 5,
+        { title: "Клетки и лодка", short: "Поле", qty: "по остановке", art: stagePicture("finalboard"), page: 5,
+          brief: "При остановке выполни эффект [клетки|effectspace]. На [финальном участке|finalboard] открой ближайшую [лодку|boat] и [садись|seat].",
           steps: [
             "Фишка *остановилась* на [клетке с эффектом|effectspace] — выполни его; если прошла мимо, эффекта нет.",
             "Герой оказался на клетке с Цербером — его [поймали|captured].",
             "Первый герой на [финальном участке|finalboard]: открой ближайшую [лодку|boat], остальные лодки сбрось.",
             "Фишка дошла до лодки и место есть — [садись|seat]; мест нет — встань перед ней."] },
-        { title: "Конец хода", short: "Конец", art: stagePicture("hunt"), page: 3,
+        { title: "Конец хода", short: "Конец", qty: "охота / финал", art: stagePicture("hunt"), page: 3,
+          brief: "Если [лодка|boat] полна — победили герои. Иначе при [кубике|speed] на последней клетке [шкалы|rage] начинается [охота|hunt].",
           steps: [
             "Все места в лодке заняты — игра окончена: герои в лодке победили.",
             "[Кубик скорости|speed] на последней клетке [шкалы ярости|rage] — начинается [охота|hunt].",

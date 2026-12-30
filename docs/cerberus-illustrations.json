@@ -1,0 +1,186 @@
+{
+  "version": "0.107.0",
+  "approved": "2026-12-30",
+  "outputDirectory": "app/games/cerberus-art",
+  "quality": 86,
+  "cover": {
+    "file": "app/games/covers/cerberus.webp",
+    "width": 512,
+    "height": 512,
+    "source": "Tesera official Russian flat box front (1324726)",
+    "sha256": "123408143c46e34e9a2d22cc9038eee350bc0b7d1c22900cabea7c99a61bcf6e",
+    "bytes": 76708
+  },
+  "scenes": [
+    {
+      "key": "board",
+      "file": "board.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "c78207fddf84d8232d0083b18ed6f69a5e172875b4aac76c9858b999159244e7",
+      "sha256": "785b7262e7d8b16166ae7d6563e2865c3989e6f6a52f73f5f32b9b89cc04bb57",
+      "bytes": 104400,
+      "caption": "Игровое поле: шкала ярости слева, стартовый участок с Логовом Цербера и Вратами ада, два промежуточных и финальный участок с тремя лодками рубашкой вверх."
+    },
+    {
+      "key": "difficulty",
+      "file": "difficulty.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "880c52240cd7f448b2dc5b1ac27bb6c5da268194f214b21237f025c331705806",
+      "sha256": "0ded032be99cb98c93a76ffa91e4a741f9abc2bc0fe341c454f1c44495a00863",
+      "bytes": 59202,
+      "caption": "Сложность: черепа в левых верхних углах участков складываются, например 1 + 3 + 4 + 2 = 10. Каждое значение кубика скорости выше 3 добавляет череп."
+    },
+    {
+      "key": "heroes",
+      "file": "heroes.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "c2dfc8d616cca1a831f43215a8356120c29793b711a182c279a2db2592c5fcd2",
+      "sha256": "80a12e2338407c8786bf09d98c96118e1892e4fe6d08e36514043170fdd1cee0",
+      "bytes": 78258,
+      "caption": "Фишки героев на клетке Врата ада и четыре карты действий одного цвета стороной героя вверх."
+    },
+    {
+      "key": "rage",
+      "file": "rage.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "e18aec7f82216f0185cd539355f8d4d7a3c18f95ce94ab8d787f0685b321a7c5",
+      "sha256": "93e987ad74e2a09ec392d8d9133e2dc47d30f1fbf766aa512b1b53fb26c5e05a",
+      "bytes": 27844,
+      "caption": "Шкала ярости: пять тёмных клеток, четыре светлых и клетка охоты. Вчетвером три лишние фишки стоят слева, кубик скорости — на четвёртой клетке."
+    },
+    {
+      "key": "hunt",
+      "file": "hunt.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "34de0f15f175bd6201dc5094e6d40f236d513525b11499c36063140fad642d19",
+      "sha256": "0a25848392d8a8ae85fd40f07b803a1b78fead00e304d210d75e5274ec41bf9f",
+      "bytes": 77322,
+      "caption": "Охота: на кубике скорости 5, но на третьей клетке стоят два героя — Цербер останавливается и ловит обоих."
+    },
+    {
+      "key": "captured",
+      "file": "captured.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "c5563566168de41c94f6aed7c3c0b28696b2d5387dcdc3a0b4187b81da66aa1a",
+      "sha256": "68aa7e12b7811870b27b92af7805509de51f9adbd064e995692e24ebbf071eb9",
+      "bytes": 84830,
+      "caption": "Герой пойман: его фишка встаёт на первую пустую клетку шкалы ярости, кубик — на следующую с минимальным значением, Цербер отходит к своему значку."
+    },
+    {
+      "key": "side",
+      "file": "side.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "1d1fbccf62fb0c0aa651d5838b15d4e8aa4f3fa847cd952c35f4fab2f61b14cc",
+      "sha256": "ff98565574b1a05fc6b16024a3f15320bfd406b719167e0b9a8962791a999ab1",
+      "bytes": 59854,
+      "caption": "На стороне Цербера: карты действий переворачивают стороной Цербера, карты поддержки сбрасывают, берут карты коварства."
+    },
+    {
+      "key": "actioncard",
+      "file": "actioncard.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "aaba4e854c27f3d878870b0bdd67f45c8734cefe9245f0e3960011cc5bb41cea",
+      "sha256": "61adc23aa5a57b70120c03923ab60b19f4e7772e264ef1fafea3f3abebc630e7",
+      "bytes": 59576,
+      "caption": "Карта действия: два эффекта, у каждого своя цена в углу. Цвет и портрет — ваш герой."
+    },
+    {
+      "key": "cards",
+      "file": "cards.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "4460dd7997b950343330b4893d6e005393fa81447622b576eecb5dfe61ef8b09",
+      "sha256": "7fc25353c89c4669677988427a19987d0175eb13501690b304a453a187759ae1",
+      "bytes": 94686,
+      "caption": "Карта поддержки и карта коварства: простой эффект бесплатно, усиленный — за цену."
+    },
+    {
+      "key": "targets",
+      "file": "targets.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "0e6a2b690e5b4652355b4b84be225b299fed92103abdffe25547a7cebe7a3d74",
+      "sha256": "566539502b598c772dd760807c86e62fd8e2d269fdb9ea8d251d2c9b64487cd7",
+      "bytes": 70712,
+      "caption": "Значки цели эффекта: вы, другой герой, все герои, Цербер; вы и другой игрок в команде Цербера."
+    },
+    {
+      "key": "boats",
+      "file": "boats.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "f169f8469ec2c9980620d1ff37bd33b3438561e13e0ee4e5b73d9511724e1f0b",
+      "sha256": "cdc4435de633060f45c5f89953f0a55cc961fa05b634ea6000d62978ab0bcd86",
+      "bytes": 67908,
+      "caption": "Три лодки: на 1, 2 и 3 места. Лежат рубашкой вверх на финальном участке; лодка для побега — на первой клетке."
+    },
+    {
+      "key": "peek",
+      "file": "peek.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "4692b86cfb7c5b3a6dcdfc5d5b55f95cbd3e102443375ab7846ea1849cfcd177",
+      "sha256": "2d73ff0b868673bb8311745721853159aac2a7ed5e1089df12d3e0c9a6486746",
+      "bytes": 69216,
+      "caption": "Тайно посмотреть одну лодку или, не глядя, поменять местами две лодки."
+    },
+    {
+      "key": "finalboard",
+      "file": "finalboard.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "43c523f8ce035eeb00b5dd5f21034ce09d51ec335081f84860b46a5f6ab062a1",
+      "sha256": "7c36585a88ec01534a0983df47c29db908d70f20892b05328d88c3c1f147566a",
+      "bytes": 68424,
+      "caption": "Спасение: двое героев сидят в лодке на два места, третий остановился перед полной лодкой."
+    },
+    {
+      "key": "circles",
+      "file": "circles.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "b6e56995c44073b7c09890d0e38af680e0175773b2b4edfe43155f1c3af61b78",
+      "sha256": "75bce7a14626c0834a558c4fc259b18411ae7f5a244e194c2820667cbb0284c9",
+      "bytes": 82812,
+      "caption": "Круги ада на стартовом участке: пойманный на Вратах ада или раньше берёт 2 карты коварства, дальше до конца участка — 1."
+    },
+    {
+      "key": "places1",
+      "file": "places1.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "0c5199688023163ad930593b2f76cebcc9a79f672e120e642f743f550587d347",
+      "sha256": "07263a28a66677a9b4ad97b96cac926b5b5208018d7f1495d9851f7e524e73ab",
+      "bytes": 85880,
+      "caption": "Ступеньки — один герой на клетке; Выступ — посмотреть или поменять лодки; Канатная дорога — герои на концах меняются местами."
+    },
+    {
+      "key": "places2",
+      "file": "places2.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "e777241d1d261e9ad687ad6a7cacc76b4150e9af3ce0ab0e08ed6d5109599243",
+      "sha256": "774e0f4ded197dd5c1e0058e974e9d660c220cb121f6e28c507d886114bb51ed",
+      "bytes": 83622,
+      "caption": "Подъёмник — выбор пути у основания; Висячий мост — края соседние, после первого раза рвётся; Портал — открыт, пока герой стоит на клетке-активаторе."
+    },
+    {
+      "key": "effects",
+      "file": "effects.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "65cc477c60b20487fa4eace802c3ebeb8f52a92e09b84ccdc97c26adf1914042",
+      "sha256": "902826e469f0b8d73a722de16c0191c4d889bcdf7d7e65d86a96c093ff63e320",
+      "bytes": 71072,
+      "caption": "Клетка с эффектом срабатывает, если фишка остановилась на ней, и не срабатывает, если прошла мимо."
+    }
+  ]
+}

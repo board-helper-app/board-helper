@@ -4389,6 +4389,15 @@ t("setup checklist mode: familiar games open as a list; brief and qty fit every 
     { gameId: "tiwanaku", players: ["a", "b", "c", "d"], exp: [], opts: {}, setupDone: {} },
     { gameId: "marrakech", players: ["a", "b"], exp: [], opts: {}, setupDone: {} },
     { gameId: "marrakech", players: ["a", "b", "c", "d"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "cerberus", players: ["a", "b", "c"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "cerberus", players: ["a", "b", "c", "d"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "cerberus", players: ["a", "b", "c", "d", "e", "f", "g"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "dixit", players: ["a", "b", "c"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "dixit", players: ["a", "b", "c", "d", "e"], exp: [], opts: { mime: true }, setupDone: {} },
+    { gameId: "kingof12", players: ["a", "b"], exp: [], opts: { first: true }, setupDone: {} },
+    { gameId: "kingof12", players: ["a", "b", "c"], exp: [], opts: { collector: true }, setupDone: {} },
+    { gameId: "kingof12", players: ["a", "b", "c", "d"], exp: [], opts: { faun: true }, setupDone: {} },
+    { gameId: "kingof12", players: ["a", "b", "c", "d"], exp: [], opts: {}, setupDone: {} },
   ];
   for (const s of checks) {
     const g = BH.game(s.gameId), steps = BH.setupSteps(s);
@@ -4477,6 +4486,14 @@ t("round cheat card, round events, and endScore phone controls", () => {
     ["tiwanaku", { players: 3, opt: () => false, has: () => false, exp: new Set() }, [0]],
     ["marrakech", { players: 2, opt: () => false, has: () => false, exp: new Set() }, [0]],
     ["marrakech", { players: 4, opt: () => false, has: () => false, exp: new Set() }, [0]],
+    ["cerberus", { players: 3, opt: () => false, has: () => false, exp: new Set() }, [0]],
+    ["cerberus", { players: 7, opt: () => false, has: () => false, exp: new Set() }, [0]],
+    ["dixit", { players: 3, opt: () => false, has: () => false, exp: new Set() }, [0]],
+    ["dixit", { players: 5, opt: id => id === "mime", has: () => false, exp: new Set() }, [0]],
+    ["kingof12", { players: 2, opt: id => id === "first", has: () => false, exp: new Set() }, [0]],
+    ["kingof12", { players: 3, opt: id => id === "collector", has: () => false, exp: new Set() }, [0]],
+    ["kingof12", { players: 4, opt: id => id === "faun", has: () => false, exp: new Set() }, [0]],
+    ["kingof12", { players: 4, opt: () => false, has: () => false, exp: new Set() }, [0]],
   ]) {
     const gg = BH.game(gid);
     for (const r of rounds) {
