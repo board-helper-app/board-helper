@@ -1,7 +1,15 @@
 {
   "game": "coffeerush",
-  "version": "0.109.0",
+  "version": "0.109.1",
   "style": "Warm sunlit oak cafe tabletop style matching Zvezda Coffee Rush components and exact 4x4 board layout; zero text.",
+  "cover": {
+    "file": "app/games/covers/coffeerush.webp",
+    "width": 512,
+    "height": 512,
+    "sha256": "79cf4c56d72fd95dd267db744993ab810968d01ba13754340c2bbb08077b57e0",
+    "bytes": 78558,
+    "note": "Flat official Russian Zvezda front cover (2600x3339 print art cropped cleanly to 512x512 square, zero tilt or borders)."
+  },
   "scenes": [
     {
       "id": "setup",
