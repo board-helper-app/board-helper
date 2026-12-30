@@ -6,8 +6,8 @@
    The user's request (04.12.2026): 2–4 players; the tournament for 5–16 (several boxes) only in the rules; the promo
    cards Коллекционер and Фавн are options of the game. Rules from the Russian rulebook (Эврикус, 8 pp., tesera.ru),
    checked against the English one (Lucky Duck, 4 pp.). Every rule the app relies on is in docs/rules-check.md with its
-   source and its test. Our own illustrations (768×512) are tracked in docs/kingof12-illustrations.json; the square
-   cover is cut from the box photo on evrikus.ru.
+   source and its test. Our own illustrations (768×512) are tracked in docs/kingof12-illustrations.json; the flat square
+   cover is from the official Russian box front (Tesera 1857170).
    A round of the app is a round of the book (it ends with a card under the winner's die); its stages are one play
    («розыгрыш»), repeated until the round ends. A round has one winner or nobody (all point sums cancelled): the pick
    sheet offers «Никто» (scoring.pickNobody). Texts: whole sentences that read aloud; the round speaks to the player («ты»). */

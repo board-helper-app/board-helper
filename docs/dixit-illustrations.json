@@ -3,6 +3,14 @@
   "approved": "2026-12-30",
   "outputDirectory": "app/games/dixit-art",
   "quality": 86,
+  "cover": {
+    "file": "app/games/covers/dixit.webp",
+    "width": 512,
+    "height": 512,
+    "source": "Tesera official Russian flat box front (2706)",
+    "sha256": "2769724cc3a5fd0deff45799a90d58670a1676c9c40cbc7baaafb997c137b50a",
+    "bytes": 91260
+  },
   "scenes": [
     {
       "key": "setup",

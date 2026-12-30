@@ -7,8 +7,8 @@
    any number of players. Source (sources/, not published): the Russian rules of 2021 (2 pages, Dixit21_Rules.pdf from
    hobbygames.ru; the PDF has no text layer, read as pictures); players, age and time from tesera.ru and the shops. Every
    rule the app relies on is in docs/rules-check.md with its source and its test. Our own illustrations (768×512) are
-   tracked in docs/dixit-illustrations.json, not the game's art cards; the square cover is cut from the box photo on
-   mosigra.ru.
+   tracked in docs/dixit-illustrations.json, not the game's art cards; the flat square cover is from the official Russian
+   edition (Tesera 2706).
    A round of the app is a turn of the book («ход»): written with the voting sheet (scoring.vote) — for each player whose
    card he voted for; the app counts the points (BH.voteScores). Three players play by the book's variant «Игра втроём». */
 (function () {

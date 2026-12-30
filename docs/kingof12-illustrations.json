@@ -3,6 +3,14 @@
   "approved": "2026-12-30",
   "outputDirectory": "app/games/kingof12-art",
   "quality": 86,
+  "cover": {
+    "file": "app/games/covers/kingof12.webp",
+    "width": 512,
+    "height": 512,
+    "source": "Tesera official Russian flat box front (1857170), seamless square crop",
+    "sha256": "e7a25fb7ac3633bfbf69aeff62a791d433670741b4017b3be1224f02689e75ca",
+    "bytes": 33924
+  },
   "scenes": [
     {
       "key": "set",
