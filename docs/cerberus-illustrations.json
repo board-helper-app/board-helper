@@ -1,5 +1,5 @@
 {
-  "version": "0.107.0",
+  "version": "0.108.0",
   "approved": "2026-12-30",
   "outputDirectory": "app/games/cerberus-art",
   "quality": 86,
@@ -181,6 +181,96 @@
       "sha256": "902826e469f0b8d73a722de16c0191c4d889bcdf7d7e65d86a96c093ff63e320",
       "bytes": 71072,
       "caption": "Клетка с эффектом срабатывает, если фишка остановилась на ней, и не срабатывает, если прошла мимо."
+    },
+    {
+      "key": "tile-start",
+      "file": "tile-start.webp",
+      "width": 480,
+      "height": 336,
+      "sourceSha256": "b6e56995c44073b7c09890d0e38af680e0175773b2b4edfe43155f1c3af61b78",
+      "sha256": "2089c254439c928397efe6364a206d5637b8eac62c72b5d819ac6347e4b0bc2b",
+      "bytes": 38700,
+      "caption": "Стартовый участок и круги ада: на Вратах ада или раньше — 2 карты коварства, дальше до конца участка — 1."
+    },
+    {
+      "key": "tile-effects",
+      "file": "tile-effects.webp",
+      "width": 480,
+      "height": 336,
+      "sourceSha256": "65cc477c60b20487fa4eace802c3ebeb8f52a92e09b84ccdc97c26adf1914042",
+      "sha256": "a48650fa80e4b2722817030f445bed89be42121e3dfbc74d8dee0510a01244c2",
+      "bytes": 38594,
+      "caption": "Клетки с эффектами срабатывают только при остановке героя; значок Цербера — точка его возврата после поимки."
+    },
+    {
+      "key": "tile-finish",
+      "file": "tile-finish.webp",
+      "width": 480,
+      "height": 336,
+      "sourceSha256": "43c523f8ce035eeb00b5dd5f21034ce09d51ec335081f84860b46a5f6ab062a1",
+      "sha256": "cc98319207631ab4bd44fefec88d4370474224d9952163d8487fd69a8733c559",
+      "bytes": 35100,
+      "caption": "Финальный участок и лодки: открытие ближайшей лодки, посадка, остановка перед полной лодкой."
+    },
+    {
+      "key": "tile-steps",
+      "file": "tile-steps.webp",
+      "width": 480,
+      "height": 336,
+      "sourceSha256": "496bb366488ecc46c64a13a3259f8262cf228e456c5835f9fa42582796fdf7e4",
+      "sha256": "ab08650a8eeea23483945328ed9c1402c713d94814554994d408a56929fd8006",
+      "bytes": 36968,
+      "caption": "Ступеньки: узкие клетки выдерживают только одного героя, через занятую пройти нельзя."
+    },
+    {
+      "key": "tile-ledge",
+      "file": "tile-ledge.webp",
+      "width": 480,
+      "height": 336,
+      "sourceSha256": "729303f3ba39da5aa3cef4b1956464ea58847a08f69a1a8bb11ee930213811a3",
+      "sha256": "24d94319ca39cb7f15f644a790ecb8327b36168eb9bf19ca2f49c2314617859c",
+      "bytes": 32650,
+      "caption": "Выступ: остановившись, можно тайно посмотреть 1 лодку или, не глядя, поменять местами 2 лодки."
+    },
+    {
+      "key": "tile-ropeway",
+      "file": "tile-ropeway.webp",
+      "width": 480,
+      "height": 336,
+      "sourceSha256": "84be1c2249bc1c15b6478e2e79582ccafe9a3d07459610469661f99a7c16d646",
+      "sha256": "46c55ca0b4062dc135a1f1ac35a26c3c4d983f261d99c7912766f6ddec0d80e3",
+      "bytes": 36160,
+      "caption": "Канатная дорога: герои на обоих концах меняются местами, когда задний идёт вперёд или передний назад."
+    },
+    {
+      "key": "tile-lift",
+      "file": "tile-lift.webp",
+      "width": 480,
+      "height": 336,
+      "sourceSha256": "0a8200f9918e8377d06187d56abfc9f680094c4bee36501c0d65a691eccfe367",
+      "sha256": "4d335aab6ed5fc7cec47216da7d56c5dbecba5eed8a5801d786096848ded1501",
+      "bytes": 46342,
+      "caption": "Подъёмник: у основания герой выбирает путь — подъёмником или пешком."
+    },
+    {
+      "key": "tile-bridge",
+      "file": "tile-bridge.webp",
+      "width": 480,
+      "height": 336,
+      "sourceSha256": "98af53d8d9bbc00e732200702e0065c8743f296b6dbdd11e0adffedbe89fc8cc",
+      "sha256": "b3c66e970f14253b05995d174b4f74da7f5ed8a0b758fd5548b71ebc38dafd77",
+      "bytes": 39724,
+      "caption": "Висячий мост: края соседние, но после первого же перехода мост рвётся."
+    },
+    {
+      "key": "tile-portal",
+      "file": "tile-portal.webp",
+      "width": 480,
+      "height": 336,
+      "sourceSha256": "01214d43bd4f10a955644387deba488e4aae11960b0985e795bd8e6e18132ab5",
+      "sha256": "91decbd8a69155a64760ce98817896663942a59367c99e902fab69180fabef11",
+      "bytes": 35720,
+      "caption": "Портал: открыт для героев (не для Цербера), пока герой стоит на клетке-активаторе."
     }
   ]
 }

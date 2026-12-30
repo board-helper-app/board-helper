@@ -5,7 +5,7 @@
 // Code (scripts, styles, fonts) goes to the cache of the version; pictures go to one lasting cache,
 // and after an update only the pictures whose content changed are downloaded (art-sums.json,
 // made by scripts/art-sums.js when the site is published).
-const CACHE = "nastolki-v205";
+const CACHE = "nastolki-v206";
 const FONTS = ["onest-cyrillic-400", "onest-latin-400", "onest-cyrillic-500", "onest-latin-500", "onest-cyrillic-600", "onest-latin-600",
   "onest-cyrillic-700", "onest-latin-700", "unbounded-cyrillic-600", "unbounded-latin-600", "unbounded-cyrillic-700", "unbounded-latin-700"]
   .map(f => `fonts/${f}-normal.woff2`);
@@ -42,7 +42,7 @@ const ZOOLLYWOOD_ART = ["board","sets","scene","deck","landing","hatch","move","
 const SAGRADA_ART = ["frame","window","private","table","bag","reserve","draft","place","cells","golden","tools","roundend","score","solo"].map(name => `games/sagrada-art/${name}.webp`);
 const SIXES_ART = ["sheet","decks","levels","rounds","card","write","owls","larks","blitz","answers","bonus","vote","end"].map(name => `games/sixes-art/${name}.webp`);
 const DOODLEDASH_ART = ["stack","card","boards","tokens","center","center3","choose","draw","stop","guess","guess3","forbidden","score","next"].map(name => `games/doodledash-art/${name}.webp`);
-const CERBERUS_ART = ["board","difficulty","heroes","rage","hunt","captured","side","actioncard","cards","targets","boats","peek","finalboard","circles","places1","places2","effects"].map(name => `games/cerberus-art/${name}.webp`);
+const CERBERUS_ART = ["board","difficulty","heroes","rage","hunt","captured","side","actioncard","cards","targets","boats","peek","finalboard","circles","places1","places2","effects","tile-start","tile-effects","tile-finish","tile-steps","tile-ledge","tile-ropeway","tile-lift","tile-bridge","tile-portal"].map(name => `games/cerberus-art/${name}.webp`);
 const THUNDERROAD_ART = ["board","hazards","tokens","crew","first","dash","commands","arc","terrain","hazardtypes","slam","shoot","damage","newtile","finish","chopper","ic-move"].map(name => `games/thunderroad-art/${name}.webp`);
 const TOYSHOP_ART = ["start","setup","register","deck","types","place","noplace","shop","coins","nocoins","counter","next","collection","majority","tie","final"].map(name => `games/toyshop-art/${name}.webp`);
 const CATINBOX_ART = ["deck","board","research","observe","hypothesis","hypothesis3","declare","red","offcolor","trick","paradox","bonus","first","two"].map(name => `games/catinbox-art/${name}.webp`);

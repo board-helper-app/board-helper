@@ -2801,11 +2801,18 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.ok(BH.searchRules(G, "охота").slice(0, 3).some(h => /Охота/i.test(h.title || h.q || "")));
     assert.ok(BH.searchRules(G, "лодка").slice(0, 4).some(h => /лодк|Спасение/i.test((h.title || "") + (h.q || ""))));
   });
-  t("cerberus: every picture is in the repository and in the offline cache", () => {
+  t("cerberus: road tab («Дорога») covers all 3 segment topics and all 6 special places, with valid terms and cached pictures", () => {
+    assert.strictEqual(G.cardsTab, "Дорога");
+    const cards = BH.raceCards(G, sess(4));
+    assert.strictEqual(cards.map(x => x.id).join(), "start,effects,finish,steps,ledge,ropeway,lift,bridge,portal");
+    for (const k of cards) {
+      assert.ok(k.group && k.name && k.does && k.art, k.id);
+      for (const tid of BH.termsIn(k.does)) assert.ok(BH.termOf("cerberus", tid), `cerberus card ${k.id}: unknown term ${tid}`);
+    }
     const html = [G.cover, ...BH.setupSteps(sess(4)).map(s => s.art), G.rounds.art, ...BH.stagesOf(G, cx(4), 0, 0).map(p => p.art || ""), ...G.rules.map(r => r.art || ""),
-      ...Object.values(G.terms).map(t => t.art || "")].join("");
+      ...Object.values(G.terms).map(t => t.art || ""), ...cards.map(k => k.art || "")].join("");
     const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
-    assert.strictEqual(srcs.length, 18);
+    assert.strictEqual(srcs.length, 27);
     const list = (sw.match(/const CERBERUS_ART = \[([^\]]*)\]/) || [])[1] || "";
     for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
       assert.ok(src.includes("covers/") ? sw.includes(`"cerberus"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
