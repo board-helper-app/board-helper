@@ -2667,7 +2667,7 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.match(txt(3), /«1а\. Автостоянка» или «1б\. Дорога к руинам»/); assert.match(txt(3), /Верхний положите перед задним — это средний, следующий — передний/);
     assert.match(txt(3), /\[Жетон финиша\|finish\] положите у стопки/);
     assert.match(txt(3), /по \*1\* лицом вниз в каждую \[ячейку опасности\|hazardspace\] трёх фрагментов/);
-    assert.match(txt(3), /На стартовом фрагменте — только в ячейки с числом \*3\*/); assert.match(txt(2), /с числом \*2\*/); assert.match(txt(4), /с числом \*4\*/);
+    assert.match(txt(3), /На стартовом — только где есть число \*3\*/); assert.match(txt(2), /где есть число \*2\*/); assert.match(txt(4), /где есть число \*4\*/);
     assert.match(txt(3), /\[жетоны повреждений\|damage\] и положите стопкой лицом вниз/); assert.match(txt(3), /\*5\* \[кубиков спецэффектов\|fx\]/);
     assert.match(txt(3), /\*3\* \[приборные панели\|dash\], \*3\* машины, \[вертолёт\|chopper\] и \*4\* \{move\|кубика перемещения\}/);
     assert.match(txt(3), /Лишние цвета уберите в коробку/); assert.doesNotMatch(txt(4), /Лишние цвета/);
@@ -2694,9 +2694,9 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
   t("thunderroad p.11: the finish line or the only gang with operable cars; nobody wins as a team; both ends are kept", () => {
     assert.ok(BH.isRace(G) && !BH.isTeam(G) && !BH.isTeamRace(G));
     assert.strictEqual(BH.raceGoals(G, sess(3)).map(x => x.how).join(), "finish,survivor");
-    const end = G.scoring.end().join(" ");
-    assert.match(end, /\[выбывает\|out\]/); assert.match(end, /передний фрагмент \[финальный\|final\]/); assert.match(end, /Вдвоём, пока все в игре, финальный — \*пятый\*/);
-    const all = BH.plainText([JSON.stringify(G.terms), G.scoring.end().join(" "), G.rules.map(x => x.body).join(" "), G.faq.map(f => f.q + " " + f.a).join(" ")].join(" "));
+    const end3 = G.scoring.end(null, { players: 3 }).join(" "), end2 = G.scoring.end(null, { players: 2 }).join(" ");
+    assert.match(end3, /\[выбывает\|out\]/); assert.match(end3, /передний фрагмент \[финальный\|final\]/); assert.match(end2, /Вдвоём, пока оба в игре, \[финальный\|final\] — \*пятый\*/);
+    const all = BH.plainText([JSON.stringify(G.terms), end3, end2, G.rules.map(x => x.body).join(" "), G.faq.map(f => f.q + " " + f.a).join(" ")].join(" "));
     assert.ok(!/(^|[^а-яё])(выбыл|едь|едьте|доедь)([^а-яё]|$)/i.test(all), "neutral and standard verbs everywhere");
     for (const how of ["finish", "survivor"]) {
       const n = BH._normalize({ players: [{ id: "a1", name: "Аня" }, { id: "b2", name: "Боря" }], sessions: [{ id: "s1", gameId: "thunderroad", players: ["a1", "b2"], status: "finished", created: 1, rounds: [], winners: ["a1"], race: { how } }] });
@@ -4419,6 +4419,15 @@ t("setup checklist mode: familiar games open as a list; brief and qty fit every 
     { gameId: "fourtails", players: ["a", "b"], exp: [], opts: { one: true }, setupDone: {} },
     { gameId: "fourtails", players: ["a", "b", "c", "d"], exp: [], opts: {}, setupDone: {} },
     { gameId: "fourtails", players: ["a", "b", "c", "d", "e"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "readysetbet", players: ["a", "b"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "readysetbet", players: ["a", "b", "c", "d", "e"], exp: [], opts: { rotate: true }, first: "a", setupDone: {} },
+    { gameId: "readysetbet", players: ["a", "b", "c", "d", "e", "f", "g", "h"], exp: [], opts: { app: true }, setupDone: {} },
+    { gameId: "readysetbet", players: ["a", "b", "c", "d", "e", "f", "g", "h", "i"], exp: [], opts: {}, first: "a", setupDone: {} },
+    { gameId: "thunderroad", players: ["a", "b"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "thunderroad", players: ["a", "b", "c", "d"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "zoollywood", players: ["a", "b"], exp: [], opts: {}, first: "a", setupDone: {} },
+    { gameId: "zoollywood", players: ["a", "b"], exp: [], opts: { free: true }, first: "a", setupDone: {} },
+    { gameId: "zoollywood", players: ["a", "b", "c", "d"], exp: [], opts: {}, first: "a", setupDone: {} },
   ];
   for (const s of checks) {
     const g = BH.game(s.gameId), steps = BH.setupSteps(s);
@@ -4521,6 +4530,14 @@ t("round cheat card, round events, and endScore phone controls", () => {
     ["coffeerush", { players: 4, opt: () => false, has: () => false, exp: new Set() }, [0]],
     ["fourtails", { players: 2, opt: id => id === "duel", has: () => false, exp: new Set() }, [0]],
     ["fourtails", { players: 4, opt: () => false, has: () => false, exp: new Set() }, [0]],
+    ["readysetbet", { players: 4, opt: () => false, has: () => false, exp: new Set() }, [1, 2, 4]],
+    ["readysetbet", { players: 5, opt: id => id === "rotate", has: () => false, exp: new Set() }, [1, 2, 3, 4]],
+    ["readysetbet", { players: 2, opt: id => id === "app", has: () => false, exp: new Set() }, [1, 4]],
+    ["thunderroad", { players: 2, opt: () => false, has: () => false, exp: new Set() }, [0]],
+    ["thunderroad", { players: 4, opt: () => false, has: () => false, exp: new Set() }, [0]],
+    ["zoollywood", { players: 2, opt: () => false, has: () => false, exp: new Set() }, [0]],
+    ["zoollywood", { players: 2, opt: id => id === "free", has: () => false, exp: new Set() }, [0]],
+    ["zoollywood", { players: 4, opt: () => false, has: () => false, exp: new Set() }, [0]],
   ]) {
     const gg = BH.game(gid);
     for (const r of rounds) {
@@ -4570,5 +4587,35 @@ t("fourtails: cards reference tab has 9 cards (8 in duel without coconut), valid
     assert.ok(sw.includes('"' + base + '"'), "tile not in sw.js: " + base);
     for (const tid of BH.termsIn(card.does)) assert.ok(BH.termOf("fourtails", tid), "unknown term " + tid + " in " + card.id);
     for (const m of String(card.does).matchAll(/\{([a-z0-9-]+)\|[^}]+\}/g)) assert.ok(G.inlineIcons && G.inlineIcons[m[1]], "unknown icon " + m[1]);
+  }
+});
+t("readysetbet, thunderroad, zoollywood: reference tabs, events, and cached tiles", () => {
+  const sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+  // Ready Set Bet: 6 tiles (4 when noprop + noexotic) + round events
+  const rsb = BH.game("readysetbet");
+  assert.strictEqual(rsb.cardsTab, "Ставки");
+  assert.strictEqual(BH.raceCards(rsb, { gameId: "readysetbet", players: ["a", "b", "c"], exp: [], opts: {} }).length, 6);
+  assert.strictEqual(BH.raceCards(rsb, { gameId: "readysetbet", players: ["a", "b", "c"], exp: [], opts: { noprop: true, noexotic: true } }).length, 4);
+  const rsbRot = { players: 4, opt: id => id === "rotate", has: () => false, exp: new Set() };
+  assert.strictEqual(BH.roundEventOf(rsb, rsbRot, 1, 4), null);
+  assert.ok(BH.roundEventOf(rsb, rsbRot, 2, 4).text.includes("*3 $*"));
+  assert.ok(BH.roundEventOf(rsb, rsbRot, 4, 4).text.includes("*9 $*"));
+  assert.ok(BH.roundEventOf(rsb, { players: 4, opt: () => false, has: () => false, exp: new Set() }, 4, 4).text.includes("Последний забег"));
+  // Thunder Road: 9 tiles
+  const tr = BH.game("thunderroad");
+  assert.strictEqual(tr.cardsTab, "Жетоны");
+  assert.strictEqual(tr.cards.length, 9);
+  // Zoollywood: 6 tiles
+  const zoo = BH.game("zoollywood");
+  assert.strictEqual(zoo.cardsTab, "Сцена");
+  assert.strictEqual(zoo.cards.length, 6);
+  for (const g of [rsb, tr, zoo]) {
+    for (const card of g.cards) {
+      const src = card.art.match(/src="([^"]+)"/);
+      assert.ok(src && fs.existsSync(path.join(__dirname, "../app", src[1])), `missing ${g.id} tile: ${card.id}`);
+      const base = path.basename(src[1], ".webp");
+      assert.ok(sw.includes('"' + base + '"'), `tile not in sw.js: ${g.id}/${base}`);
+      for (const tid of BH.termsIn(card.does)) assert.ok(BH.termOf(g.id, tid), `unknown term ${tid} in ${g.id}/${card.id}`);
+    }
   }
 });

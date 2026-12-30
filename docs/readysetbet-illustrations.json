@@ -1,0 +1,227 @@
+{
+  "game": "readysetbet",
+  "version": "0.110.0",
+  "style": "Vintage 1950s racetrack & emerald casino-felt tabletop style matching Ready Set Bet components; zero text.",
+  "scenes": [
+    {
+      "id": "board",
+      "file": "app/games/readysetbet-art/board.webp",
+      "width": 768,
+      "height": 512,
+      "source": "readysetbet_board_1798645733901.jpg",
+      "sourceSha256": "88c60611910de4a681f986051ee7386eae293051402250bea8c4abfb4993c2cd",
+      "sha256": "c08babb252e9e2d65ffebca42caf641dfa6b9780f21beab328b0b22de4596363",
+      "bytes": 77958,
+      "caption": "Поле ставок: сверху карты условных ставок и цветные ячейки, в середине таблицы «Показ», «Приз» и «Победа» с рядами лошадей, внизу экзотические ставки и VIP-карты."
+    },
+    {
+      "id": "track",
+      "file": "app/games/readysetbet-art/track.webp",
+      "width": 768,
+      "height": 512,
+      "source": "readysetbet_track_1798645731384.jpg",
+      "sourceSha256": "cef27f861ee9dc508c881dfe153b6d78d689c1afd7ebac2c6330f34c6bc73478",
+      "sha256": "0c5fbf006e7ee4f403ed0e2b5f991c3ac5a2fa9e34e29ed32ac093c3a96faa15",
+      "bytes": 62936,
+      "caption": "Поле забега: девять лошадей в зелёных стартовых барьерах, слева от барьеров бонусы, посередине красная линия, справа финиш в ячейке 15."
+    },
+    {
+      "id": "tokens",
+      "file": "app/games/readysetbet-art/tokens.webp",
+      "width": 768,
+      "height": 512,
+      "source": "readysetbet_tokens_1798645818649.jpg",
+      "sourceSha256": "f0f5265f50d546099a306d29b26fa6301b6b485f28dd8d539630e672ec74c9e6",
+      "sha256": "a875a60d6c21852ffbe9c70db1d124376e1367105ef293cd69bc42cc0d28f905",
+      "bytes": 65806,
+      "caption": "Пять жетонов ставок одного цвета: 2, 3, 3, 4 и 5. Если без дилера играют 7 или 8 человек, один жетон 3 уходит в коробку."
+    },
+    {
+      "id": "cards",
+      "file": "app/games/readysetbet-art/cards.webp",
+      "width": 768,
+      "height": 512,
+      "source": "readysetbet_cards_1798645903853.jpg",
+      "sourceSha256": "4f0b29c635deb26bbaf9c0d83ebc5e7f7350cbabc86a7b71008172c26a0c9bbd",
+      "sha256": "5a384da9d0ea917aa83e70877676bb799d3c804221fc23c94cd5a8cfda385c68",
+      "bytes": 65046,
+      "caption": "Пять открытых карт условных ставок над полем, карта экзотической ставки в ячейке «Первый забег» и колода VIP-карт лицом вниз."
+    },
+    {
+      "id": "supply",
+      "file": "app/games/readysetbet-art/supply.webp",
+      "width": 768,
+      "height": 512,
+      "source": "readysetbet_supply_1798645814016.jpg",
+      "sourceSha256": "43213fd16bacfcff355a1e1954e3f302ac434b8e813bcf76b5b3f5894e8aca26",
+      "sha256": "aaf14bfaa8d9df28351b335ce92e409225e1e46acc7fc52b706527618a9b5913",
+      "bytes": 90364,
+      "caption": "Запас рядом с полем: фишки по 1, 5, 25 и 100 долларов, чёрные и белые бонусные жетоны ставок и жетоны победы, приза и показа трёх видов (всего их 6)."
+    },
+    {
+      "id": "roll",
+      "file": "app/games/readysetbet-art/roll.webp",
+      "width": 768,
+      "height": 512,
+      "source": "readysetbet_roll_1798645896696.jpg",
+      "sourceSha256": "e988a94b9cd996b9fe8a0ad6fa2a3019af94165905fa620e5a7a87149eb80f26",
+      "sha256": "c61813b8b3d7c3b4828f3c8a4306cd0e7d1902825a48b11c20c26095f121a0e7",
+      "bytes": 67622,
+      "caption": "На кубиках выпало 6: дилер двигает лошадь 6 на одну ячейку вправо."
+    },
+    {
+      "id": "bonus",
+      "file": "app/games/readysetbet-art/bonus.webp",
+      "width": 768,
+      "height": 512,
+      "source": "readysetbet_bonus_1798645921304.jpg",
+      "sourceSha256": "c7711f1b44d048d34bf00b8cc8f77abbd6846e0c13a0de1b00f6330123f5b51c",
+      "sha256": "e35e2af6017ccaf7e9ffc46d1eb3981d9c37616886003b71d3cf15d47de2b5c8",
+      "bytes": 72292,
+      "caption": "Выпало 3, потом 2: лошадь 2/3 идёт на 1 ячейку и ещё на 3 по бонусу, всего на 4."
+    },
+    {
+      "id": "bet",
+      "file": "app/games/readysetbet-art/bet.webp",
+      "width": 768,
+      "height": 512,
+      "source": "readysetbet_bet_1798646091227.jpg",
+      "sourceSha256": "6bc5b093851f4c508d5917caa159bbb9dd4c0ab24aac0f64e7865430a81451b5",
+      "sha256": "a86b249dc8162e28f78f4ec327fd0218fab5495fc8ac69787ef560f9d587d759",
+      "bytes": 59324,
+      "caption": "Жетон ставки кладут в любую свободную ячейку. В занятую ячейку класть нельзя, и два жетона в одну ячейку тоже нельзя."
+    },
+    {
+      "id": "redline",
+      "file": "app/games/readysetbet-art/redline.webp",
+      "width": 768,
+      "height": 512,
+      "source": "readysetbet_redline_1798645988025.jpg",
+      "sourceSha256": "48e040694d22925e0779121a96aecfb25c4e161ffce3f7f8646f01f2dd4761c8",
+      "sha256": "e8ff58edb2defc5be1f0f23de3480bff450803724e216e409722c7058df80cc8",
+      "bytes": 82642,
+      "caption": "Три лошади пересекли красную линию: дилер кричит «Ставки закрыты!», и новые жетоны больше не кладут."
+    },
+    {
+      "id": "places",
+      "file": "app/games/readysetbet-art/places.webp",
+      "width": 768,
+      "height": 512,
+      "source": "readysetbet_places_1798646085441.jpg",
+      "sourceSha256": "8d4a9b089ef8cfe6732da5b315441f8d925e92099caefe4abd20c977cbffb5e9",
+      "sha256": "1078a602396fa96424459b6bf8156ff9ad063bd2d38ee1d0f1e53c4e0e62ca0c",
+      "bytes": 70510,
+      "caption": "Лошадь в ячейке 15 победила, следующие по ходу заняли 2-е и 3-е места. Жетоны победы, приза и показа ставят стрелкой к ячейкам этих лошадей."
+    },
+    {
+      "id": "tie",
+      "file": "app/games/readysetbet-art/tie.webp",
+      "width": 768,
+      "height": 512,
+      "source": "readysetbet_tie_1798646092072.jpg",
+      "sourceSha256": "cdc95cd512f0dc827560bbb5c3f83b8c76615f083fe49726569feab941c10a93",
+      "sha256": "e0cb6febf68b0d38cbdabfb0a86b9b857ec154e362134dfe94ae24202dee3890",
+      "bytes": 72054,
+      "caption": "Две лошади в одной ячейке делят 2-е место: ставки на их приз и показ играют, а ставки на показ лошади за ними — нет."
+    },
+    {
+      "id": "payout",
+      "file": "app/games/readysetbet-art/payout.webp",
+      "width": 768,
+      "height": 512,
+      "source": "readysetbet_payout_v4_1798653755062.jpg",
+      "sourceSha256": "3e7077915e8ed00ff6505787b3808bd6b22640c042fdfacc789869b68e0bf34d",
+      "sha256": "de89b0a2fe53e5141752467969970e9ff784f797fda91111247aa251aa4c361c",
+      "bytes": 71470,
+      "caption": "Жетон 5 в ячейке «9×» с кружком −2: если лошадь победила, игрок получает 45 долларов, если нет — отдаёт 2 доллара."
+    },
+    {
+      "id": "vip",
+      "file": "app/games/readysetbet-art/vip.webp",
+      "width": 768,
+      "height": 512,
+      "source": "readysetbet_vip_1798646282778.jpg",
+      "sourceSha256": "5ed8204f21a85196077530fdd5515ac69726a5176669bc4acdb634d86ac79da7",
+      "sha256": "a3063769828f8511e52eb63ef94eeb2627eea0235f425e7d7e04eca736f73510",
+      "bytes": 46294,
+      "caption": "Каждый получает две VIP-карты, одну оставляет лицом вверх перед собой, а вторую кладёт в сброс."
+    },
+    {
+      "id": "dealer",
+      "file": "app/games/readysetbet-art/dealer.webp",
+      "width": 768,
+      "height": 512,
+      "source": "readysetbet_dealer_1798646372671.jpg",
+      "sourceSha256": "b02388787506a20884027eaaf9f7f64b61f1b5ea0529518fc930dfb42c1f4db9",
+      "sha256": "51473a6798e09f21b881e00aeb37eaf41e90b5c7731d8de45d73c84ca9e6261c",
+      "bytes": 71014,
+      "caption": "Жетоны дилерских ставок лежат в левых верхних углах ячеек и не закрывают числа. Игроки могут ставить в эти же ячейки."
+    },
+    {
+      "id": "tile-places",
+      "file": "app/games/readysetbet-art/tile-places.webp",
+      "width": 480,
+      "height": 336,
+      "source": "readysetbet_places_1798646085441.jpg",
+      "sourceSha256": "8d4a9b089ef8cfe6732da5b315441f8d925e92099caefe4abd20c977cbffb5e9",
+      "sha256": "e6f22826cfc15f151fa6c078ec20c5644d69920f9e933897d8ad93af1a2fd34f",
+      "bytes": 29378,
+      "caption": "Победа, приз и показ."
+    },
+    {
+      "id": "tile-bonus",
+      "file": "app/games/readysetbet-art/tile-bonus.webp",
+      "width": 480,
+      "height": 336,
+      "source": "readysetbet_bonus_1798645921304.jpg",
+      "sourceSha256": "c7711f1b44d048d34bf00b8cc8f77abbd6846e0c13a0de1b00f6330123f5b51c",
+      "sha256": "d60c0810251eaa7cd15acca1bce36fa273e105fd1ef666517238389935797653",
+      "bytes": 31414,
+      "caption": "Бонусы лошадей."
+    },
+    {
+      "id": "tile-board",
+      "file": "app/games/readysetbet-art/tile-board.webp",
+      "width": 480,
+      "height": 336,
+      "source": "readysetbet_board_1798645733901.jpg",
+      "sourceSha256": "88c60611910de4a681f986051ee7386eae293051402250bea8c4abfb4993c2cd",
+      "sha256": "16100e9db770a79db0af5b90f05380f0d674995d86e343c0f1bf04c7cf1051a0",
+      "bytes": 35660,
+      "caption": "Цветные ячейки ставок."
+    },
+    {
+      "id": "tile-cards",
+      "file": "app/games/readysetbet-art/tile-cards.webp",
+      "width": 480,
+      "height": 336,
+      "source": "readysetbet_cards_1798645903853.jpg",
+      "sourceSha256": "4f0b29c635deb26bbaf9c0d83ebc5e7f7350cbabc86a7b71008172c26a0c9bbd",
+      "sha256": "f1685ee4d826e5f879f35e3d593a1bdc664380ce94b92c2b9b13feeb0ba96659",
+      "bytes": 25902,
+      "caption": "Карты условных ставок."
+    },
+    {
+      "id": "tile-exotic",
+      "file": "app/games/readysetbet-art/tile-exotic.webp",
+      "width": 480,
+      "height": 336,
+      "source": "readysetbet_cards_1798645903853.jpg",
+      "sourceSha256": "4f0b29c635deb26bbaf9c0d83ebc5e7f7350cbabc86a7b71008172c26a0c9bbd",
+      "sha256": "660e0b4f98c7e720858851b430f51da7d2297540d2ff81eaafd64ee469a65815",
+      "bytes": 30020,
+      "caption": "Карты экзотических ставок."
+    },
+    {
+      "id": "tile-tie",
+      "file": "app/games/readysetbet-art/tile-tie.webp",
+      "width": 480,
+      "height": 336,
+      "source": "readysetbet_tie_1798646092072.jpg",
+      "sourceSha256": "cdc95cd512f0dc827560bbb5c3f83b8c76615f083fe49726569feab941c10a93",
+      "sha256": "d33a1da68570cd32ff3a793db2d3279b080f266fc7d4efd32efccded727eca47",
+      "bytes": 29576,
+      "caption": "Ничья и выплаты."
+    }
+  ]
+}

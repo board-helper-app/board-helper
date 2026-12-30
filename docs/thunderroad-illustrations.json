@@ -1,0 +1,290 @@
+{
+  "game": "thunderroad",
+  "version": "0.110.0",
+  "style": "Gritty post-apocalyptic desert highway comic-book tabletop style matching Hobby World Thunder Road: Vendetta; zero text.",
+  "cover": {
+    "file": "app/games/covers/thunderroad.webp",
+    "width": 512,
+    "height": 512,
+    "sha256": "db83de72b031b9b915acbcc99a35478b415330e1547939e71ec0acdaf8bc0513",
+    "bytes": 93518,
+    "note": "Flat square crop of the official Russian Hobby World front art without white bottom strip or clipped right tagline."
+  },
+  "scenes": [
+    {
+      "id": "board",
+      "file": "app/games/thunderroad-art/board.webp",
+      "width": 768,
+      "height": 512,
+      "source": "thunderroad_board_1798646372167.jpg",
+      "sourceSha256": "12df266f391b32f68ee7accd0cd43b4ab0642ce6677d03e8b7e6fb2e41db5e7b",
+      "sha256": "d2dd8cd7c287081e0fab9d623e2436903f5755e4ee21c66fafaff5614157bc47",
+      "bytes": 104220,
+      "caption": "Игровое поле: задний, средний и передний фрагменты дороги. Машины ждут в стартовой области, рядом — стопка фрагментов и жетон финиша."
+    },
+    {
+      "id": "hazards",
+      "file": "app/games/thunderroad-art/hazards.webp",
+      "width": 768,
+      "height": 512,
+      "source": "thunderroad_hazards_1798646371536.jpg",
+      "sourceSha256": "800ec290be5074cd5a92fdf95c2d25133426963a3634d5d56f84af247c6b5135",
+      "sha256": "128af88bf0e3a5c20e493794927a5b5aff8411934d4a134fd69586bdcc23d8d0",
+      "bytes": 91076,
+      "caption": "Жетоны опасностей лицом вниз — по одному в каждую ячейку с красным двойным треугольником. На стартовом фрагменте — только где указано число игроков."
+    },
+    {
+      "id": "tokens",
+      "file": "app/games/thunderroad-art/tokens.webp",
+      "width": 768,
+      "height": 512,
+      "source": "thunderroad_tokens_1798646506144.jpg",
+      "sourceSha256": "b226c568d09b08da0bc369a73a490990edba998cb7953e3a58c557c10b497636",
+      "sha256": "8239aeb122d2871e7eebe25783d1f154e74c8d36b8afb15b7099651db7a30d2a",
+      "bytes": 100450,
+      "caption": "Жетоны повреждений стопкой лицом вниз и пять кубиков спецэффектов: дороги, трюков, стрельбы, столкновения и направления."
+    },
+    {
+      "id": "crew",
+      "file": "app/games/thunderroad-art/crew.webp",
+      "width": 768,
+      "height": 512,
+      "source": "thunderroad_crew_1798646470672.jpg",
+      "sourceSha256": "1c8752a862504a756e5ab9f1e4da14c74d70a65ab87b8983071f0e2ebd26cb44",
+      "sha256": "9490519f91fc8e8e795a7f1d835f6e68792c7481b8fbb6172b3e22eb10bd2ef8",
+      "bytes": 109290,
+      "caption": "Банда одного цвета: планшет команд, три приборные панели, три машины, вертолёт и четыре кубика перемещения."
+    },
+    {
+      "id": "first",
+      "file": "app/games/thunderroad-art/first.webp",
+      "width": 768,
+      "height": 512,
+      "source": "thunderroad_first_1798646586523.jpg",
+      "sourceSha256": "f554a9ce9e6f1c620f61abd2304b391ed5d8f667dd739aa01575f5bac11a5bed",
+      "sha256": "a86ac659cd53741260fcf701cedf1e0467b629ff1514b25fa71744e9dc47ba4f",
+      "bytes": 81260,
+      "caption": "У кого сумма на четырёх кубиках перемещения меньше всех, тот первый игрок. Он бросает кубик дороги."
+    },
+    {
+      "id": "dash",
+      "file": "app/games/thunderroad-art/dash.webp",
+      "width": 768,
+      "height": 512,
+      "source": "thunderroad_dash_1798646585392.jpg",
+      "sourceSha256": "3fa9e5659ee60a147413045301dabb45656f3eda47e4667621510932a299f9a9",
+      "sha256": "29851a145b83ea9269583381294caa5d248e4e49d2acb9bd1cec7cde7f5e335d",
+      "bytes": 48608,
+      "caption": "Приборная панель: размер машины, ячейка перемещения, ячейка наката с двумя точками, ячейка «Конец хода», под панелью — две ячейки повреждений."
+    },
+    {
+      "id": "commands",
+      "file": "app/games/thunderroad-art/commands.webp",
+      "width": 768,
+      "height": 512,
+      "source": "thunderroad_commands_1798646688152.jpg",
+      "sourceSha256": "5aed6ddbccad9ba4c33acc4798574af559ece16df8396200456e9a1cab44dfcd",
+      "sha256": "147dde59cae3926feb0b1f47c4a6b1a3d5b2d87dfa104359d4b18568c1b48007",
+      "bytes": 110988,
+      "caption": "Четыре команды планшета: Авиаудар — любое число, Нитро — 1–3, Дрифт — 3–5, Ремонт — 6."
+    },
+    {
+      "id": "arc",
+      "file": "app/games/thunderroad-art/arc.webp",
+      "width": 768,
+      "height": 512,
+      "source": "thunderroad_arc_v3_1798646779954.jpg",
+      "sourceSha256": "bd42a24246b3218a0ad6845a539b908b7a63f65c7a1220e99fb735dae38f8c06",
+      "sha256": "0611a952dac16042b0ce2b0e03ab2cb9dece05d5be9c4dc9fdd23b75d1cf3442",
+      "bytes": 80572,
+      "caption": "Передний сектор — три ячейки перед машиной: вперёд влево, вперёд, вперёд вправо. Кубик направления показывает одно из шести направлений."
+    },
+    {
+      "id": "terrain",
+      "file": "app/games/thunderroad-art/terrain.webp",
+      "width": 768,
+      "height": 512,
+      "source": "thunderroad_terrain_1798646692931.jpg",
+      "sourceSha256": "ca45678327ddd4e6af65fe66f5cb890d8c318a7802d045d651cada58083628a1",
+      "sha256": "20f268c8c7230b4017b88451ea89c1b2fb86c7b2b723c1005fc1ec17e7057ab8",
+      "bytes": 76640,
+      "caption": "Местность: дорога и бездорожье стоят 1 очко, грязь — 2, непроходимая ячейка уничтожает машину, ячейка опасности ждёт жетон."
+    },
+    {
+      "id": "hazardtypes",
+      "file": "app/games/thunderroad-art/hazardtypes.webp",
+      "width": 768,
+      "height": 512,
+      "source": "thunderroad_hazardtypes_1798646774140.jpg",
+      "sourceSha256": "8a7e3543309bb3e86568daa367f13b10127d206b3985085001bda88297b604d8",
+      "sha256": "059f1de824ea356398c5b5516cc1d3c7c14e1d930e0f6eed3ca9f6c3c7a81b2a",
+      "bytes": 107448,
+      "caption": "Жетоны опасностей: разбитая машина и мина сбрасываются, дорога, грязь и пятно масла остаются на поле."
+    },
+    {
+      "id": "slam",
+      "file": "app/games/thunderroad-art/slam.webp",
+      "width": 768,
+      "height": 512,
+      "source": "thunderroad_slam_final_1798646854088.jpg",
+      "sourceSha256": "8cf48ca1eb430d12709d5dbe03b60aebbe61126beccb1e29003687eac493cb5f",
+      "sha256": "dfa5df950249b5850e23910c9e402153b64a6bca65c93f9e7d68bdb734e276f3",
+      "bytes": 99072,
+      "caption": "Столкновение: въехавшая машина встаёт сверху. Кубик столкновения — какая сдвинется, кубик направления — куда, на 1 ячейку."
+    },
+    {
+      "id": "shoot",
+      "file": "app/games/thunderroad-art/shoot.webp",
+      "width": 768,
+      "height": 512,
+      "source": "thunderroad_shoot_1798646778846.jpg",
+      "sourceSha256": "b42fa96542d8643ed1183d1a8fa2020abb33889e67b1cde686dcb4ad99719217",
+      "sha256": "6a03968aa58b1dbc94fd34a5319d6ca74a052ac6844dcb077ce436f9f3303556",
+      "bytes": 100040,
+      "caption": "Кубик стрельбы: грань должна совпасть с размером цели. В малую попасть труднее всего, в большую — проще всего."
+    },
+    {
+      "id": "damage",
+      "file": "app/games/thunderroad-art/damage.webp",
+      "width": 768,
+      "height": 512,
+      "source": "thunderroad_damage_1798646974910.jpg",
+      "sourceSha256": "8d4c4c348bbdf001049a7da92c7585177601f54c2b7fa5eceb3eb6044b72c007",
+      "sha256": "a0b622a3810527ab9a0d5b1ac12833cd1126fec736cfd632622f8cdb98d1eb01",
+      "bytes": 76640,
+      "caption": "Жетоны повреждений: вмятина, рикошет, занос, ступор, прыжок. Второй жетон делает машину неисправной."
+    },
+    {
+      "id": "newtile",
+      "file": "app/games/thunderroad-art/newtile.webp",
+      "width": 768,
+      "height": 512,
+      "source": "thunderroad_newtile_v2_1798647293895.jpg",
+      "sourceSha256": "3c0e968b793a4712ec6571d16569c85eefcd29f6e42ba81d0961c3d6001cbcb8",
+      "sha256": "adfc11d6fe71321097343cdd8e9eefcada81c8963019a0046fdedef1f0e639df",
+      "bytes": 87478,
+      "caption": "Машина съехала с переднего края: задний фрагмент убирают вместе с машинами на нём, а впереди кладут новый."
+    },
+    {
+      "id": "finish",
+      "file": "app/games/thunderroad-art/finish.webp",
+      "width": 768,
+      "height": 512,
+      "source": "thunderroad_finish_1798646871645.jpg",
+      "sourceSha256": "a7aecb1f0cb563175b0ef4d05ec661fc6331ef0c0c8c7a5b428fbf2dc53cc62f",
+      "sha256": "cee1cecb10520cf7cd2cc9c2430e2970051aae2bc621b6edf7e32489d095056f",
+      "bytes": 105936,
+      "caption": "Финальный фрагмент с жетоном финиша у переднего края. Первая машина на жетоне финиша приносит победу."
+    },
+    {
+      "id": "chopper",
+      "file": "app/games/thunderroad-art/chopper.webp",
+      "width": 768,
+      "height": 512,
+      "source": "thunderroad_chopper_1798647110637.jpg",
+      "sourceSha256": "820e68a829910cd617c9a5ef5112e64c42b7479e103d432157635e74b5207957",
+      "sha256": "2a89b3e43dde240b5054ab4bb89c6a529fd58e45e353a83b80f419c720b61365",
+      "bytes": 108264,
+      "caption": "Авиаудар: вертолёт ставят в любую пустую ячейку и стреляют из него. Машина, закончившая ход в его ячейке, уничтожается."
+    },
+    {
+      "id": "tile-commands",
+      "file": "app/games/thunderroad-art/tile-commands.webp",
+      "width": 480,
+      "height": 336,
+      "source": "thunderroad_commands_1798646688152.jpg",
+      "sourceSha256": "5aed6ddbccad9ba4c33acc4798574af559ece16df8396200456e9a1cab44dfcd",
+      "sha256": "66a5ada85d99c28e9acca6fa0c3ff56f992fb7dc330bef27d4612b00f235c321",
+      "bytes": 45920,
+      "caption": "Команды планшета."
+    },
+    {
+      "id": "tile-shoot",
+      "file": "app/games/thunderroad-art/tile-shoot.webp",
+      "width": 480,
+      "height": 336,
+      "source": "thunderroad_shoot_1798646778846.jpg",
+      "sourceSha256": "b42fa96542d8643ed1183d1a8fa2020abb33889e67b1cde686dcb4ad99719217",
+      "sha256": "857c33ea7771e7f9bc645ee86560fce12dae2ce736a51262a3398eeb328206ef",
+      "bytes": 43848,
+      "caption": "Кубик стрельбы."
+    },
+    {
+      "id": "tile-first",
+      "file": "app/games/thunderroad-art/tile-first.webp",
+      "width": 480,
+      "height": 336,
+      "source": "thunderroad_first_1798646586523.jpg",
+      "sourceSha256": "f554a9ce9e6f1c620f61abd2304b391ed5d8f667dd739aa01575f5bac11a5bed",
+      "sha256": "6f88a3dc15437298cfc59fe60f3653d72f0501ead6673ead2b2a03b87850f3f9",
+      "bytes": 37210,
+      "caption": "Кубик дороги."
+    },
+    {
+      "id": "tile-terrain",
+      "file": "app/games/thunderroad-art/tile-terrain.webp",
+      "width": 480,
+      "height": 336,
+      "source": "thunderroad_terrain_1798646692931.jpg",
+      "sourceSha256": "ca45678327ddd4e6af65fe66f5cb890d8c318a7802d045d651cada58083628a1",
+      "sha256": "ddf59df7e45b0bc0620bdfc52c98ddc1c9b5254e1358623ab54f7159a67b3e3c",
+      "bytes": 33920,
+      "caption": "Местность дороги."
+    },
+    {
+      "id": "tile-hazards-drop",
+      "file": "app/games/thunderroad-art/tile-hazards-drop.webp",
+      "width": 480,
+      "height": 336,
+      "source": "thunderroad_hazardtypes_1798646774140.jpg",
+      "sourceSha256": "8a7e3543309bb3e86568daa367f13b10127d206b3985085001bda88297b604d8",
+      "sha256": "c1d7481e56fd44265b4afe3f0216b92b36ae842f0c33e77dcbd61a1b2832ab72",
+      "bytes": 39878,
+      "caption": "Разбитая машина и мина (сбрасываются)."
+    },
+    {
+      "id": "tile-hazards-stay",
+      "file": "app/games/thunderroad-art/tile-hazards-stay.webp",
+      "width": 480,
+      "height": 336,
+      "source": "thunderroad_hazardtypes_1798646774140.jpg",
+      "sourceSha256": "8a7e3543309bb3e86568daa367f13b10127d206b3985085001bda88297b604d8",
+      "sha256": "55bdd76879cbb0ac28164d9d8c77021b64a673af9101dc155c09d600d5603144",
+      "bytes": 43100,
+      "caption": "Дорога, грязь и пятно масла (остаются)."
+    },
+    {
+      "id": "tile-dmg-skid",
+      "file": "app/games/thunderroad-art/tile-dmg-skid.webp",
+      "width": 480,
+      "height": 336,
+      "source": "thunderroad_damage_1798646974910.jpg",
+      "sourceSha256": "8d4c4c348bbdf001049a7da92c7585177601f54c2b7fa5eceb3eb6044b72c007",
+      "sha256": "cb9c05850e8c70de991143af19357aa043724f662acf1f39d4fe8c81230916d6",
+      "bytes": 22428,
+      "caption": "Вмятина и занос."
+    },
+    {
+      "id": "tile-dmg-ricochet",
+      "file": "app/games/thunderroad-art/tile-dmg-ricochet.webp",
+      "width": 480,
+      "height": 336,
+      "source": "thunderroad_damage_1798646974910.jpg",
+      "sourceSha256": "8d4c4c348bbdf001049a7da92c7585177601f54c2b7fa5eceb3eb6044b72c007",
+      "sha256": "06c6cb47b62bff076fd4b82ba97354ff33d2e6b36b8e6e8a063e83609f4d9cff",
+      "bytes": 21540,
+      "caption": "Рикошет."
+    },
+    {
+      "id": "tile-dmg-stunt",
+      "file": "app/games/thunderroad-art/tile-dmg-stunt.webp",
+      "width": 480,
+      "height": 336,
+      "source": "thunderroad_damage_1798646974910.jpg",
+      "sourceSha256": "8d4c4c348bbdf001049a7da92c7585177601f54c2b7fa5eceb3eb6044b72c007",
+      "sha256": "8d6cffd712b58ba1ce2e02c35ef3d332f05cd2de38e2b3ac8dc095a67ef0e466",
+      "bytes": 25066,
+      "caption": "Ступор и прыжок."
+    }
+  ]
+}

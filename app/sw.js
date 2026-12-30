@@ -5,7 +5,7 @@
 // Code (scripts, styles, fonts) goes to the cache of the version; pictures go to one lasting cache,
 // and after an update only the pictures whose content changed are downloaded (art-sums.json,
 // made by scripts/art-sums.js when the site is published).
-const CACHE = "nastolki-v209";
+const CACHE = "nastolki-v210";
 const FONTS = ["onest-cyrillic-400", "onest-latin-400", "onest-cyrillic-500", "onest-latin-500", "onest-cyrillic-600", "onest-latin-600",
   "onest-cyrillic-700", "onest-latin-700", "unbounded-cyrillic-600", "unbounded-latin-600", "unbounded-cyrillic-700", "unbounded-latin-700"]
   .map(f => `fonts/${f}-normal.woff2`);
@@ -17,7 +17,7 @@ const JACKAL_ART = ["crews","shuffle","islands-remove","bank","explore","carry-c
 const BIGWALK_ART = ["shuffle","start","coins","dice","portal","gum","finish","mine","tile-good","tile-bad","tile-shop","tile-portal","tile-tadam","tile-colors","tile-gum","tile-safe","tile-mine","tile-bike","tile-luck","tile-spread","tile-tornado","tile-tribute","tile-fight","tile-nooo","tile-cross","deck-slots","tadam-original","abilities","cover"].map(name => `games/bigwalk-art/${name}.webp`);
 const CHEESE_ART = ["shuffle","pantry","discard-space","match","peek","take-discard","refill","third-trap","tile-h1","tile-h2","tile-h3","tile-h4","tile-h5","tile-h6","cover"].map(name => `games/cheese-art/${name}.webp`);
 const DRAGONS_ART = ["board","start","stacks","goals","flip","fly","fly-fwd","finish","end","end-stacks","score","tie","cover"].map(name => `games/dragons-art/${name}.webp`);
-const READYSETBET_ART = ["board","track","tokens","cards","supply","roll","bonus","bet","redline","places","tie","payout","vip","dealer","ic-token","ic-dice","ic-vip","ic-money"].map(name => `games/readysetbet-art/${name}.webp`);
+const READYSETBET_ART = ["board","track","tokens","cards","supply","roll","bonus","bet","redline","places","tie","payout","vip","dealer","tile-places","tile-bonus","tile-board","tile-cards","tile-exotic","tile-tie","ic-token","ic-dice","ic-vip","ic-money"].map(name => `games/readysetbet-art/${name}.webp`);
 const DIXIT_ART = ["setup","tell","give","table","vote","score","next","end","three"].map(name => `games/dixit-art/${name}.webp`);
 const KINGOF12_ART = ["set","cancel","value","die","compare","roundend","points","win","ic-crystal","ic-grey","ic-token"].map(name => `games/kingof12-art/${name}.webp`);
 const INDUSTRYDUEL_ART = ["setup","colors","deck","auction","results","path","here","effects","modern","production","alps","baltic","transc","victoria","newengland","ic-coal","ic-metal","ic-oil","ic-tech","ic-money","ic-modern"].map(name => `games/industryduel-art/${name}.webp`);
@@ -38,12 +38,12 @@ const MARRAKECH_ART = ["setup","turn","move","pay","place","cover","score","duo"
 const AZUL_ART = ["board","factories","bag","center","setup","take","pattern","floor","wall","points","bonus","grey"].map(name => `games/azul-art/${name}.webp`);
 const SLYWOLF_ART = ["code","sheep","wolves","track","bag","feel","chain","translator","notebook","circle","end"].map(name => `games/slywolf-art/${name}.webp`);
 const TTREUROPE_ART = ["setup","tickets","cards","route","points","double","ferry","tunnel","station","express","score"].map(name => `games/ttreurope-art/${name}.webp`);
-const ZOOLLYWOOD_ART = ["board","sets","scene","deck","landing","hatch","move","rival","wrap","obstacles","seagull","emperor","nest","storm","tent","team","win"].map(name => `games/zoollywood-art/${name}.webp`);
+const ZOOLLYWOOD_ART = ["board","sets","scene","deck","landing","hatch","move","rival","wrap","obstacles","seagull","emperor","nest","storm","tent","team","win","tile-seagull","tile-emperor","tile-obstacles","tile-nest","tile-storm","tile-tent"].map(name => `games/zoollywood-art/${name}.webp`);
 const SAGRADA_ART = ["frame","window","private","table","bag","reserve","draft","place","cells","golden","tools","roundend","score","solo"].map(name => `games/sagrada-art/${name}.webp`);
 const SIXES_ART = ["sheet","decks","levels","rounds","card","write","owls","larks","blitz","answers","bonus","vote","end"].map(name => `games/sixes-art/${name}.webp`);
 const DOODLEDASH_ART = ["stack","card","boards","tokens","center","center3","choose","draw","stop","guess","guess3","forbidden","score","next"].map(name => `games/doodledash-art/${name}.webp`);
 const CERBERUS_ART = ["board","difficulty","heroes","rage","hunt","captured","side","actioncard","cards","targets","boats","peek","finalboard","circles","places1","places2","effects","tile-start","tile-effects","tile-finish","tile-steps","tile-ledge","tile-ropeway","tile-lift","tile-bridge","tile-portal"].map(name => `games/cerberus-art/${name}.webp`);
-const THUNDERROAD_ART = ["board","hazards","tokens","crew","first","dash","commands","arc","terrain","hazardtypes","slam","shoot","damage","newtile","finish","chopper","ic-move"].map(name => `games/thunderroad-art/${name}.webp`);
+const THUNDERROAD_ART = ["board","hazards","tokens","crew","first","dash","commands","arc","terrain","hazardtypes","slam","shoot","damage","newtile","finish","chopper","tile-commands","tile-shoot","tile-first","tile-terrain","tile-hazards-drop","tile-hazards-stay","tile-dmg-skid","tile-dmg-ricochet","tile-dmg-stunt","ic-move"].map(name => `games/thunderroad-art/${name}.webp`);
 const TOYSHOP_ART = ["start","setup","register","deck","types","place","noplace","shop","coins","nocoins","counter","next","collection","majority","tie","final"].map(name => `games/toyshop-art/${name}.webp`);
 const CATINBOX_ART = ["deck","board","research","observe","hypothesis","hypothesis3","declare","red","offcolor","trick","paradox","bonus","first","two"].map(name => `games/catinbox-art/${name}.webp`);
 const SHELL = [...SQUARE_COVERS, ...DIXIT_ART, ...KINGOF12_ART, ...INDUSTRYDUEL_ART, ...FOURTAILS_ART, ...TIWANAKU_ART, ...READYSETBET_ART, ...TACO_ART, ...FASTRACK_ART, ...IKI_ART, ...SPLENDORDUEL_ART, ...CATINBOX_ART, ...TOYSHOP_ART, ...OUTFOXED_ART, ...THUNDERROAD_ART, ...CERBERUS_ART, ...DOODLEDASH_ART, ...KOROVA_ART, ...SIXES_ART, ...SAGRADA_ART, ...ZOOLLYWOOD_ART, ...TTREUROPE_ART, ...SLYWOLF_ART, ...CARCASSONNE_ART, ...COFFEERUSH_ART, ...MARRAKECH_ART, ...AZUL_ART, ...HOTSTREAK_ART, ...QUORIDOR_ART, ...DRAGONS_ART, ...CHEESE_ART, ...BIGWALK_ART, ...JACKAL_ART, ...THEGANG_ART, ...TOYBATTLE_ART, ...RIBBIT_ART, ...DOBBLE_ART, "./", "index.html", "styles.css", "manifest.webmanifest", "fonts/fonts.css", ...FONTS,
