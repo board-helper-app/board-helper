@@ -4408,6 +4408,16 @@ t("setup checklist mode: familiar games open as a list; brief and qty fit every 
     { gameId: "kingof12", players: ["a", "b", "c"], exp: [], opts: { collector: true }, setupDone: {} },
     { gameId: "kingof12", players: ["a", "b", "c", "d"], exp: [], opts: { faun: true }, setupDone: {} },
     { gameId: "kingof12", players: ["a", "b", "c", "d"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "quoridor", players: ["a", "b"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "quoridor", players: ["a", "b", "c", "d"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "coffeerush", players: ["a", "b"], exp: [], opts: {}, first: "a", setupDone: {} },
+    { gameId: "coffeerush", players: ["a", "b", "c"], exp: [], opts: {}, first: "a", setupDone: {} },
+    { gameId: "coffeerush", players: ["a", "b", "c", "d"], exp: [], opts: { easy: true }, first: "a", setupDone: {} },
+    { gameId: "fourtails", players: ["a", "b"], exp: [], opts: { duel: true }, setupDone: {} },
+    { gameId: "fourtails", players: ["a", "b"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "fourtails", players: ["a", "b"], exp: [], opts: { one: true }, setupDone: {} },
+    { gameId: "fourtails", players: ["a", "b", "c", "d"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "fourtails", players: ["a", "b", "c", "d", "e"], exp: [], opts: {}, setupDone: {} },
   ];
   for (const s of checks) {
     const g = BH.game(s.gameId), steps = BH.setupSteps(s);
@@ -4504,6 +4514,12 @@ t("round cheat card, round events, and endScore phone controls", () => {
     ["kingof12", { players: 3, opt: id => id === "collector", has: () => false, exp: new Set() }, [0]],
     ["kingof12", { players: 4, opt: id => id === "faun", has: () => false, exp: new Set() }, [0]],
     ["kingof12", { players: 4, opt: () => false, has: () => false, exp: new Set() }, [0]],
+    ["quoridor", { players: 2, opt: () => false, has: () => false, exp: new Set() }, [0]],
+    ["quoridor", { players: 4, opt: () => false, has: () => false, exp: new Set() }, [0]],
+    ["coffeerush", { players: 2, opt: () => false, has: () => false, exp: new Set() }, [0]],
+    ["coffeerush", { players: 4, opt: () => false, has: () => false, exp: new Set() }, [0]],
+    ["fourtails", { players: 2, opt: id => id === "duel", has: () => false, exp: new Set() }, [0]],
+    ["fourtails", { players: 4, opt: () => false, has: () => false, exp: new Set() }, [0]],
   ]) {
     const gg = BH.game(gid);
     for (const r of rounds) {
@@ -4520,5 +4536,38 @@ t("round cheat card, round events, and endScore phone controls", () => {
   }
   assert.strictEqual(BH.stagesOf(BH.game("tiwanaku"), { players: 3, opt: () => false, has: () => false, exp: new Set() }, 0, 0)[0].or.length, 2);
   assert.strictEqual(BH.stagesOf(BH.game("tiwanaku"), { players: 1, opt: () => false, has: () => false, exp: new Set() }, 0, 0)[0].or.length, 2);
+  assert.strictEqual(BH.stagesOf(BH.game("quoridor"), { players: 2, opt: () => false, has: () => false, exp: new Set() }, 0, 0)[0].or.length, 2);
   assert.strictEqual(BH.endControlOf(BH.game("ttreurope").endScore.extra.find(x => x.id === "stations"), 400), "buttons");
+});
+t("coffeerush: upgrades reference tab has 6 tiles, valid terms, and cached art", () => {
+  const G = BH.game("coffeerush");
+  const sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+  assert.strictEqual(G.cardsTab, "Улучшения");
+  assert.strictEqual(G.cards.length, 6);
+  assert.deepStrictEqual([...G.cards.map(c => c.id)], ["pawns", "diag", "corners", "toppings", "hurry", "seasonal"]);
+  for (const card of G.cards) {
+    const src = card.art.match(/src="([^"]+)"/);
+    assert.ok(src && fs.existsSync(path.join(__dirname, "../app", src[1])), "missing coffeerush tile: " + card.id);
+    const base = path.basename(src[1], ".webp");
+    assert.ok(sw.includes('"' + base + '"'), "tile not in sw.js: " + base);
+    for (const tid of BH.termsIn(card.does)) assert.ok(BH.termOf("coffeerush", tid), "unknown term " + tid + " in " + card.id);
+  }
+});
+t("fourtails: cards reference tab has 9 cards (8 in duel without coconut), valid terms/icons, and cached art", () => {
+  const G = BH.game("fourtails");
+  const sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+  assert.strictEqual(G.cardsTab, "Карты");
+  const baseCards = BH.raceCards(G, { gameId: "fourtails", players: ["a", "b", "c", "d"], exp: [], opts: {} });
+  const duelCards = BH.raceCards(G, { gameId: "fourtails", players: ["a", "b"], exp: [], opts: { duel: true } });
+  assert.strictEqual(baseCards.length, 9);
+  assert.strictEqual(duelCards.length, 8);
+  assert.ok(baseCards.some(c => c.id === "coconut") && !duelCards.some(c => c.id === "coconut"), "coconut only with base box");
+  for (const card of G.cards) {
+    const src = card.art.match(/src="([^"]+)"/);
+    assert.ok(src && fs.existsSync(path.join(__dirname, "../app", src[1])), "missing fourtails tile: " + card.id);
+    const base = path.basename(src[1], ".webp");
+    assert.ok(sw.includes('"' + base + '"'), "tile not in sw.js: " + base);
+    for (const tid of BH.termsIn(card.does)) assert.ok(BH.termOf("fourtails", tid), "unknown term " + tid + " in " + card.id);
+    for (const m of String(card.does).matchAll(/\{([a-z0-9-]+)\|[^}]+\}/g)) assert.ok(G.inlineIcons && G.inlineIcons[m[1]], "unknown icon " + m[1]);
+  }
 });

@@ -1,0 +1,246 @@
+{
+  "game": "fourtails",
+  "version": "0.109.0",
+  "style": "Vibrant cartoon-jungle tabletop style on warm wood matching WellDone Four Tails art; zero text.",
+  "cover": {
+    "file": "app/games/covers/fourtails.webp",
+    "width": 512,
+    "height": 512,
+    "sha256": "e44b8318cfc81f0eb7ad1a78a1c98585d86864e3a35401ade609057d9df049db",
+    "bytes": 68938,
+    "note": "Flat base rulebook cover cropped cleanly to remove white bottom-right margin strip."
+  },
+  "scenes": [
+    {
+      "id": "egg",
+      "file": "app/games/fourtails-art/egg.webp",
+      "width": 768,
+      "height": 512,
+      "source": "fourtails_egg_1798635022957.jpg",
+      "sourceSha256": "b0bb503059037abee5058ba638af1a43d4c4bd93121f8efe23798f8df215ec9b",
+      "sha256": "5b5604a2158e98c9223421f66676d5e4db60cbacec10d5babcfeda8ac9d8d42c",
+      "bytes": 45240,
+      "caption": "Карта с яйцом в центре стола: четыре хвоста разного цвета смотрят в четыре стороны, каждый на своего игрока."
+    },
+    {
+      "id": "egg2",
+      "file": "app/games/fourtails-art/egg2.webp",
+      "width": 768,
+      "height": 512,
+      "source": "fourtails_egg2_v2_1798635091913.jpg",
+      "sourceSha256": "61653c4161f425256577fd19b6c2e28a4d2a084a7e43d099511917fb3590fd8d",
+      "sha256": "147d38083a0753832157181b217da1507d18a39719550edb79929fd8a328fd06",
+      "bytes": 66136,
+      "caption": "Вдвоём с базовой коробкой каждый растит двух питонов: хвост, который смотрит на него, и хвост слева от него."
+    },
+    {
+      "id": "duel",
+      "file": "app/games/fourtails-art/duel.webp",
+      "width": 768,
+      "height": 512,
+      "source": "fourtails_duel_1798635095485.jpg",
+      "sourceSha256": "5c8f4b4ba7d0e57edd5ee6897d9850f7fc346848f78aae1041006683d4982263",
+      "sha256": "1570cf4f602711673ef8fbffb198ee2d660cd94e0947371abeff3098b690e89d",
+      "bytes": 73534,
+      "caption": "Яйцо «Гремучей пары»: два хвоста, розовый и жёлто-чёрный, смотрят в противоположные стороны, на двух игроков."
+    },
+    {
+      "id": "turn",
+      "file": "app/games/fourtails-art/turn.webp",
+      "width": 768,
+      "height": 512,
+      "source": "fourtails_turn_1798635176600.jpg",
+      "sourceSha256": "e270387775aed44e81b6424bcd0b9e21c1a5dc41334ccc5f94e218dd8a82e168",
+      "sha256": "9ebc12717be7c3dcd9554880b4edff717cbab8e91791b9f1d8c617681f8317f1",
+      "bytes": 61154,
+      "caption": "Карта ложится к концу хвоста того же цвета: прямая продолжает хвост, угловая поворачивает его."
+    },
+    {
+      "id": "cards",
+      "file": "app/games/fourtails-art/cards.webp",
+      "width": 768,
+      "height": 512,
+      "source": "fourtails_cards_1798635202579.jpg",
+      "sourceSha256": "6c68224f1902ff8171197a4fc1e5a5300a802c110d6f401caca99d6542237ebb",
+      "sha256": "2dc87f4774bae389a786d1334035ee6e8115e1c912c1c9c39988e1e97ec6aa6e",
+      "bytes": 85556,
+      "caption": "Очки карт питона: прямая и угловая +1, кролик +3, бинт +2, голова +10, колючки −3, узел −2."
+    },
+    {
+      "id": "friend",
+      "file": "app/games/fourtails-art/friend.webp",
+      "width": 768,
+      "height": 512,
+      "source": "fourtails_friend_1798635214356.jpg",
+      "sourceSha256": "ff5d048f15aadb06f60bea057160bb1a208d249192452eaa20bbebb1f3bbcd1d",
+      "sha256": "91e07ac0ebca3f81f2b96e1b7d5a4cc4ea4ebc991cc9798e301dc71e679ad442",
+      "bytes": 70220,
+      "caption": "Друг лежит рядом с питонами. Каждая сторона, которой касается питон, даёт ему +2: два питона касаются друга и получают по 2 очка."
+    },
+    {
+      "id": "hedgehog",
+      "file": "app/games/fourtails-art/hedgehog.webp",
+      "width": 768,
+      "height": 512,
+      "source": "fourtails_hedgehog_1798635297190.jpg",
+      "sourceSha256": "4778588d371c3a7e49a5967c035b921ffe8d503d4572c375c0dca0ca20ff7291",
+      "sha256": "7c0de5d2e842e8f3c552ba0f40409f79803973cd711655e219e0e7cf54bdc72c",
+      "bytes": 74340,
+      "caption": "Ёж: каждая сторона, которой касается питон, отнимает 2 очка. Через бинт ёж не колет, эта сторона не считается."
+    },
+    {
+      "id": "traveler",
+      "file": "app/games/fourtails-art/traveler.webp",
+      "width": 768,
+      "height": 512,
+      "source": "fourtails_traveler_1798635290846.jpg",
+      "sourceSha256": "da4f767cdeecea51012f9f9d0deca3768d7ca326829d0b3a838786445d5a5e01",
+      "sha256": "5238a8ad4fd6235891a9aa10b406ab8912536576048b94b2151f19c642587968",
+      "bytes": 88232,
+      "caption": "Кролик-путешественник: у сторон +1, +2 и +3, а у стороны с морковкой очков нет."
+    },
+    {
+      "id": "bandage",
+      "file": "app/games/fourtails-art/bandage.webp",
+      "width": 768,
+      "height": 512,
+      "source": "fourtails_bandage_1798635290451.jpg",
+      "sourceSha256": "d56719845ec8412686032822dc487b13a048562d6737b2121ff3eeb85423648a",
+      "sha256": "7bf676432c498d51fc54b4e1868826cd26fbdc8cd95a01139d99d2cb939fd5bb",
+      "bytes": 64496,
+      "caption": "Бинт ложится вместо карты той же формы. Заменённые колючки, узел, кролик и угловая уходят в сброс."
+    },
+    {
+      "id": "deadend",
+      "file": "app/games/fourtails-art/deadend.webp",
+      "width": 768,
+      "height": 512,
+      "source": "fourtails_deadend_1798635978323.jpg",
+      "sourceSha256": "34ec645b7315980dd12e330845e75f971012fe47d20cb7c4c3faf0bc5fc5cbc6",
+      "sha256": "bcc7976523a166514e11799cdf75e0fa21fe5198e507aa99fc935abbfc57b2b9",
+      "bytes": 69624,
+      "caption": "Хвост упёрся в тупик. Последнюю карту меняют на угловой бинт, и хвост поворачивает в свободную сторону."
+    },
+    {
+      "id": "cross",
+      "file": "app/games/fourtails-art/cross.webp",
+      "width": 768,
+      "height": 512,
+      "source": "fourtails_cross_jpg_1798635987424.jpg",
+      "sourceSha256": "6d7afc4ff2ca81df830c7d83924bf87388308ba9a6ffc9040cb924430278db1d",
+      "sha256": "1d24cda8fe5e5a4214b731b0c50f7a5263a24c404c9ac316e32cb0a029137195",
+      "bytes": 54260,
+      "caption": "Бинт-перекрёсток лежит вместо прямой карты: один питон проходит через него вдоль, другой поперёк."
+    },
+    {
+      "id": "head",
+      "file": "app/games/fourtails-art/head.webp",
+      "width": 768,
+      "height": 512,
+      "source": "fourtails_head_v3_1798636168476.jpg",
+      "sourceSha256": "954f165d7aba79c673266f0219f64b25990934269d322ad7e47333b5f2431b30",
+      "sha256": "4316db29f640a75ae01000a92674ef3355684067686bdf8a3d13c660cb4774b2",
+      "bytes": 70216,
+      "caption": "Голова на конце хвоста, шляпа над головой, у щёк москиты или светлячки."
+    },
+    {
+      "id": "coconut",
+      "file": "app/games/fourtails-art/coconut.webp",
+      "width": 768,
+      "height": 512,
+      "source": "fourtails_coconut_v2_1798636347305.jpg",
+      "sourceSha256": "aaad4d7dffea13789b750bcb42bd951f0973e28c7c7d4d7dfbd6941491014aeb",
+      "sha256": "05356ded74787607938d0594cbd7fc89078ea002adfce6b0cfdfcf3154c1c518",
+      "bytes": 78514,
+      "caption": "Кокос накрывает ежа, ёж уходит в сброс. Хвост проходит под кокосом и выходит в любую из трёх других сторон."
+    },
+    {
+      "id": "tile-cards",
+      "file": "app/games/fourtails-art/tile-cards.webp",
+      "width": 480,
+      "height": 336,
+      "source": "fourtails_cards_1798635202579.jpg",
+      "sourceSha256": "6c68224f1902ff8171197a4fc1e5a5300a802c110d6f401caca99d6542237ebb",
+      "sha256": "53546e27d7d6e9f3716ec27330715e374335a1d14676da1e2f9ae68533cc7fbe",
+      "bytes": 40152,
+      "caption": "Очки карт питона: прямая/угловая, кролик, колючки, узел."
+    },
+    {
+      "id": "tile-bandage",
+      "file": "app/games/fourtails-art/tile-bandage.webp",
+      "width": 480,
+      "height": 336,
+      "source": "fourtails_bandage_1798635290451.jpg",
+      "sourceSha256": "d56719845ec8412686032822dc487b13a048562d6737b2121ff3eeb85423648a",
+      "sha256": "24a417746e963e1ceab0a44fc12599ca86af0b58801f9ef4e847df7d310bf159",
+      "bytes": 30468,
+      "caption": "Бинт (+2): лечение и замена карты той же формы."
+    },
+    {
+      "id": "tile-cross",
+      "file": "app/games/fourtails-art/tile-cross.webp",
+      "width": 480,
+      "height": 336,
+      "source": "fourtails_cross_jpg_1798635987424.jpg",
+      "sourceSha256": "6d7afc4ff2ca81df830c7d83924bf87388308ba9a6ffc9040cb924430278db1d",
+      "sha256": "7087279661a5c94f2c8f79861df5bba2eba78717a1d1481e962707e1c787a9fc",
+      "bytes": 25798,
+      "caption": "Бинт-перекрёсток (+2 за направление): проход под хвостом."
+    },
+    {
+      "id": "tile-friend",
+      "file": "app/games/fourtails-art/tile-friend.webp",
+      "width": 480,
+      "height": 336,
+      "source": "fourtails_friend_1798635214356.jpg",
+      "sourceSha256": "ff5d048f15aadb06f60bea057160bb1a208d249192452eaa20bbebb1f3bbcd1d",
+      "sha256": "8d9ea94a8e49f443500cb9135492b65c7d147065e56929433487a306914de6eb",
+      "bytes": 29816,
+      "caption": "Друг (+2 за сторону касания)."
+    },
+    {
+      "id": "tile-hedgehog",
+      "file": "app/games/fourtails-art/tile-hedgehog.webp",
+      "width": 480,
+      "height": 336,
+      "source": "fourtails_hedgehog_1798635297190.jpg",
+      "sourceSha256": "4778588d371c3a7e49a5967c035b921ffe8d503d4572c375c0dca0ca20ff7291",
+      "sha256": "3bb4eb9bc17241f4f169299e548f9fd5f3c0e1f9fb90dcd5b7adab10a8dd5295",
+      "bytes": 33558,
+      "caption": "Ёж (−2 за сторону, через бинт не колет)."
+    },
+    {
+      "id": "tile-traveler",
+      "file": "app/games/fourtails-art/tile-traveler.webp",
+      "width": 480,
+      "height": 336,
+      "source": "fourtails_traveler_1798635290846.jpg",
+      "sourceSha256": "da4f767cdeecea51012f9f9d0deca3768d7ca326829d0b3a838786445d5a5e01",
+      "sha256": "a4fbd14ec072588cef8f149c00fedad2c8426fdb205bd5fad3c3f9dae5973620",
+      "bytes": 41166,
+      "caption": "Кролик-путешественник (+1/+2/+3, морковка 0)."
+    },
+    {
+      "id": "tile-head",
+      "file": "app/games/fourtails-art/tile-head.webp",
+      "width": 480,
+      "height": 336,
+      "source": "fourtails_head_v3_1798636168476.jpg",
+      "sourceSha256": "954f165d7aba79c673266f0219f64b25990934269d322ad7e47333b5f2431b30",
+      "sha256": "4768619fda5905f3d2761a1c6e45d3ebaaf7c0037b587377ad807db82af8f959",
+      "bytes": 30098,
+      "caption": "Голова (+10), шляпа, москиты и светлячки у щёк."
+    },
+    {
+      "id": "tile-coconut",
+      "file": "app/games/fourtails-art/tile-coconut.webp",
+      "width": 480,
+      "height": 336,
+      "source": "fourtails_coconut_v2_1798636347305.jpg",
+      "sourceSha256": "aaad4d7dffea13789b750bcb42bd951f0973e28c7c7d4d7dfbd6941491014aeb",
+      "sha256": "102342b506be60ce3a5cd83b432df155d5d840a36cb470162b0bb2fc1421b404",
+      "bytes": 39398,
+      "caption": "Кокос (0 очков, накрывает карту, 3 выхода)."
+    }
+  ]
+}

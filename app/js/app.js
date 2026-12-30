@@ -1272,7 +1272,7 @@
   function viewPlayEnd(s, g) {
     if (g.rounds.turns) return viewPlayEndTurns(s, g);
     const last = g.rounds.count || 8, r = s.rounds.length, over = r >= last, cur = Math.min(r + 1, last), ctx = BH.ctxOf(s);
-    const W = BH.roundW(g), E = BH.endW(g);
+    const W = BH.roundW(g), E = BH.endW(g), cardsHtml = cardsPanel(s, g);
     // a game whose first player changes each round (Саграда: the bag passes to the left) shows that player, like a game
     // scored in rounds; the others show who is at the table
     const leader = g.rounds.leaderLabel && g.rounds.leader !== false && !over && s.players.length > 1 ? BH.player(BH.leaderAt(s, r)) : null;
@@ -1284,7 +1284,11 @@
       ${over ? "" : roundEventHTML(g, ctx, cur, last)}
       ${over ? `<section class="note good end-ready">${I.check}<span>${esc(E.allPlayed(last))}. ${esc(E.ready)}</span></section>`
         : `<section class="panel st-panel"><div class="sec-h"><h2>${esc(W.one)} ${cur}${st.length > 1 ? "" : ": что делать"}</h2>${roundModeBar(s, st)}</div>${stagesHTML(s, g, ctx, cur, last, { after: afterOf(g, ctx, cur, last) })}</section>`}`;
-    return playShell(s, g, [{ id: "round", label: W.one, html: round }, rulesTab(s, g)], `<div class="game-bar">
+    return playShell(s, g, [
+      { id: "round", label: W.one, html: round },
+      cardsHtml && { id: "cards", label: g.cardsTab || "Карты", html: cardsHtml },
+      rulesTab(s, g),
+    ], `<div class="game-bar">
         ${askBtn()}
         ${over ? `<button class="btn primary big" data-act="end-open">${I.check}<span class="ell">${esc(E.title)}</span></button>`
           : `<button class="btn primary big" data-act="round-done">${I.check}<span class="ell">${esc(E.button ? E.button(cur) : `${W.one} ${cur} ${E.played}`)}</span></button>`}
@@ -1295,7 +1299,7 @@
   // a game scored at the end, turn after turn (rounds.turns, Ticket to Ride: Европа): who starts, the turn, when the game
   // ends (endScore.end), and the score pad at the bottom
   function viewPlayEndTurns(s, g) {
-    const ctx = BH.ctxOf(s), E = BH.endW(g), first = BH.player(s.first);
+    const ctx = BH.ctxOf(s), E = BH.endW(g), first = BH.player(s.first), cardsHtml = cardsPanel(s, g);
     const endLines = typeof g.endScore.end === "function" ? g.endScore.end(ctx) : g.endScore.end || [];
     const st = BH.stagesOf(g, ctx, 0, 0), isCard = st.length > 1 && roundViewOf(s) === "card";
     const headTitle = st.length > 1 ? (g.rounds.tab || g.rounds.title || "Ход") : (g.rounds.title || "Как идёт ход");
@@ -1303,7 +1307,11 @@
       ${roundEventHTML(g, ctx, 0, 0)}
       <section class="panel st-panel"><div class="sec-h"><h2>${esc(headTitle)}</h2>${roundModeBar(s, st)}</div>${stagesHTML(s, g, ctx, 0, 0, { art: (typeof g.rounds.art === "function" ? g.rounds.art(ctx) : g.rounds.art) || "", cycle: /раунд/i.test(g.rounds.title || "") ? "К началу раунда" : "К началу хода", end: isCard ? endLines : [] })}</section>
       ${!isCard && endLines.length ? `<section class="panel"><div class="sec-h"><h2>Конец игры</h2></div>${stepsHTML(endLines, g.id)}</section>` : ""}`;
-    return playShell(s, g, [{ id: "turn", label: g.rounds.tab || "Ход", html: turn }, rulesTab(s, g)], `<div class="game-bar">
+    return playShell(s, g, [
+      { id: "turn", label: g.rounds.tab || "Ход", html: turn },
+      cardsHtml && { id: "cards", label: g.cardsTab || "Карты", html: cardsHtml },
+      rulesTab(s, g),
+    ], `<div class="game-bar">
         ${askBtn()}
         <button class="btn primary big" data-act="end-open">${I.check}<span class="ell">${esc(E.title)}</span></button>
       </div>`);
@@ -4145,7 +4153,7 @@
   }
 
   /* ---------- start ---------- */
-  BH.version = "0.108.0";
+  BH.version = "0.109.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();
