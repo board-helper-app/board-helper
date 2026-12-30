@@ -2629,10 +2629,10 @@
         <span class="sc-num-r">${ptsTag(x)}<input class="end-check" type="checkbox" data-act="end-in" data-p="${id}" data-k="${x.id}" ${d[x.id] ? "checked" : ""} aria-label="${esc(p.name + ": " + x.label)}"></span>
       </label>`;
       // a list of cards (Ticket to Ride: the tickets): what is added, a tap takes it away; below — the values to add
-      const picks = x => { const got = BH.endPicked(x, d);
+      const picks = x => { const got = BH.endPicked(x, d), sign = x.minus ? "−" : "+";
         return `<div class="sc-item end-picks"><div class="sc-ih"><span class="end-l"><b>${esc(x.label)}</b>${x.hint ? `<small>${esc(x.hint)}</small>` : ""}</span><span class="sc-num-r">${ptsTag(Object.assign({}, x, { points: true }))}<span class="small muted">${got.length} ${BH.plural(got.length, ...(x.unit || ["карта", "карты", "карт"]))}</span></span></div>
-          <div class="chips end-picked">${got.length ? got.map((v, k) => `<button type="button" class="chip on" data-act="end-pick-del" data-p="${id}" data-k="${x.id}" data-i="${k}" aria-label="${esc(p.name + ": убрать " + v)}">${v}<span aria-hidden="true">×</span></button>`).join("") : `<span class="small muted">${esc(x.none || "пока ничего")}</span>`}</div>
-          <div class="chips end-pick-values">${x.picks.map(v => `<button type="button" class="chip" data-act="end-pick-add" data-p="${id}" data-k="${x.id}" data-v="${v}" aria-label="${esc(p.name + ": " + x.label + " " + v)}">+${v}</button>`).join("")}</div></div>`; };
+          <div class="chips end-picked">${got.length ? got.map((v, k) => `<button type="button" class="chip on" data-act="end-pick-del" data-p="${id}" data-k="${x.id}" data-i="${k}" aria-label="${esc(p.name + ": убрать " + (x.minus ? "−" : "") + v)}">${x.minus ? "−" : ""}${v}<span aria-hidden="true">×</span></button>`).join("") : `<span class="small muted">${esc(x.none || "пока ничего")}</span>`}</div>
+          <div class="chips end-pick-values">${x.picks.map(v => `<button type="button" class="chip" data-act="end-pick-add" data-p="${id}" data-k="${x.id}" data-v="${v}" aria-label="${esc(p.name + ": " + x.label + " " + sign + v)}">${sign}${v}</button>`).join("")}</div></div>`; };
       const rows = Array.from({ length: e.rows }, (_, j) => e.rows - j).map(k => row(e.rowLabel(k), e.rowHint ? e.rowHint(k) : "", "c" + (k - 1), d.cards[k - 1], { max: e.max })).join("")
         + extra.map(x => { const hint = typeof x.hint === "function" ? x.hint(ctx) : x.hint; return x.check ? tick(Object.assign({}, x, { hint })) : x.picks ? picks(Object.assign({}, x, { hint })) : row(x.label, hint, x.id, d[x.id], x); }).join("")
         + (e.tie ? `<div class="end-tie-row">${row(e.tie.label, e.tie.hint, "tie", d.tie, e.tie)}</div>` : "");
@@ -4153,7 +4153,7 @@
   }
 
   /* ---------- start ---------- */
-  BH.version = "0.109.1";
+  BH.version = "0.109.2";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

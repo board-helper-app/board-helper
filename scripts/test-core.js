@@ -3924,14 +3924,15 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     // 10 + 6 + 6 + 4 + 4 + 4 + 10 + 6 − 3 − 4 − 2 − 2 = 39
     assert.strictEqual(BH.endTotal(G, sh, ctx(4), { a: sh }), 39);
     assert.strictEqual(BH.endTotal(G, Object.assign({}, sh, { badhat: [5] }), ctx(4), {}), 34);
-    // the duel: hats +5, mosquitoes 5/6, fireflies 5/6, no minus hats
-    assert.deepStrictEqual([...row(2, "hat", DUEL).picks], [5]); assert.deepStrictEqual([...row(2, "mosquitoes", DUEL).picks], [5, 6]);
+    // the duel: hats +7/+8 (user's retail box), mosquitoes −5/−6, fireflies +5/+6, no minus hats; 5–6p combines all hats 3..8
+    assert.deepStrictEqual([...row(2, "hat", DUEL).picks], [7, 8]); assert.deepStrictEqual([...row(2, "mosquitoes", DUEL).picks], [5, 6]);
     assert.deepStrictEqual([...row(2, "fireflies", DUEL).picks], [5, 6]); assert.ok(!row(2, "badhat", DUEL));
     assert.deepStrictEqual([...row(4, "hat").picks], [3, 4, 5, 6]); assert.deepStrictEqual([...row(4, "mosquitoes").picks], [1, 2, 3, 4]); assert.ok(!row(4, "fireflies"));
+    assert.deepStrictEqual([...row(6, "hat").picks], [3, 4, 5, 6, 7, 8]);
     assert.deepStrictEqual([...row(6, "mosquitoes").picks], [1, 2, 3, 4, 5, 6]); assert.ok(row(6, "fireflies") && row(6, "badhat"));
     assert.deepStrictEqual([...row(4, "travelers").picks], [1, 2, 3]);
-    const fire = { plain: "0", head: 1, fireflies: [5, 6], mosquitoes: [] };
-    assert.strictEqual(BH.endTotal(G, fire, ctx(2, DUEL), {}), 21);
+    const fire = { plain: "0", head: 1, hat: [8], fireflies: [5, 6], mosquitoes: [5] };
+    assert.strictEqual(BH.endTotal(G, fire, ctx(2, DUEL), {}), 24);
   });
   t("fourtails base p.15: two players with the base box add up two pythons (two heads), or one python counts", () => {
     assert.ok(row(2, "heads") && !row(2, "head")); assert.ok(row(2, "head", { one: true }) && !row(2, "heads", { one: true }));
@@ -3950,7 +3951,7 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     assert.match(G.terms.friend.text, /\*\+2\* за каждую сторону.*до \*8\*/); assert.match(G.terms.friend.text, /не должен перекрывать хвост/);
     assert.match(G.terms.hedgehog.text, /\*2\* очка за каждую сторону.*до \*8\*/); assert.match(G.terms.hedgehog.text, /через бинт ёж не колет/);
     assert.match(G.terms.cross.text, /\*\+2\* за каждое направление, всего до \*4\*/); assert.match(G.terms.cross.text, /забрать его из питона нельзя/);
-    for (const v of ["Сомбреро *+3*", "шлем викинга *+4*", "роуч с перьями *+5*", "шляпа со стрелой *+6*", "по *+5*", "*−3*", "*−4*", "*−5*", "*−6*"]) assert.ok(G.terms.hat.text.includes(v), v);
+    for (const v of ["Сомбреро *+3*", "шлем викинга *+4*", "роуч с перьями *+5*", "шляпа со стрелой *+6*", "*+7* и *+8*", "*−3*", "*−4*", "*−5*", "*−6*"]) assert.ok(G.terms.hat.text.includes(v), v);
     assert.match(G.terms.coconut.text, /кроме головы/); assert.match(G.terms.coconut.text, /не двигают и не меняют на бинт/);
     assert.match(G.terms.firefly.text, /москитов уже не положить/); assert.match(G.terms.traveler.text, /морковкой очков не даёт/);
     assert.match(G.terms.head.text, /бинтом голову заменить нельзя/i);
