@@ -5,7 +5,7 @@
 // Code (scripts, styles, fonts) goes to the cache of the version; pictures go to one lasting cache,
 // and after an update only the pictures whose content changed are downloaded (art-sums.json,
 // made by scripts/art-sums.js when the site is published).
-const CACHE = "nastolki-v214";
+const CACHE = "nastolki-v215";
 const FONTS = ["onest-cyrillic-400", "onest-latin-400", "onest-cyrillic-500", "onest-latin-500", "onest-cyrillic-600", "onest-latin-600",
   "onest-cyrillic-700", "onest-latin-700", "unbounded-cyrillic-600", "unbounded-latin-600", "unbounded-cyrillic-700", "unbounded-latin-700"]
   .map(f => `fonts/${f}-normal.woff2`);
@@ -38,7 +38,7 @@ const MARRAKECH_ART = ["setup","turn","move","pay","place","cover","score","duo"
 const AZUL_ART = ["board","factories","bag","center","setup","take","pattern","floor","wall","points","bonus","grey"].map(name => `games/azul-art/${name}.webp`);
 const SLYWOLF_ART = ["code","sheep","wolves","track","bag","feel","chain","translator","notebook","circle","end"].map(name => `games/slywolf-art/${name}.webp`);
 const TTREUROPE_ART = ["setup","tickets","cards","route","points","double","ferry","tunnel","station","express","score"].map(name => `games/ttreurope-art/${name}.webp`);
-const ZOOLLYWOOD_ART = ["board","sets","scene","deck","landing","hatch","move","rival","wrap","obstacles","seagull","emperor","nest","storm","tent","team","win","tile-seagull","tile-emperor","tile-obstacles","tile-nest","tile-storm","tile-tent"].map(name => `games/zoollywood-art/${name}.webp`);
+const ZOOLLYWOOD_ART = ["board","sets","scene","deck","landing","hatch","move","rival","wrap","obstacles","seagull","emperor","nest","storm","tent","team","win","seal","river","hole","freeze","radiation","algae","flare","krill","tile-seagull","tile-emperor","tile-obstacles","tile-nest","tile-storm","tile-tent","tile-seal","tile-river","tile-hole","tile-freeze","tile-radiation","tile-algae","tile-flare","tile-krill"].map(name => `games/zoollywood-art/${name}.webp`);
 const SAGRADA_ART = ["frame","window","private","table","bag","reserve","draft","place","cells","golden","tools","roundend","score","solo"].map(name => `games/sagrada-art/${name}.webp`);
 const SIXES_ART = ["sheet","decks","levels","rounds","card","write","owls","larks","blitz","answers","bonus","vote","end"].map(name => `games/sixes-art/${name}.webp`);
 const DOODLEDASH_ART = ["stack","card","boards","tokens","center","center3","choose","draw","stop","guess","guess3","forbidden","score","next"].map(name => `games/doodledash-art/${name}.webp`);

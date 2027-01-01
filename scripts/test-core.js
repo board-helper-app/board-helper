@@ -3181,7 +3181,7 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
   // «Zoollywood. Полярное приключение» («Низа Гамс»): docs/rules-check.md, section «Zoollywood»; pages 2–15 of the book
   const G = BH.game("zoollywood"), before = passed;
   const ids = ["a", "b", "c", "d"];
-  const sess = (n, opts, first) => ({ gameId: "zoollywood", players: ids.slice(0, n), exp: [], opts: opts || {}, rounds: [], setupDone: {}, first: first || null });
+  const sess = (n, opts, first, exp) => ({ gameId: "zoollywood", players: ids.slice(0, n), exp: exp || [], opts: opts || {}, rounds: [], setupDone: {}, first: first || null });
   const words = s => BH.plainText(String(s)).split(/\s+/).filter(Boolean).length;
   const textOf = (s, st) => BH.plainText(typeof st.text === "function" ? st.text(BH.ctxOf(s)) : st.text);
   t("zoollywood p.3: 2 or 4 players, 14+; the wheel before the scene, the second one chooses it; free mode only for two", () => {
@@ -3228,16 +3228,28 @@ console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
     for (const gr of G.ruleGroups) for (const id of gr.ids) assert.ok(rid.has(id), "group " + id);
     for (const gr of G.faqGroups) for (const id of gr.refs) assert.ok(rid.has(id), "faq group " + id);
     for (const f of G.faq) { assert.ok(rid.has(f.ref), "faq ref " + f.ref); if (f.src) assert.ok(BH.FAQ_SRC[f.src], f.src); }
-    assert.ok(G.rules.every(r => r.page >= 2 && r.page <= 12));
+    assert.ok(G.rules.every(r => (typeof r.page === "number" && r.page >= 2 && r.page <= 12) || (typeof r.page === "string" && r.page.includes("доп."))));
     const grouped = G.ruleGroups.flatMap(gr => gr.ids); for (const id of rid) assert.strictEqual(grouped.filter(x => x === id).length, 1, "rule in one group: " + id);
-    for (const k of ["№ 9", "№ 10", "№ 11", "треугольная", "чайкой", "буря"]) assert.ok(G.faq.some(f => (f.q + f.a).includes(k)), k);
+    for (const k of ["№ 9", "№ 10", "№ 11", "треугольная", "чайкой", "буря", "В1 «Дополнение»", "В6 «Дополнение»"]) assert.ok(G.faq.some(f => (f.q + f.a).includes(k)), k);
     assert.ok(BH.searchRules(G, "яйцо соперника проехать").length > 0);
+    assert.ok(BH.searchRules(G, "тюлень").length > 0);
+  });
+  t("zoollywood expansion: 65 cards in deck setup, 8 new scene tiles, expansion terms & stages", () => {
+    const sExp = sess(2, {}, "a", ["exp"]);
+    assert.strictEqual(BH.raceCards(G, sess(2)).length, 6);
+    assert.strictEqual(BH.raceCards(G, sExp).length, 14);
+    assert.match(BH.setupSteps(sExp).map(st => textOf(sExp, st)).join(" "), /из 65/);
+    assert.match(BH.setupSteps(sess(2)).map(st => textOf(sess(2), st)).join(" "), /из 30/);
+    const stExp = BH.stagesOf(G, BH.ctxOf(sExp), 1, 8);
+    assert.ok(stExp.every(p => p.steps.length <= 4));
+    const markedExp = stExp.flatMap(p => p.steps.flatMap(BH.termsIn));
+    for (const term of ["seal", "river", "hole", "freeze", "radiation", "algae", "flare", "krill"]) assert.ok(markedExp.includes(term), term);
   });
   t("zoollywood: every picture is in the repository and in the offline cache", () => {
     const html = [G.cover, ...[2, 4].flatMap(n => BH.setupSteps(sess(n)).map(s => s.art)), ...BH.setupSteps(sess(2, { free: true })).map(s => s.art),
       ...BH.stagesOf(G, BH.ctxOf(sess(2)), 1, 8).map(p => p.art || ""), ...G.rules.map(r => r.art || ""), ...Object.values(G.terms).map(tm => tm.art || "")].join("");
     const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]))], sw = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
-    assert.strictEqual(srcs.length, 18);
+    assert.strictEqual(srcs.length, 26);
     const list = (sw.match(/const ZOOLLYWOOD_ART = \[([^\]]*)\]/) || [])[1] || "";
     for (const src of srcs) { assert.ok(fs.existsSync(path.join(__dirname, "../app", src)), src);
       assert.ok(src.includes("covers/") ? sw.includes(`"zoollywood"`) : list.includes(`"${src.split("/").pop().replace(".webp", "")}"`), "sw: " + src); }
@@ -4538,6 +4550,7 @@ t("round cheat card, round events, and endScore phone controls", () => {
     ["zoollywood", { players: 2, opt: () => false, has: () => false, exp: new Set() }, [0]],
     ["zoollywood", { players: 2, opt: id => id === "free", has: () => false, exp: new Set() }, [0]],
     ["zoollywood", { players: 4, opt: () => false, has: () => false, exp: new Set() }, [0]],
+    ["zoollywood", { players: 2, opt: () => false, has: id => id === "exp", exp: new Set(["exp"]) }, [0]],
   ]) {
     const gg = BH.game(gid);
     for (const r of rounds) {
@@ -4605,10 +4618,12 @@ t("readysetbet, thunderroad, zoollywood: reference tabs, events, and cached tile
   const tr = BH.game("thunderroad");
   assert.strictEqual(tr.cardsTab, "Жетоны");
   assert.strictEqual(tr.cards.length, 9);
-  // Zoollywood: 6 tiles
+  // Zoollywood: 6 base tiles + 8 expansion tiles (14 total)
   const zoo = BH.game("zoollywood");
   assert.strictEqual(zoo.cardsTab, "Сцена");
-  assert.strictEqual(zoo.cards.length, 6);
+  assert.strictEqual(zoo.cards.length, 14);
+  assert.strictEqual(BH.raceCards(zoo, { gameId: "zoollywood", players: ["a", "b"], exp: [], opts: {} }).length, 6);
+  assert.strictEqual(BH.raceCards(zoo, { gameId: "zoollywood", players: ["a", "b"], exp: ["exp"], opts: {} }).length, 14);
   for (const g of [rsb, tr, zoo]) {
     for (const card of g.cards) {
       const src = card.art.match(/src="([^"]+)"/);

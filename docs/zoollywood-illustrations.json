@@ -1,6 +1,6 @@
 {
   "game": "zoollywood",
-  "version": "0.112.0",
+  "version": "0.113.0",
   "style": "Reference-matched bright polar film-studio tabletop rulebook style matching the real Zoollywood components (37-intersection hexagonal ice-floe board, glossy 3D blue top-hat & cream crown penguins and eggs, 4 die-cut cardboard standees on clear bases, storm discs, starry tent tiles, golden penguin trophy); zero text.",
   "scenes": [
     {
@@ -191,6 +191,94 @@
       "caption": "Победа: все 16 яиц из личного запаса стоят на поле."
     },
     {
+      "id": "seal",
+      "file": "app/games/zoollywood-art/seal.webp",
+      "width": 768,
+      "height": 512,
+      "source": "zoo_ref_seal_1798817678741.jpg",
+      "sourceSha256": "7d5f8d8941795810ca81513068770f41db94292cbf1982b692a4b73125697d59",
+      "sha256": "73541fdd99e0592cc342b8dd140430bb2425e4e8fc12eada09ac13ab378c72bd",
+      "bytes": 20278,
+      "caption": "Тюлень (дополнение): сдвигается на соседнее свободное пересечение или на яйцо, возвращая яйцо в запас владельца."
+    },
+    {
+      "id": "river",
+      "file": "app/games/zoollywood-art/river.webp",
+      "width": 768,
+      "height": 512,
+      "source": "zoo_ref_river_1798817784997.jpg",
+      "sourceSha256": "c0e69e791d70970361d2a16e72adcd5e9281a6197a316d2adc6237dedee6bc88",
+      "sha256": "9a4edf504ed03072944519ed39e7f7b89567c86d1d5c425d6b091d664854439e",
+      "bytes": 25730,
+      "caption": "Река (дополнение): после остановки пингвина на реке всё на соединённых жетонах реки сдвигается на одно пересечение по течению."
+    },
+    {
+      "id": "hole",
+      "file": "app/games/zoollywood-art/hole.webp",
+      "width": 768,
+      "height": 512,
+      "source": "zoo_ref_hole_1798817685275.jpg",
+      "sourceSha256": "7b4935e849689d7bb3e98bbd2523af3d0c434923ce0a4e1e503de556e7147882",
+      "sha256": "c33c639f319a10cbb3eccb9b94e33c6703c58210cf37eb5bbd009b9dc6876e22",
+      "bytes": 20388,
+      "caption": "Прорубь (дополнение): пингвин может перенестись на другую прорубь и продолжить путь в том же направлении; яйца кладут и на использованные проруби."
+    },
+    {
+      "id": "freeze",
+      "file": "app/games/zoollywood-art/freeze.webp",
+      "width": 768,
+      "height": 512,
+      "source": "zoo_ref_freeze_1798817683681.jpg",
+      "sourceSha256": "17b1660b7b093445376b60791bbf0bf717fdcba21dcb981656975903c3b747ae",
+      "sha256": "f1c1b0ad5904b59d51693ee605ad39f340039006b4682d435e21db8e08be35c2",
+      "bytes": 24632,
+      "caption": "Заморозка (дополнение): яйца вокруг неё не могут превратиться в пингвина; остановка перед своим замёрзшим яйцом возвращает его в запас."
+    },
+    {
+      "id": "radiation",
+      "file": "app/games/zoollywood-art/radiation.webp",
+      "width": 768,
+      "height": 512,
+      "source": "zoo_ref_radiation_jpg_1798818864121.jpg",
+      "sourceSha256": "5c14f314eed564f89a878d4f1ee0f66fa55c89582117a364547e49e63b81e709",
+      "sha256": "138ee3b135de20bffc8d7d1ec6c2a78a20d95516890e4ea426a5a326fc54e829",
+      "bytes": 23118,
+      "caption": "Радиация (дополнение): яйцо вокруг неё может заменить на своего пингвина только соперник."
+    },
+    {
+      "id": "algae",
+      "file": "app/games/zoollywood-art/algae.webp",
+      "width": 768,
+      "height": 512,
+      "source": "zoo_ref_algae_1798818901968.jpg",
+      "sourceSha256": "e78390945bce431157771b122b108ffa6462252fbb69a81ddcef4443453d141e",
+      "sha256": "049909f8cde547ca01c9e003c7305ac040ca165165f1fed6fd21486b449b6763",
+      "bytes": 18514,
+      "caption": "Водоросли-мутанты (дополнение): попавший на них в движении пингвин возвращается в запас, а яйца расставляются по пути и на сами водоросли."
+    },
+    {
+      "id": "flare",
+      "file": "app/games/zoollywood-art/flare.webp",
+      "width": 768,
+      "height": 512,
+      "source": "zoo_ref_flare_1798818873036.jpg",
+      "sourceSha256": "f1f03439b0cf9bb1085ccdab3cb4145eb0e41962c37636fe0e8c21ff29f837c7",
+      "sha256": "2fc5b9a10b145f0e6606296c0aab9fc268dacdcf4f16486a22e3321b51f3854e",
+      "bytes": 26710,
+      "caption": "Вспышка (дополнение): завершив действие, нужно вернуть в запас одно яйцо с пересечений вокруг жетона вспышки."
+    },
+    {
+      "id": "krill",
+      "file": "app/games/zoollywood-art/krill.webp",
+      "width": 768,
+      "height": 512,
+      "source": "zoo_ref_krill_1798818878997.jpg",
+      "sourceSha256": "4b33e6bc7ea752289ce329cd9cd80309ff9011d0e4ad5cbc64a99421cdb04115",
+      "sha256": "2483ac1ea6098e03cc0f6ba7ce881b551819a2149728bb85b85e29b1ce87da21",
+      "bytes": 21690,
+      "caption": "Криль (дополнение): завершив движение через жетоны криля, поставьте на свободные пересечения столько яиц, сколько криля задели."
+    },
+    {
       "id": "tile-seagull",
       "file": "app/games/zoollywood-art/tile-seagull.webp",
       "width": 480,
@@ -255,6 +343,94 @@
       "sha256": "bfac39f9b36580e4d8cdddbafadd23d63576774e37cf471510a14e34d69a5029",
       "bytes": 21404,
       "caption": "Палатка."
+    },
+    {
+      "id": "tile-seal",
+      "file": "app/games/zoollywood-art/tile-seal.webp",
+      "width": 480,
+      "height": 336,
+      "source": "zoo_ref_seal_1798817678741.jpg",
+      "sourceSha256": "7d5f8d8941795810ca81513068770f41db94292cbf1982b692a4b73125697d59",
+      "sha256": "9d4616e14fa17c370d65be8536c6d204925ef968a56684d09aaca01cd2a5d988",
+      "bytes": 14048,
+      "caption": "Тюлень."
+    },
+    {
+      "id": "tile-river",
+      "file": "app/games/zoollywood-art/tile-river.webp",
+      "width": 480,
+      "height": 336,
+      "source": "zoo_ref_river_1798817784997.jpg",
+      "sourceSha256": "c0e69e791d70970361d2a16e72adcd5e9281a6197a316d2adc6237dedee6bc88",
+      "sha256": "e9fda4ad897f13f1d3bcbdf089e7f1902dec5799c64c593137058de2f4b6a024",
+      "bytes": 16874,
+      "caption": "Река."
+    },
+    {
+      "id": "tile-hole",
+      "file": "app/games/zoollywood-art/tile-hole.webp",
+      "width": 480,
+      "height": 336,
+      "source": "zoo_ref_hole_1798817685275.jpg",
+      "sourceSha256": "7b4935e849689d7bb3e98bbd2523af3d0c434923ce0a4e1e503de556e7147882",
+      "sha256": "c80c772ad1c9da8118dff948a994096b52023f6d605cdc17f1bd7a4454e14940",
+      "bytes": 16228,
+      "caption": "Прорубь."
+    },
+    {
+      "id": "tile-freeze",
+      "file": "app/games/zoollywood-art/tile-freeze.webp",
+      "width": 480,
+      "height": 336,
+      "source": "zoo_ref_freeze_1798817683681.jpg",
+      "sourceSha256": "17b1660b7b093445376b60791bbf0bf717fdcba21dcb981656975903c3b747ae",
+      "sha256": "be783101505a0cb765d799e506138e8981dce2d09f9c6f1497c86d734fc9e34a",
+      "bytes": 17084,
+      "caption": "Заморозка."
+    },
+    {
+      "id": "tile-radiation",
+      "file": "app/games/zoollywood-art/tile-radiation.webp",
+      "width": 480,
+      "height": 336,
+      "source": "zoo_ref_radiation_jpg_1798818864121.jpg",
+      "sourceSha256": "5c14f314eed564f89a878d4f1ee0f66fa55c89582117a364547e49e63b81e709",
+      "sha256": "429250affd5340fff2a600c4fac3ccedd8f48d92597c64e8d96160701c16b294",
+      "bytes": 16072,
+      "caption": "Радиация."
+    },
+    {
+      "id": "tile-algae",
+      "file": "app/games/zoollywood-art/tile-algae.webp",
+      "width": 480,
+      "height": 336,
+      "source": "zoo_ref_algae_1798818901968.jpg",
+      "sourceSha256": "e78390945bce431157771b122b108ffa6462252fbb69a81ddcef4443453d141e",
+      "sha256": "918a85f4e4f97d12272aee91442cf34acf20e807029859c3bf545cea574f9dad",
+      "bytes": 14800,
+      "caption": "Водоросли-мутанты."
+    },
+    {
+      "id": "tile-flare",
+      "file": "app/games/zoollywood-art/tile-flare.webp",
+      "width": 480,
+      "height": 336,
+      "source": "zoo_ref_flare_1798818873036.jpg",
+      "sourceSha256": "f1f03439b0cf9bb1085ccdab3cb4145eb0e41962c37636fe0e8c21ff29f837c7",
+      "sha256": "5467a82230e4afc73692990b6ebff186c06fface38838e50b923abcdea82d367",
+      "bytes": 16958,
+      "caption": "Вспышка."
+    },
+    {
+      "id": "tile-krill",
+      "file": "app/games/zoollywood-art/tile-krill.webp",
+      "width": 480,
+      "height": 336,
+      "source": "zoo_ref_krill_1798818878997.jpg",
+      "sourceSha256": "4b33e6bc7ea752289ce329cd9cd80309ff9011d0e4ad5cbc64a99421cdb04115",
+      "sha256": "3ae57861788ce5a8de3a22398067972feaf26b935f9ad0834d178b9db8922efe",
+      "bytes": 15872,
+      "caption": "Криль."
     }
   ]
 }
