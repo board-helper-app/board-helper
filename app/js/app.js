@@ -963,9 +963,13 @@
         const pre = idx === at ? firstRowHTML() : "";
         return `${pre}<div class="cl-row${stDone ? " done" : ""}">
           <button type="button" class="cl-chk" data-act="setup-toggle" data-id="${esc(x.id)}" aria-pressed="${stDone}" aria-label="${esc(x.title)}${stDone ? ", готово" : ""}">${stDone ? I.check : ""}</button>
-          <div class="cl-body" data-act="setup-toggle" data-id="${esc(x.id)}"><span class="cl-t">${esc(x.title)}</span>${brief ? `<span class="cl-s">${fmtStep(brief, g.id)}</span>` : ""}</div>
-          ${x.qty ? `<span class="cl-val">${esc(x.qty)}</span>` : ""}
-          ${x.art ? `<button type="button" class="cl-pic" data-act="setup-preview" data-i="${idx}" aria-label="Схема: ${esc(x.title)}" title="Показать схему">${IC.pic}</button>` : ""}
+          <div class="cl-body">
+            <div class="cl-top">
+              <div class="cl-head" data-act="setup-toggle" data-id="${esc(x.id)}"><span class="cl-t">${esc(x.title)}</span>${x.qty ? `<span class="cl-val">${esc(x.qty)}</span>` : ""}</div>
+              ${x.art ? `<button type="button" class="cl-pic" data-act="setup-preview" data-i="${idx}" aria-label="Схема: ${esc(x.title)}" title="Показать схему">${IC.pic}</button>` : ""}
+            </div>
+            ${brief ? `<div class="cl-s" data-act="setup-toggle" data-id="${esc(x.id)}">${fmtStep(brief, g.id)}</div>` : ""}
+          </div>
         </div>`;
       };
       const sections = parts
@@ -1212,7 +1216,7 @@
         const title = `${esc(cardTitle)}${p.note ? ` <span class="rc-note">${esc(p.note)}</span>` : ""}`;
         if (p.or && p.or.length === 2) {
           return `<div class="rc-row rc-row-or">
-            <div class="rc-or-head">${num}<span class="rc-t">${title}</span>${qty}${picBtn}</div>
+            <div class="rc-or-head">${num}<div class="rc-head"><span class="rc-t">${title}</span>${qty}</div>${picBtn}</div>
             <div class="rc-or">
               <div class="rc-or-card"><strong>${fmtStep(p.or[0].title, g.id)}</strong><span>${fmtStep(p.or[0].text, g.id)}</span></div>
               <span class="rc-or-sep" aria-hidden="true">или</span>
@@ -1221,7 +1225,7 @@
           </div>`;
         }
         const brief = BH.stageBriefOf(p);
-        return `<div class="rc-row">${num}<div class="rc-body"><span class="rc-t">${title}</span>${brief ? `<span class="rc-s">${fmtStep(brief, g.id)}</span>` : ""}</div>${qty}${picBtn}</div>`;
+        return `<div class="rc-row">${num}<div class="rc-body"><div class="rc-top"><div class="rc-head"><span class="rc-t">${title}</span>${qty}</div>${picBtn}</div>${brief ? `<div class="rc-s">${fmtStep(brief, g.id)}</div>` : ""}</div></div>`;
       }).join("");
       const tail = o.after && o.after.length ? afterHTML(o.after, g.id)
         : o.end && o.end.length ? `<div class="ph-after"><span class="ph-after-h">Конец игры</span>${stepsHTML(o.end, g.id)}</div>` : "";
@@ -4153,7 +4157,7 @@
   }
 
   /* ---------- start ---------- */
-  BH.version = "0.110.0";
+  BH.version = "0.110.1";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();
