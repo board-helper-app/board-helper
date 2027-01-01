@@ -1,17 +1,17 @@
 {
   "game": "zoollywood",
-  "version": "0.110.0",
-  "style": "Bright cartoon polar film-studio tabletop style on snowy hexagonal 37-intersection ice floe; zero text.",
+  "version": "0.112.0",
+  "style": "Reference-matched bright polar film-studio tabletop rulebook style matching the real Zoollywood components (37-intersection hexagonal ice-floe board, glossy 3D blue top-hat & cream crown penguins and eggs, 4 die-cut cardboard standees on clear bases, storm discs, starry tent tiles, golden penguin trophy); zero text.",
   "scenes": [
     {
       "id": "board",
       "file": "app/games/zoollywood-art/board.webp",
       "width": 768,
       "height": 512,
-      "source": "zoollywood_board_1798647189248.jpg",
-      "sourceSha256": "f8cb5ebbe7bea20576566e8a254bc8efa1b8eeadf908cdb763affc40aa5e382d",
-      "sha256": "d896be2500fb669f0e24eef27447b1de520de8cd0b1d0064bd964c05c194ca40",
-      "bytes": 42388,
+      "source": "zoo_ref_board_1798806223206.jpg",
+      "sourceSha256": "2a700aba9f048c37c7b82ac6617757a1e6c614fc626c49f48049e7d674d01c0a",
+      "sha256": "b4b470fbfd0297948921f0d30dfa99d1c7f7bba7bacecd87fb1ebff553bd6a21",
+      "bytes": 34532,
       "caption": "Игровое поле — сетка из треугольников. Фигурки стоят на пересечениях линий; маленький треугольник между тремя пересечениями — треугольная область."
     },
     {
@@ -19,10 +19,10 @@
       "file": "app/games/zoollywood-art/sets.webp",
       "width": 768,
       "height": 512,
-      "source": "zoollywood_sets_1798647256969.jpg",
-      "sourceSha256": "461089dd1d63f8787b255c9e03c5b7a7ef450b4e9ddca0bdbc2e5f6ad390d882",
-      "sha256": "f0ebd1c5f001e99a8c05976fc8ef2d4288d10c16b2b4e1466ef012fec82a8103",
-      "bytes": 28122,
+      "source": "zoo_ref_sets_1798806226107.jpg",
+      "sourceSha256": "2ff403db379e4088854e5fb387112433d8dc86e199b6c943b6e5d4250a706bed",
+      "sha256": "a6afefc6439466649f1f3e6123c1ed66c3c0363b9a17c68470da5ff9a2c4657e",
+      "bytes": 20776,
       "caption": "Набор одного цвета: пингвин-кинозвезда, 3 пингвина-статиста и 16 яиц — это личный запас."
     },
     {
@@ -30,10 +30,10 @@
       "file": "app/games/zoollywood-art/scene.webp",
       "width": 768,
       "height": 512,
-      "source": "zoollywood_scene_fixed_1798647992380.jpg",
-      "sourceSha256": "fb8b9a10cc2810cfa8351555574f181a18eb4cdd516496cf7ecaf1d805aaa550",
-      "sha256": "029de681de24992546b4025fac42580a4d614b0da5817a53ad4828cbe6bad474",
-      "bytes": 61720,
+      "source": "zoo_ref_scene_1798806224421.jpg",
+      "sourceSha256": "4ec696b1958bb99dd414d3848982cc620679845d0cf461ec0f532ce0a7200e3b",
+      "sha256": "550deede503f8f86e4346801b1125fe1231583d0d6c7e47b03f89a9310e77fcf",
+      "bytes": 38422,
       "caption": "Обратная сторона описания сцены: схема поля, где красным обведены места препятствий, зелёным — жетонов территорий, внизу номера карт импровизации."
     },
     {
@@ -41,10 +41,10 @@
       "file": "app/games/zoollywood-art/deck.webp",
       "width": 768,
       "height": 512,
-      "source": "zoollywood_deck_1798647466960.jpg",
-      "sourceSha256": "778a32a109df85d7b5c3e1a01f93c6436bd86e3d3c3fc154a56ba34761f520d3",
-      "sha256": "1ff90d3001d8a1aafbc6db2019eee596fce5f53359630482e2e6a336208913ce",
-      "bytes": 44782,
+      "source": "zoo_ref_deck_1798806223596.jpg",
+      "sourceSha256": "f697c23957f19dbebc0ca5b85baf7ad591d4ee4d01b93df3cc18495c2b899347",
+      "sha256": "b6a30d0c3dacdb9704460b923b1406e1c2871f95ba58e7e04601a2eabda855d4",
+      "bytes": 37996,
       "caption": "Колода сцены — 20 карт: 8 золотых и 12 серебряных. Каждый берёт 4 разные серебряные, оставляет 2, а 2 возвращает; в колоде 16 карт."
     },
     {
@@ -52,10 +52,10 @@
       "file": "app/games/zoollywood-art/landing.webp",
       "width": 768,
       "height": 512,
-      "source": "zoollywood_landing_1798648056525.jpg",
-      "sourceSha256": "db4c9ce859fc35887620983d84b1ccfe51b745a3bf88e74a1d0b99b6d5d10b42",
-      "sha256": "1f8c72bc9445ea6d3204b71e4e3d2ea05bb150f5d40f8bce3cf09637fa6d0670",
-      "bytes": 38812,
+      "source": "zoo_ref_landing_1798806255191.jpg",
+      "sourceSha256": "ead56675c9840a8762e3662eddeed7b2f6a4567ead8177dca2ea9ddc291f3a30",
+      "sha256": "170c28923d86efeeaeab5c69f74cebaed0d6824c191d9eb951d42ad92528a386",
+      "bytes": 20916,
       "caption": "Размещение: яйцо из личного запаса встаёт на свободное пересечение."
     },
     {
@@ -63,10 +63,10 @@
       "file": "app/games/zoollywood-art/hatch.webp",
       "width": 768,
       "height": 512,
-      "source": "zoollywood_hatch_v2_1798648108754.jpg",
-      "sourceSha256": "dccd5cea1837d087a9cbdd6808516c386044c3feceff54584254f8dfe76510e6",
-      "sha256": "1a23f4e9bd0f0267bee7fdfe28b4a8dcd1792b7bb511810701bb6b00ac7ffd29",
-      "bytes": 42440,
+      "source": "zoo_ref_hatch_1798806281010.jpg",
+      "sourceSha256": "ba6f426ec1e487dffa2826795fb8a1bbd1b2a92519634b9b174ca975ab9304ff",
+      "sha256": "57ff75de1a41017370919e6ae89cb4841e888591b70a4b2724f6cb1a75e8b4a1",
+      "bytes": 24958,
       "caption": "Появление: своё яйцо на поле заменяют пингвином, затем смотрят 2 карты импровизации и одну берут на руку."
     },
     {
@@ -74,10 +74,10 @@
       "file": "app/games/zoollywood-art/move.webp",
       "width": 768,
       "height": 512,
-      "source": "zoollywood_move_final_1798648268905.jpg",
-      "sourceSha256": "9f6a16f27bf12dc132ab5cce552a30ee3215fd0672e1d0c1c26ab9fc758d01c3",
-      "sha256": "e9e12bf135cbca8d7257129c8c1d70d911e36029b34fba2a5d7340006489b44a",
-      "bytes": 34716,
+      "source": "zoo_ref_move_1798806321772.jpg",
+      "sourceSha256": "856ae25962a06ad81753fa7231b1626ea0a6952260c3bb9477dd4565f0e7ee22",
+      "sha256": "5c632d35520441738337ad4a6bf03d5d2f08107bb20a3f34ffc37652042679a8",
+      "bytes": 20504,
       "caption": "Движение: пингвин скользит по прямой и встаёт перед своим яйцом. На всём пути, включая старт, появляются его яйца."
     },
     {
@@ -85,10 +85,10 @@
       "file": "app/games/zoollywood-art/rival.webp",
       "width": 768,
       "height": 512,
-      "source": "zoollywood_rival_1798648266417.jpg",
-      "sourceSha256": "e3d61c314cfd8f993418e610bc3f388dc5ea673c73326ab4b3691558a6670a8c",
-      "sha256": "8d92a8c1ff8f9ea7a7b5ed7011c2389c52213282e388c28add437bc16a268cad",
-      "bytes": 34956,
+      "source": "zoo_ref_rival_1798806299789.jpg",
+      "sourceSha256": "c76152b15420909dae8d40e5f2f20c746cac2fc5d6087245a8d65d99d8403e2f",
+      "sha256": "d42a0293b4fab0ddc51fa5fb2606c76a9985aac453ad223a8cba3388da9d312d",
+      "bytes": 27298,
       "caption": "Яйцо соперника на пути не останавливает пингвина: оно возвращается сопернику. В чужого пингвина въезжать нельзя."
     },
     {
@@ -96,10 +96,10 @@
       "file": "app/games/zoollywood-art/wrap.webp",
       "width": 768,
       "height": 512,
-      "source": "zoollywood_wrap_1798648335143.jpg",
-      "sourceSha256": "31dac10019148994ae31c57d3af6fb6be7cb38a6193fe1c8a2bf658556576374",
-      "sha256": "c00eb26c119063f5a57c502d2a8aa5dbfc9a04aada26864d96c7469f4b0e0aaf",
-      "bytes": 39270,
+      "source": "zoo_ref_wrap_1798806287584.jpg",
+      "sourceSha256": "d129fe3a734504d6c0aca9266f605d7d444a1f2d680879d3d1e284bea0fa7399",
+      "sha256": "9684bab9ddee39e71cebb0b88ef40e767e9828f98cb3ee6b0b8080b97be68835",
+      "bytes": 34642,
       "caption": "Пингвин доезжает до края, проплывает подо льдиной и продолжает путь с другой стороны поля."
     },
     {
@@ -107,10 +107,10 @@
       "file": "app/games/zoollywood-art/obstacles.webp",
       "width": 768,
       "height": 512,
-      "source": "zoollywood_obstacles_1798648329985.jpg",
-      "sourceSha256": "726d5d2e19e6e6ec9397a5952af9390ff2b2a424f9e642e4114906a7294d6df7",
-      "sha256": "065ca5da05397108fb73bc903ddd8200771fc6cf867f15a793dcdfd6de007069",
-      "bytes": 41770,
+      "source": "zoo_ref_obstacles_1798806281328.jpg",
+      "sourceSha256": "2fdba55ed21843025e81363520c4abf732c3b94ee387e45b3d4c231d69f3ef26",
+      "sha256": "135751f5575e3eddd88cec8c4ec6ee8ac17f4d890df8515ae0a37794c5019b2e",
+      "bytes": 33534,
       "caption": "Препятствия на подставках: чайка, императорский пингвин, айсберг и гнездо. Пересечение с препятствием занято."
     },
     {
@@ -118,10 +118,10 @@
       "file": "app/games/zoollywood-art/seagull.webp",
       "width": 768,
       "height": 512,
-      "source": "zoollywood_seagull_1798648420475.jpg",
-      "sourceSha256": "0d74793f5c2a4e3c52c7ee1f59ceb4f889c7847024b9e85aa6b9b2b0f650277a",
-      "sha256": "64bd7ed92c604c32646e4802944afd245605ecd55319c66d0e40d5bb51e392b5",
-      "bytes": 36778,
+      "source": "zoo_ref_seagull_1798806322351.jpg",
+      "sourceSha256": "89285094145588b693e83380a4ca910c0e5cd86da6211a46bc29f0ef5efebe53",
+      "sha256": "79cc6bb86b92be839cd2cd0fdafdd1bf6f57d862f36e3de4c6ef51005de74a9d",
+      "bytes": 18864,
       "caption": "Пингвин проехал рядом с чайкой: после его движения чайку переставляют на другое свободное пересечение."
     },
     {
@@ -129,10 +129,10 @@
       "file": "app/games/zoollywood-art/emperor.webp",
       "width": 768,
       "height": 512,
-      "source": "zoollywood_emperor_1798648425208.jpg",
-      "sourceSha256": "d8d3ad13b398a98513ef5159f1baaa89c9760a64629d7a0abece4d1af6f14186",
-      "sha256": "28ae3524d4b3fada6d6b454bddba22b14476f83a41a9e766abd8b57fef73e158",
-      "bytes": 31586,
+      "source": "zoo_ref_emperor_1798806486987.jpg",
+      "sourceSha256": "f5941e3e4addec14e794094f3e6e6ca8ddd8bda1305d05131e7814b80ef2971c",
+      "sha256": "34dd1eaf10f79a69c74f63f1263b26a69754bc8de4f424b3cf2ffdccec00a73c",
+      "bytes": 22038,
       "caption": "Императорского пингвина сдвигают на соседнее свободное пересечение и ставят своё яйцо на его прежнее место."
     },
     {
@@ -140,10 +140,10 @@
       "file": "app/games/zoollywood-art/nest.webp",
       "width": 768,
       "height": 512,
-      "source": "zoollywood_nest_final_1798648581518.jpg",
-      "sourceSha256": "790a90bf5045579e1fb0fb4ad4a7bfb13f35086d14f0f425ff443cfb5672f692",
-      "sha256": "710d43a3ee111d6faa67536afc32d8c2f0a5cfa5a82cadcd55fabd6331153bff",
-      "bytes": 30198,
+      "source": "zoo_ref_nest_1798806358982.jpg",
+      "sourceSha256": "f31e5eb0fbe7bbc66e6feda8b3e0026f14c45af4cd0da85fa7ee3df99878b898",
+      "sha256": "c24e29d5b6ff270fa3d3b7484b2d5316acfa7ffad4d0596413993ded1b33b141",
+      "bytes": 21590,
       "caption": "Пингвин стоит рядом с гнездом и в свой ход может объехать гнездо по кругу."
     },
     {
@@ -151,10 +151,10 @@
       "file": "app/games/zoollywood-art/storm.webp",
       "width": 768,
       "height": 512,
-      "source": "zoollywood_storm_1798648652606.jpg",
-      "sourceSha256": "01c06551deeaac2e53f61d6de273fff13832aecb4c779c0840d8881c1bf26a36",
-      "sha256": "b4bd2bff23f52aca4134f658000bdb1d1fb095f80ad3844c5a6d51167f5a837c",
-      "bytes": 30142,
+      "source": "zoo_ref_storm_1798806365050.jpg",
+      "sourceSha256": "843ed20948b84ae1ade7e677fd34ee383b2102b8818476e3be0be5a9aea66c25",
+      "sha256": "cf3c3642a386ccea9affdec659d33a53508c033495493f384a7f4344a65e688f",
+      "bytes": 21204,
       "caption": "Снежная буря останавливает пингвина; затем он переходит на соседнее пересечение, но не туда, откуда пришёл. Яйцо ставят и на бурю."
     },
     {
@@ -162,10 +162,10 @@
       "file": "app/games/zoollywood-art/tent.webp",
       "width": 768,
       "height": 512,
-      "source": "zoollywood_tent_v2_1798648683521.jpg",
-      "sourceSha256": "e07b4e3dd7b2a86805b8ec756ddf894c77f814c6dfa375dec70c4209b12c4ef5",
-      "sha256": "d80346db68f7871d5086ba2f3f1aab6f8782e0aa7f8ff7092946353c72039710",
-      "bytes": 38438,
+      "source": "zoo_ref_tent_v2_fixed.jpg",
+      "sourceSha256": "d9725b6a051e142edec0e8203c6735becd05007f2cf9125144726f417ca58d9f",
+      "sha256": "6cc66d790b6463ae6b9242b1c7a9406e2997b0d2e97b56ef59115ce869129510",
+      "bytes": 32682,
       "caption": "Пингвин остановился у палатки: всё на трёх пересечениях вокруг неё сдвигается по кругу на одно место по стрелке."
     },
     {
@@ -173,10 +173,10 @@
       "file": "app/games/zoollywood-art/team.webp",
       "width": 768,
       "height": 512,
-      "source": "zoollywood_team_1798652825755.jpg",
-      "sourceSha256": "273c7b247a9c961fda393bf6790ededce39b7b598446baa4c257a39415dc653b",
-      "sha256": "aaf9a43a5fc69a27dbdc47e3a307269ee1a825101c06dea0f5d747e6048536bf",
-      "bytes": 39168,
+      "source": "zoo_ref_team_1798806359559.jpg",
+      "sourceSha256": "d80c6faa41c44bcfe532d6a7554f9b51f20f31a90cd041c7e9c69497b03258c4",
+      "sha256": "210a8b743f6fce5c91123eb1c1a6d882f2e60a913841bec4b8c72b3a6eec68fa",
+      "bytes": 32422,
       "caption": "Командный режим: партнёры сидят друг напротив друга, ход идёт по часовой стрелке, команды чередуются."
     },
     {
@@ -184,10 +184,10 @@
       "file": "app/games/zoollywood-art/win.webp",
       "width": 768,
       "height": 512,
-      "source": "zoollywood_win_1798652855788.jpg",
-      "sourceSha256": "3fcf0749839908bed62beadf801726f43bbf1f40252d1fef1e053c2cb6131335",
-      "sha256": "5c04b6b16c5c8285d130afae334eb29b15d6c3dda9cbabc25bc3ffa45e69407d",
-      "bytes": 51602,
+      "source": "zoo_ref_win_1798806443465.jpg",
+      "sourceSha256": "5863e5c95d46e3f632ae3a4dea6294d1d0ead04ccd9c9fc832f4b46eaa993b80",
+      "sha256": "96cbf3010c8b41d5c26a8947fa1bb3546a6b3219cfd6e260c9014f64fc0c8bcb",
+      "bytes": 52080,
       "caption": "Победа: все 16 яиц из личного запаса стоят на поле."
     },
     {
@@ -195,10 +195,10 @@
       "file": "app/games/zoollywood-art/tile-seagull.webp",
       "width": 480,
       "height": 336,
-      "source": "zoollywood_seagull_1798648420475.jpg",
-      "sourceSha256": "0d74793f5c2a4e3c52c7ee1f59ceb4f889c7847024b9e85aa6b9b2b0f650277a",
-      "sha256": "99121e929377637794bb363785fca3cf446d6902d3a0aa74b82eddc695696244",
-      "bytes": 20402,
+      "source": "zoo_ref_seagull_1798806322351.jpg",
+      "sourceSha256": "89285094145588b693e83380a4ca910c0e5cd86da6211a46bc29f0ef5efebe53",
+      "sha256": "7dba1dfd0fbc847658e395b528d2ae9362869cb42dbe09f056c673056ce0188e",
+      "bytes": 12268,
       "caption": "Чайка."
     },
     {
@@ -206,10 +206,10 @@
       "file": "app/games/zoollywood-art/tile-emperor.webp",
       "width": 480,
       "height": 336,
-      "source": "zoollywood_emperor_1798648425208.jpg",
-      "sourceSha256": "d8d3ad13b398a98513ef5159f1baaa89c9760a64629d7a0abece4d1af6f14186",
-      "sha256": "eaa0d8feb8351f92c908e819d9de14fe8dd963a0a8b7d87cba3aa79017cde32d",
-      "bytes": 17250,
+      "source": "zoo_ref_emperor_1798806486987.jpg",
+      "sourceSha256": "f5941e3e4addec14e794094f3e6e6ca8ddd8bda1305d05131e7814b80ef2971c",
+      "sha256": "9a089cd05f7e6ba95c62e1277b1cbf82ab5c4edacfb6b1a45d8f9a47a27dbd3e",
+      "bytes": 14320,
       "caption": "Императорский пингвин."
     },
     {
@@ -217,10 +217,10 @@
       "file": "app/games/zoollywood-art/tile-obstacles.webp",
       "width": 480,
       "height": 336,
-      "source": "zoollywood_obstacles_1798648329985.jpg",
-      "sourceSha256": "726d5d2e19e6e6ec9397a5952af9390ff2b2a424f9e642e4114906a7294d6df7",
-      "sha256": "d61a93cbad078c8838e5cc0304e6fd2a65d225d7fa4f6535aef31c3672b7a1e0",
-      "bytes": 22032,
+      "source": "zoo_ref_obstacles_1798806281328.jpg",
+      "sourceSha256": "2fdba55ed21843025e81363520c4abf732c3b94ee387e45b3d4c231d69f3ef26",
+      "sha256": "8d661c2f1d27bec890b1afd2d4472f115a990304406b614deb3c17f7635ffaf3",
+      "bytes": 9270,
       "caption": "Айсберг."
     },
     {
@@ -228,10 +228,10 @@
       "file": "app/games/zoollywood-art/tile-nest.webp",
       "width": 480,
       "height": 336,
-      "source": "zoollywood_nest_final_1798648581518.jpg",
-      "sourceSha256": "790a90bf5045579e1fb0fb4ad4a7bfb13f35086d14f0f425ff443cfb5672f692",
-      "sha256": "ad2a1eaf0d29833354805e3c61572d3499b3945a987b448a5acf7aa3f6a54220",
-      "bytes": 15810,
+      "source": "zoo_ref_nest_1798806358982.jpg",
+      "sourceSha256": "f31e5eb0fbe7bbc66e6feda8b3e0026f14c45af4cd0da85fa7ee3df99878b898",
+      "sha256": "df519b448fa202854ef00cde54fc7a2e6063909341df3bcf8664f777569b8af8",
+      "bytes": 13890,
       "caption": "Гнездо."
     },
     {
@@ -239,10 +239,10 @@
       "file": "app/games/zoollywood-art/tile-storm.webp",
       "width": 480,
       "height": 336,
-      "source": "zoollywood_storm_1798648652606.jpg",
-      "sourceSha256": "01c06551deeaac2e53f61d6de273fff13832aecb4c779c0840d8881c1bf26a36",
-      "sha256": "05ecbce3fe6de74456451c6ea42ead93e73a42fc6575cc84c2545672a47ec358",
-      "bytes": 17510,
+      "source": "zoo_ref_storm_1798806365050.jpg",
+      "sourceSha256": "843ed20948b84ae1ade7e677fd34ee383b2102b8818476e3be0be5a9aea66c25",
+      "sha256": "1782ff0c9af57a34602efe38793ad3127f4c1010ede998fe8aa2c990b9441b13",
+      "bytes": 13974,
       "caption": "Снежная буря."
     },
     {
@@ -250,10 +250,10 @@
       "file": "app/games/zoollywood-art/tile-tent.webp",
       "width": 480,
       "height": 336,
-      "source": "zoollywood_tent_v2_1798648683521.jpg",
-      "sourceSha256": "e07b4e3dd7b2a86805b8ec756ddf894c77f814c6dfa375dec70c4209b12c4ef5",
-      "sha256": "542bab21fc52da7917607e44ba6848b76a259238303aaa3744b26a513503fc2a",
-      "bytes": 21328,
+      "source": "zoo_ref_tent_v2_fixed.jpg",
+      "sourceSha256": "d9725b6a051e142edec0e8203c6735becd05007f2cf9125144726f417ca58d9f",
+      "sha256": "bfac39f9b36580e4d8cdddbafadd23d63576774e37cf471510a14e34d69a5029",
+      "bytes": 21404,
       "caption": "Палатка."
     }
   ]

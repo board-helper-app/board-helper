@@ -1,7 +1,7 @@
 {
   "game": "coffeerush",
-  "version": "0.109.1",
-  "style": "Warm sunlit oak cafe tabletop style matching Zvezda Coffee Rush components and exact 4x4 board layout; zero text.",
+  "version": "0.112.0",
+  "style": "Reference-matched sunlit cream-oak cafe tabletop rulebook style matching the real Zvezda Coffee Rush components (exact 16-tile 4x4 ingredient board with gold topping ribbons, apron barista meeples, translucent mini mugs, 4-compartment ingredient trays, herringbone player boards, red +2 upgrade tiles, yellow Rush tokens, floral Cafe token); zero text.",
   "cover": {
     "file": "app/games/covers/coffeerush.webp",
     "width": 512,
@@ -16,10 +16,10 @@
       "file": "app/games/coffeerush-art/setup.webp",
       "width": 768,
       "height": 512,
-      "source": "coffeerush_setup_1798634482177.jpg",
-      "sourceSha256": "2b9618fe6fdfe35e4a1249cd4cddcac75e6622491cee03bc6b99bf5c45d40ffa",
-      "sha256": "134ae15a8eca5806a2d677f5988a5c81b4ffe9fd059ceead5ea1547fc259fe02",
-      "bytes": 61126,
+      "source": "cr_ref_setup_1798806528781.jpg",
+      "sourceSha256": "f8bce8b1379ba06739a6ff7edefb00073840ade81fdc8c23dce6677ec047e807",
+      "sha256": "fa55f24730a3ef6bc055cfb4ab20bcf455332b5b97f10ea241311d10ba45cdae",
+      "bytes": 59696,
       "caption": "Поле ингредиентов в центре, рядом запас ингредиентов, жетоны спешки и стопка заказов. У игрока планшет: 4 стола заказов справа, жетоны улучшений лицом вниз, 3 чашки сверху."
     },
     {
@@ -27,10 +27,10 @@
       "file": "app/games/coffeerush-art/board.webp",
       "width": 768,
       "height": 512,
-      "source": "coffeerush_board_1798634454077.jpg",
-      "sourceSha256": "e996ca5bb48bb13c4ec75d7a98d37e028b9ded07a836ec75bd383a6e0500b4a3",
-      "sha256": "48a77d54fdbc614d089b9febaf05bace1b2e8fd6525580a2b62bab145458a33a",
-      "bytes": 55828,
+      "source": "cr_ref_board_1798806486321.jpg",
+      "sourceSha256": "df6e0315f40d41fd2c9d09ac978e51036a892165bbb0a3bb8b720028a7055250",
+      "sha256": "8b100fb062f7a36f5d278da0edef4297dab9b444a69a331b98deeb4ba2c813ae",
+      "bytes": 42830,
       "caption": "Поле ингредиентов: 16 клеток 4 × 4 с точным расположением ингредиентов. На клетке стоит одна фишка; угловые клетки и 4 добавки отмечены."
     },
     {
@@ -38,10 +38,10 @@
       "file": "app/games/coffeerush-art/move.webp",
       "width": 768,
       "height": 512,
-      "source": "coffeerush_move_v2_1798634563419.jpg",
-      "sourceSha256": "fdc30e9bd8a25643e263aa024fee4fc49b7f0098cfb3ab30811f67c84d819820",
-      "sha256": "fba154d6726f1b2eec64232b6adbff1c11a8ff04ec40e101e9c3b4ed818fe73f",
-      "bytes": 56944,
+      "source": "cr_ref_move_1798806476535.jpg",
+      "sourceSha256": "0b75ec4347045d7989e647435279a466185f234d25082f314b0999db80511021",
+      "sha256": "a07a3cbb7ae18270f0b4fc4ec43b1b08a220adc33ed6d53c0353303ad6aeac32",
+      "bytes": 35108,
       "caption": "Фишка делает 3 шага по горизонтали и вертикали и берёт по ингредиенту с каждой клетки, куда шагнула. Через занятую клетку пройти можно, остановиться на ней нельзя."
     },
     {
@@ -49,10 +49,10 @@
       "file": "app/games/coffeerush-art/first.webp",
       "width": 768,
       "height": 512,
-      "source": "coffeerush_first_1798634551825.jpg",
-      "sourceSha256": "9aedd0e8716d9b75031a064522f5a945a635723e3aed8b2fe014b642ab74edd8",
-      "sha256": "f222e5914bb673dd270f44b32042c820819bc5b3ad77eabd307e2318c5f15dd7",
-      "bytes": 34408,
+      "source": "cr_ref_first_1798806513310.jpg",
+      "sourceSha256": "7095f090dbabadab23ed4b74904770d190872588d92d10874be457dc7b78061b",
+      "sha256": "6abd06635879b9daae9a9656150e3a9aea985e0520ca66822f6ac23bbc1e6ed3",
+      "bytes": 43714,
       "caption": "Первые заказы: первому игроку 2 карточки на стол 1 и 1 на стол 2, остальным по 1 на столы 1 и 2. С вариантом «меньше удачи» на столе 1 у каждого ристретто или эспрессо."
     },
     {
@@ -60,10 +60,10 @@
       "file": "app/games/coffeerush-art/hurry.webp",
       "width": 768,
       "height": 512,
-      "source": "coffeerush_hurry_jpg_1798634585543.jpg",
-      "sourceSha256": "eaf00a584e5a31aeeaeb754867781ecc909b942fa59829aa6dea9ff325a40079",
-      "sha256": "41fe2a00833a28c3333f040e5d684d9df3401a96263bb5d722fd3abef4a789eb",
-      "bytes": 61990,
+      "source": "cr_ref_hurry_v2_1798807448565.jpg",
+      "sourceSha256": "88a8b9a3942cc8b96a06632bc7440480a2df508cc9ee0b5ed9b5a9a88ba12eed",
+      "sha256": "ddc9cd3c766777e14252ccceb73e4a4ec6cf16bcf56ed80c3bbe6523ed18a29b",
+      "bytes": 41504,
       "caption": "Сброшенный жетон спешки — ещё один шаг и ещё один ингредиент. За ход их можно сбросить сколько угодно."
     },
     {
@@ -71,10 +71,10 @@
       "file": "app/games/coffeerush-art/cups.webp",
       "width": 768,
       "height": 512,
-      "source": "coffeerush_cups_1798634680841.jpg",
-      "sourceSha256": "83fc9431878947a54c6004e4ff24ed57d461d73697854157ee973b6947370052",
-      "sha256": "5098e15999ff784ee57c60a8d910ae30f9bb2b9669845cbb926f9a242f5948ae",
-      "bytes": 53112,
+      "source": "cr_ref_cups_1798806599368.jpg",
+      "sourceSha256": "c3ead30f81ad96e3ca8514860909331caf4f62f9d0001298899c945002eb3ac7",
+      "sha256": "11b8dd685ed147ff59976b78da628f140547c5e0143d65756c714a807be23fa8",
+      "bytes": 38830,
       "caption": "Полученные ингредиенты разложены по трём чашкам; лишний возвращается в запас. Из чашки в чашку перекладывать нельзя."
     },
     {
@@ -82,10 +82,10 @@
       "file": "app/games/coffeerush-art/order.webp",
       "width": 768,
       "height": 512,
-      "source": "coffeerush_order_v2_1798634716204.jpg",
-      "sourceSha256": "62abe5c6bbfaf89d5a77c6ecdbe6455173d7c8f5448fe75a634bd18641e0bbd9",
-      "sha256": "05380597ecb84f2c49006b8e07b1e137c2baeadf98ee03d214828461d2d1eab0",
-      "bytes": 61700,
+      "source": "cr_ref_order_1798806563533.jpg",
+      "sourceSha256": "7702e487a6f998b226af9ad7ff1ae8ad481d97a40d30140ae65a194fff117137",
+      "sha256": "9d0553419a7aa769c587fadd87672955d587bc92c1f996deeb9152a6d46b3fe7",
+      "bytes": 27300,
       "caption": "Карточка заказа и чашка с теми же ингредиентами: заказ выполнен, карточка лицом вниз — в левый верхний угол планшета. Лишний ингредиент — заказ не выполнен."
     },
     {
@@ -93,10 +93,10 @@
       "file": "app/games/coffeerush-art/seasonal.webp",
       "width": 768,
       "height": 512,
-      "source": "coffeerush_seasonal_1798634677410.jpg",
-      "sourceSha256": "26c22632c84ad9783384ce331fb4dd3d56a30fcff59856c896d46e497d961a52",
-      "sha256": "9b72c6912e56a74aee7ae9aadc97edf28bb2ac1d80e16ef333ecd3785cae3a6c",
-      "bytes": 59170,
+      "source": "cr_ref_seasonal_1798806554733.jpg",
+      "sourceSha256": "5f046302afeb34fe0b1e5808c0335242224e731be92e6c80bbccebddea6573db",
+      "sha256": "3eed427bce1df953e685f4ae79fe23ce15eab69a4c9727f8ff9f78d0cd251b88",
+      "bytes": 34072,
       "caption": "Выполнен заказ «Сезонное меню» — игрок берёт из запаса 1 жетон спешки."
     },
     {
@@ -104,10 +104,10 @@
       "file": "app/games/coffeerush-art/neworders.webp",
       "width": 768,
       "height": 512,
-      "source": "coffeerush_neworders_1798634807225.jpg",
-      "sourceSha256": "33441dd7924aa61e0a236aeff0eb916c8c47e7479f842f3ef780c42888bf5dfc",
-      "sha256": "4a5e8bada8da78d03091b8dffdb0296351cb3f82459451ed15f30448ab8bceca",
-      "bytes": 42952,
+      "source": "cr_ref_neworders_1798806596585.jpg",
+      "sourceSha256": "174197163d876e2cc51581e6c9cc81a1b0ae8e2107034e7a54694aad9ede5b95",
+      "sha256": "d0c4f3d46816108fb6ea6373a2816ca2222cdd38c7781f4b819374d5b0d1cf83",
+      "bytes": 43396,
       "caption": "Игрок выполнил 2 заказа: двое соседей слева, сначала ближний, берут по 2 карточки из стопки на свой стол 1."
     },
     {
@@ -115,10 +115,10 @@
       "file": "app/games/coffeerush-art/shift.webp",
       "width": 768,
       "height": 512,
-      "source": "coffeerush_shift_1798634771435.jpg",
-      "sourceSha256": "da6da8f4ead088685113fa3ec957d0a750994e1ac9dcd39ff89f1973868fd47f",
-      "sha256": "d217e0a20b463dac47cde60f9a2cdb16fffa63ae962935d0b9afa5c39b1c1bb7",
-      "bytes": 40896,
+      "source": "cr_ref_shift_1798806585086.jpg",
+      "sourceSha256": "9aeabc99c684b2fad5913080e5b1563f3e9aa435069388d2d1151ba0ae61a757",
+      "sha256": "082af057778f2f852b09a565862dbb0b68c111ae814b983b5e043c2ed66f7e1d",
+      "bytes": 29446,
       "caption": "Конец хода: заказы сдвигаются на один стол вниз, карточка со стола 4 становится штрафной, игрок берёт жетон спешки."
     },
     {
@@ -126,10 +126,10 @@
       "file": "app/games/coffeerush-art/cafe.webp",
       "width": 768,
       "height": 512,
-      "source": "coffeerush_cafe_v2_1798634920289.jpg",
-      "sourceSha256": "2d83b72234826a4b3e4775666f5fc61597481d920f3efdee93c85d9689896e2e",
-      "sha256": "5c0d2dc0d7e12e66210147ced4545b5de005792b5e666928fdc0801e0700065d",
-      "bytes": 60472,
+      "source": "cr_ref_cafe_1798806708389.jpg",
+      "sourceSha256": "d29829929313ffefb0d120f2313bf2351c89f2312dc92960e1777b00e7fe45cf",
+      "sha256": "35757139e3f7c459616c83257df0091d41e4c000b9aa516fa1dc29467ead94ab",
+      "bytes": 32918,
       "caption": "Жетон кофейни: «Открыто» — игра идёт; кончилась стопка или у кого-то 5 штрафов и больше — «Закрыто» — игра кончается после хода игрока справа от первого."
     },
     {
@@ -137,10 +137,10 @@
       "file": "app/games/coffeerush-art/upgrades.webp",
       "width": 768,
       "height": 512,
-      "source": "coffeerush_upgrades_1798634859864.jpg",
-      "sourceSha256": "4eb24cabadac4e241d2f9d6f1add786acbd2f9eaa780ff131a59105bcfc67468",
-      "sha256": "e5bac5d4911c79a2ba6a05e047d81287d51592858ad22c832ff5ae0505bd59e2",
-      "bytes": 64208,
+      "source": "cr_ref_upgrades_1798806632680.jpg",
+      "sourceSha256": "40a4fa5ea5869efaceeea8f032b3de6c9b89cf2c914e6ad4e90d2b58932e5a3b",
+      "sha256": "fe7df8a6bffb59d417318a87c9e28baf3f5cb3e6392fdaec0fa399d7c70292f8",
+      "bytes": 34664,
       "caption": "Четыре улучшения: двойные фишки, перемещение по диагонали, двойные углы, двойные добавки. Открыть одно — сбросить 3 выполненных заказа в начале хода."
     },
     {
@@ -148,10 +148,10 @@
       "file": "app/games/coffeerush-art/score.webp",
       "width": 768,
       "height": 512,
-      "source": "coffeerush_score_1798634915046.jpg",
-      "sourceSha256": "50063bf25fdd7728a28c37cb017f2e207a0b3de6a0e97023dff9f3e7e7f92bd8",
-      "sha256": "6487d6d0c0ad914da1ef446441911e9905319aacccf07e5266f8fb228ff77723",
-      "bytes": 74804,
+      "source": "cr_ref_score_1798806638323.jpg",
+      "sourceSha256": "d289eeaa58c983d6c36be472b8635a3057ec4fa2a376ce10a6a8cda89b852ca3",
+      "sha256": "47621e0aa16a031bdc528f3515e9f930e347ba777bd67c3ee699da40fa5cea73",
+      "bytes": 39708,
       "caption": "Подсчёт: 7 выполненных заказов — 7 очков, 2 улучшения — 4 очка, 3 штрафа — минус 3; итого 8."
     },
     {
@@ -159,10 +159,10 @@
       "file": "app/games/coffeerush-art/duo.webp",
       "width": 768,
       "height": 512,
-      "source": "coffeerush_duo_1798635009119.jpg",
-      "sourceSha256": "f64c7be149f1c08c4c694f9c35b9c840b587805f12f89a00e9af2bc421dd5fa1",
-      "sha256": "bfebbceae5f8f7f42f973453e3ea1df1710f92fd3d91aba7e9de28c4925a3131",
-      "bytes": 52910,
+      "source": "cr_ref_duo_1798806686136.jpg",
+      "sourceSha256": "9ad57d21c724c6ab2d6f55999494811d6579d5869dc5b628337ff19d2bde1160",
+      "sha256": "ea2fc8e166bee3970f2defe957cb5302b481741075243d2596b5a08aed18b379",
+      "bytes": 59876,
       "caption": "Вдвоём: у каждого 2 фишки своего цвета, за ход ходит одна из них. В конце хода — ещё 1 заказ из стопки на свой стол 1."
     },
     {
@@ -170,10 +170,10 @@
       "file": "app/games/coffeerush-art/tile-pawns.webp",
       "width": 480,
       "height": 336,
-      "source": "coffeerush_upgrades_1798634859864.jpg",
-      "sourceSha256": "4eb24cabadac4e241d2f9d6f1add786acbd2f9eaa780ff131a59105bcfc67468",
-      "sha256": "fd4533e7dcc82b35ccb1edf0c3bad3a786e982a138deaf3dab276cfb90435a65",
-      "bytes": 12366,
+      "source": "cr_ref_upgrades_1798806632680.jpg",
+      "sourceSha256": "40a4fa5ea5869efaceeea8f032b3de6c9b89cf2c914e6ad4e90d2b58932e5a3b",
+      "sha256": "5bb05d33b61a8c0d2fdb5330a79e2b5c5c78de0cbebc82beacde5a2c173f5833",
+      "bytes": 9432,
       "caption": "Двойные фишки: 2 ингредиента при проходе через занятую клетку."
     },
     {
@@ -181,10 +181,10 @@
       "file": "app/games/coffeerush-art/tile-diag.webp",
       "width": 480,
       "height": 336,
-      "source": "coffeerush_upgrades_1798634859864.jpg",
-      "sourceSha256": "4eb24cabadac4e241d2f9d6f1add786acbd2f9eaa780ff131a59105bcfc67468",
-      "sha256": "de8786a08a27f528b1c461ce4b116c97ad16d0109141b73b87e10a2a2e153bda",
-      "bytes": 12298,
+      "source": "cr_ref_upgrades_1798806632680.jpg",
+      "sourceSha256": "40a4fa5ea5869efaceeea8f032b3de6c9b89cf2c914e6ad4e90d2b58932e5a3b",
+      "sha256": "58fe39341c0dae8b5709ff6b8c7aee02e6bf93e020ff5ecef6b65e380b9d5610",
+      "bytes": 9816,
       "caption": "По диагонали: перемещение по диагоналям."
     },
     {
@@ -192,10 +192,10 @@
       "file": "app/games/coffeerush-art/tile-corners.webp",
       "width": 480,
       "height": 336,
-      "source": "coffeerush_upgrades_1798634859864.jpg",
-      "sourceSha256": "4eb24cabadac4e241d2f9d6f1add786acbd2f9eaa780ff131a59105bcfc67468",
-      "sha256": "c4714c761b8b421749c317cc92769df431994b5539c1235d5b8e42d66a8827ef",
-      "bytes": 11260,
+      "source": "cr_ref_upgrades_1798806632680.jpg",
+      "sourceSha256": "40a4fa5ea5869efaceeea8f032b3de6c9b89cf2c914e6ad4e90d2b58932e5a3b",
+      "sha256": "95ce1ae040682e4b65b8701f8f32ff995e718061191a40061b52459c04f3b09c",
+      "bytes": 9210,
       "caption": "Двойные углы: 2 ингредиента с угловых клеток."
     },
     {
@@ -203,10 +203,10 @@
       "file": "app/games/coffeerush-art/tile-toppings.webp",
       "width": 480,
       "height": 336,
-      "source": "coffeerush_upgrades_1798634859864.jpg",
-      "sourceSha256": "4eb24cabadac4e241d2f9d6f1add786acbd2f9eaa780ff131a59105bcfc67468",
-      "sha256": "74e98e08f325f0ac9d41538631d91838a07f7ee520a18e61c32ca3956ae957da",
-      "bytes": 14858,
+      "source": "cr_ref_upgrades_1798806632680.jpg",
+      "sourceSha256": "40a4fa5ea5869efaceeea8f032b3de6c9b89cf2c914e6ad4e90d2b58932e5a3b",
+      "sha256": "4a7bdad8c03cba891f6d79ff4a7a21515821480741311f59af28411635f60f08",
+      "bytes": 9988,
       "caption": "Двойные добавки: 2 ингредиента с карамели, шоколада, воды и чая."
     },
     {
@@ -214,10 +214,10 @@
       "file": "app/games/coffeerush-art/tile-hurry.webp",
       "width": 480,
       "height": 336,
-      "source": "coffeerush_hurry_jpg_1798634585543.jpg",
-      "sourceSha256": "eaf00a584e5a31aeeaeb754867781ecc909b942fa59829aa6dea9ff325a40079",
-      "sha256": "7cee92a849d695c2c27e9a692352b410b4bb3b9bb9fe88975473b0a4f904c9d1",
-      "bytes": 32370,
+      "source": "cr_ref_hurry_v2_1798807448565.jpg",
+      "sourceSha256": "88a8b9a3942cc8b96a06632bc7440480a2df508cc9ee0b5ed9b5a9a88ba12eed",
+      "sha256": "b494bd98d51c71288993f4ea22e46c5e54da11dd7d807cd5462696b603f1356e",
+      "bytes": 23320,
       "caption": "Жетон спешки: +1 шаг и ингредиент."
     },
     {
@@ -225,10 +225,10 @@
       "file": "app/games/coffeerush-art/tile-seasonal.webp",
       "width": 480,
       "height": 336,
-      "source": "coffeerush_seasonal_1798634677410.jpg",
-      "sourceSha256": "26c22632c84ad9783384ce331fb4dd3d56a30fcff59856c896d46e497d961a52",
-      "sha256": "298272aaf82bfe3033a82d29f9d3ed6f9fac929a2dc9640f46e08880e8869ae6",
-      "bytes": 29162,
+      "source": "cr_ref_seasonal_1798806554733.jpg",
+      "sourceSha256": "5f046302afeb34fe0b1e5808c0335242224e731be92e6c80bbccebddea6573db",
+      "sha256": "2b4169e28f14b284eca29de2f5938df84d72de40360cf4b72ec05b68dead059a",
+      "bytes": 18300,
       "caption": "Сезонное меню и штрафы: +1 жетон спешки."
     }
   ]
