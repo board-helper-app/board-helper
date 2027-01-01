@@ -1,6 +1,6 @@
 {
-  "version": "0.107.0",
-  "approved": "2026-12-30",
+  "version": "0.115.0",
+  "approved": "2027-01-02",
   "outputDirectory": "app/games/kingof12-art",
   "quality": 86,
   "cover": {
@@ -17,80 +17,88 @@
       "file": "set.webp",
       "width": 768,
       "height": 512,
-      "sourceSha256": "14d893026c847f59be9a1d8070e44f1ec5ab47ae0ac66a3dc82bf0bd4769c58f",
-      "sha256": "651093829adba08132d36be9a0e190b556363d368e766148155c0f452661a922",
-      "bytes": 40120,
-      "caption": "Набор из семи карт: Рыцарь и ещё шесть, среди них хотя бы две с голубым кристаллом. У всех игроков одинаковый набор."
+      "sourceSha256": "aefffc5957f3d48a331ff001bd053fa27c02c3bf3a836c38f62310aee04ceff6",
+      "sha256": "dd7534b454663d05fb92ca9200131884785d9809277c3daa70f2c49e856def16",
+      "bytes": 68948,
+      "caption": "Набор из семи карт: Рыцарь и ещё шесть, среди них хотя бы две с голубым кристаллом. У всех игроков одинаковый набор.",
+      "source": "k12_ref_set_jpg_1798827082214.jpg"
     },
     {
       "key": "cancel",
       "file": "cancel.webp",
       "width": 768,
       "height": 512,
-      "sourceSha256": "570760f3e1acef235fe0700dff5b12386690a7d94f088fe1484c2e083e9fbb9f",
-      "sha256": "39bb661a5311505820431f7e5a2988c90af31b798de61a4e47673eb27dadf0fe",
-      "bytes": 68654,
-      "caption": "Двое выложили Алхимика: обе карты отменены и сброшены без эффекта. Оборотень третьего игрока работает."
+      "sourceSha256": "ad204c563a728db5f07b671f16c6825dcb05635d397408ac2934d8c0b7b3f759",
+      "sha256": "62bdb5460d6964c477ce030bf4d3985fc3394892c6adc31928b9a6f12a248307",
+      "bytes": 87512,
+      "caption": "Двое выложили Алхимика: обе карты отменены и сброшены без эффекта. Оборотень третьего игрока работает.",
+      "source": "k12_ref_cancel_1798827099745.jpg"
     },
     {
       "key": "value",
       "file": "value.webp",
       "width": 768,
       "height": 512,
-      "sourceSha256": "8fc49e17f9e5bf292dbb3397a080c73cf1038af438f39e76cb231cf919e5efb5",
-      "sha256": "aafbad489d34d56a212af0242db0be22d033aa3054c17e5f9b5308f1a99c6283",
-      "bytes": 59398,
-      "caption": "Оборотень с кристаллом поворачивает кубик с 3 на 10. Алхимик без кристалла грань не меняет: значение 10 становится 20, его запоминают."
+      "sourceSha256": "02652f8418b1282f5cff4983da1bb15ec423fd982d9d4a15f7265c780d21f80e",
+      "sha256": "5c91a42f99f5b4691e5d3e1df5ddf950714ebe529e6d3b894198251e3da6aceb",
+      "bytes": 85964,
+      "caption": "Оборотень с кристаллом поворачивает кубик с 3 на 10. Алхимик без кристалла грань не меняет: значение 10 становится 20, его запоминают.",
+      "source": "k12_ref_value_jpg_1798827079406.jpg"
     },
     {
       "key": "die",
       "file": "die.webp",
       "width": 768,
       "height": 512,
-      "sourceSha256": "5db4b84f7ea294e6b63621b103931258f848db5ae2b600a46c258cf8b9d1db84",
-      "sha256": "60844692b24ccae444b828282f0b6126e31d922c9c384d02f99ed168f1f3b455",
-      "bytes": 54436,
-      "caption": "Двенадцатигранник: у верхней грани пять соседних, противоположные грани в сумме дают 13."
+      "sourceSha256": "7cf5df24ae7eb50dbbbf1050c09f2241c1bb5bb3ace75f50f5be80e55172374e",
+      "sha256": "cdf6f3f0c2d313fe196ee4ad9cfb33324a4073c42d4f643ad92224e253abea7c",
+      "bytes": 34744,
+      "caption": "Двенадцатигранник: у верхней грани пять соседних, противоположные грани в сумме дают 13.",
+      "source": "k12_ref_die_1798827191387.jpg"
     },
     {
       "key": "compare",
       "file": "compare.webp",
       "width": 768,
       "height": 512,
-      "sourceSha256": "a4a4fdc9f93df964495baedd425faff0f5890b4f83e644249f9981f7a1f83184",
-      "sha256": "fa21a13a9ca53c64873fff7e32b9220c0186328fe2c8740dc6cc56fa3770e3ba",
-      "bytes": 58280,
-      "caption": "У Леи и Тома по 10: их кубики отменены и закрыты рукой. У Мии 7 — наибольшее из оставшихся, она берёт жетон 2."
+      "sourceSha256": "418e06593fdcec11c72368df62fffb848ef5bb04a80f8fea1f46712b20779a29",
+      "sha256": "489d8f86aa0098c225bd1d869c59a253321cae4c0d7c5d0b2c3eb1f2e7e8357d",
+      "bytes": 83020,
+      "caption": "У Леи и Тома по 10: их кубики отменены и закрыты рукой. У Мии 7 — наибольшее из оставшихся, она берёт жетон 2.",
+      "source": "k12_ref_compare_1798827158180.jpg"
     },
     {
       "key": "roundend",
       "file": "roundend.webp",
       "width": 768,
       "height": 512,
-      "sourceSha256": "a4f0630db8109563b52e9c9928facc9321d5eeff617060156ae5bf2e24bd87ce",
-      "sha256": "40ec3cdd60c41513b15e7377d953f9909f49bd220c7ff4c13393a9925cf30be1",
-      "bytes": 55252,
-      "caption": "Раунд кончается, когда у игрока в руке осталась одна карта или набралось 8 очков и больше."
+      "sourceSha256": "e2724d94fb5a9225f81c81a5c2bcfb1eaeba15f7f9e0ab4d31cb2e0a7a86b304",
+      "sha256": "95b773d347b9833a3cb8ad7e39f464188ef98b7f25f78b3767617589f49d96b2",
+      "bytes": 100718,
+      "caption": "Раунд кончается, когда у игрока в руке осталась одна карта или набралось 8 очков и больше.",
+      "source": "k12_ref_roundend_1798837014298.jpg"
     },
     {
       "key": "points",
       "file": "points.webp",
       "width": 768,
       "height": 512,
-      "sourceSha256": "b121bbd4f0be70554d5fee496827a266e1431ba1f0491939b1212dd1a9245340",
-      "sha256": "46e40f9bbdba3c2fe64414706de761559188a24ddd81e0402358283fcc4ba587",
-      "bytes": 45770,
-      "caption": "У Мии и Тома по 6 очков — суммы отменяются. Лея с 3 очками выигрывает раунд и кладёт карту под свой кубик."
+      "sourceSha256": "49ed715c2b5dbcdc368fa42dec6b5eabcb52722df29ad180b21529426f6f9205",
+      "sha256": "247b01210f99227eab68d9ae89c638dc4b5a70eae6a391b42d20ecde3b5b42b1",
+      "bytes": 108724,
+      "caption": "У Мии и Тома по 6 очков — суммы отменяются. Лея с 3 очками выигрывает раунд и кладёт карту под свой кубик.",
+      "source": "k12_ref_points_1798827148811.jpg"
     },
     {
       "key": "win",
       "file": "win.webp",
       "width": 768,
       "height": 512,
-      "sourceSha256": "0237c1093af11ae5533c8fab09fd57cee7d8473b718c1119c59fc112ae2cdd9a",
-      "sha256": "fa568c8f88d7d9ad23174d50ca45339dba7de503e1713adf68531f0212dbb94b",
-      "bytes": 75806,
-      "caption": "Две карты под кубиком: игрок выиграл два раунда и победил в игре."
+      "sourceSha256": "0815373e04a1cea8db8ef360111233cf5774c0d15cfaad580383d2b9ee5f05d7",
+      "sha256": "347744c5cf16d6f2ea7cd59dcd1c12cff85c84eec7c7478d2ccad043de582295",
+      "bytes": 64878,
+      "caption": "Две карты под кубиком: игрок выиграл два раунда и победил в игре.",
+      "source": "k12_ref_win_jpg_1798827169352.jpg"
     }
   ]
 }

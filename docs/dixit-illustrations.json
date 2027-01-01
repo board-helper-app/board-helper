@@ -1,6 +1,6 @@
 {
-  "version": "0.107.0",
-  "approved": "2026-12-30",
+  "version": "0.115.0",
+  "approved": "2027-01-02",
   "outputDirectory": "app/games/dixit-art",
   "quality": 86,
   "cover": {
@@ -17,90 +17,99 @@
       "file": "setup.webp",
       "width": 768,
       "height": 512,
-      "sourceSha256": "35e9939885688236bada10614cf19b66a0ad554ffc5dfacd13740e82cb2418e6",
-      "sha256": "31cc260f06c69a711a7c7ce84e283a27140e7242d5cc5a892742d9800652fa75",
-      "bytes": 76368,
-      "caption": "Кролики на клетке 0 счётчика очков, по 6 карт в руке, жетоны голосования одного цвета: их столько, сколько игроков."
+      "sourceSha256": "33215a0c5ea87082bbb0c799bce4c9db1326a50504710af8aaf981766896fef8",
+      "sha256": "6b2e18acc8d055c216802e5126e98cf5e1ab65c156677a85d4f789e3033e3f3f",
+      "bytes": 87374,
+      "caption": "Кролики на клетке 0 счётчика очков, по 6 карт в руке, жетоны голосования одного цвета: их столько, сколько игроков.",
+      "source": "dx_ref_setup_v2_1798837015724.jpg"
     },
     {
       "key": "tell",
       "file": "tell.webp",
       "width": 768,
       "height": 512,
-      "sourceSha256": "f7a18525498bc0211e663dda59a78fc1b80c3fd6338e22efb5f420e6968ddc29",
-      "sha256": "95d418bc7e4a495530dd5784e3bcd0c06022f23b71d0e5a38b71ff99dd672598",
-      "bytes": 63990,
-      "caption": "Рассказчик выбрал одну из шести карт и загадывает ассоциацию к ней, не показывая карту."
+      "sourceSha256": "574519cfe6e5713d7327993acaaacc48b786811fd2269dc81c1e98b1c483db6d",
+      "sha256": "aa2973052c2b57406eebc58210a79fec627ca25d6a8ce16de6b49f0e99c1be81",
+      "bytes": 71236,
+      "caption": "Рассказчик выбрал одну из шести карт и загадывает ассоциацию к ней, не показывая карту.",
+      "source": "dx_ref_tell_1798826839583.jpg"
     },
     {
       "key": "give",
       "file": "give.webp",
       "width": 768,
       "height": 512,
-      "sourceSha256": "5dcd2554f0c6b6ce320ec061fde31be58fca15c36092237dfd9cfcc16d4a8d06",
-      "sha256": "3963f99b1ac3799dabdcd35f9de59073d608a9eb4b652e5b11bb48e76f5c535d",
-      "bytes": 60742,
-      "caption": "Четыре игрока отдают рассказчику по карте лицом вниз, он перемешивает их со своей."
+      "sourceSha256": "bb6f8dd8531660feea91e15d5c4f6c8d135219baad5015cb6b7b38c55fc914c0",
+      "sha256": "b68ea7e983c67d709453f999415fdcb75dfd33d6f2e6d1cbca805b2e67cf8e1f",
+      "bytes": 59388,
+      "caption": "Четыре игрока отдают рассказчику по карте лицом вниз, он перемешивает их со своей.",
+      "source": "dx_ref_give_jpg_1798826843274.jpg"
     },
     {
       "key": "table",
       "file": "table.webp",
       "width": 768,
       "height": 512,
-      "sourceSha256": "af0ba1fea7a90cb36ade13fde9638b28edfcb54b6942e445b6a220b081037544",
-      "sha256": "1d104f53aa400c27a1e8934afd3c6436826fa5b9ede34f26140f078a5a06bfae",
-      "bytes": 76256,
-      "caption": "Пять карт лежат в ряд лицом вверх и пронумерованы слева направо: от 1 до 5."
+      "sourceSha256": "c772930df7aa62244546005a416534661a5fa33c075fe80ec9ab8a115c58ba2e",
+      "sha256": "3c2ca1f7bf153e1a386d8594438227c8aaaf6849e91242e6d344b3e903bb1652",
+      "bytes": 76352,
+      "caption": "Пять карт лежат в ряд лицом вверх и пронумерованы слева направо: от 1 до 5.",
+      "source": "dx_ref_table_1798826881912.jpg"
     },
     {
       "key": "vote",
       "file": "vote.webp",
       "width": 768,
       "height": 512,
-      "sourceSha256": "7467ec4e387684fc0cc719980fe486ebfaa32fe357f43ea1e75ddfb57e4f8079",
-      "sha256": "ec0c2e92ac8340e3fdcac8abb035425eb81e2a342a344ad9677b2d7c0a8ebfd9",
-      "bytes": 66466,
-      "caption": "Жетоны голосования лежат рубашкой вверх, потом их открывают: 1, 1, 3 и 4."
+      "sourceSha256": "adf81d7d93b9a303c713333f87f7b398e8d59ef293b7968a9dd72ea48f429aeb",
+      "sha256": "abf5bbd4df76ab50583f39741fa8e676edde71846bb8ef2de0cf6eae475599a0",
+      "bytes": 62232,
+      "caption": "Жетоны голосования лежат рубашкой вверх, потом их открывают: 1, 1, 3 и 4.",
+      "source": "dx_ref_vote_1798826841760.jpg"
     },
     {
       "key": "score",
       "file": "score.webp",
       "width": 768,
       "height": 512,
-      "sourceSha256": "923c4811adea66bcbe33cd605dda65ba1d032b015f2820354c0d961b7530e6db",
-      "sha256": "eb279dd8ecd21c264ffa78544daee0a6f533ec25dc44af943a4737d087f05d57",
-      "bytes": 50530,
-      "caption": "Угадали все или не угадал никто — рассказчику 0, остальным по 2. Угадали некоторые — рассказчику и угадавшим по 3. И ещё по очку за каждый голос за вашу карту."
+      "sourceSha256": "88518541961c0cedfb59a83d9c05c9a34163e2cc47257fb2b03de6a857a9b873",
+      "sha256": "36828002f6ecab804a2b4a84d1efcb1a10cefdcb835eb2c9bcdbc9de3c64b2c2",
+      "bytes": 50438,
+      "caption": "Угадали все или не угадал никто — рассказчику 0, остальным по 2. Угадали некоторые — рассказчику и угадавшим по 3. И ещё по очку за каждый голос за вашу карту.",
+      "source": "dx_ref_score_1798826973029.jpg"
     },
     {
       "key": "next",
       "file": "next.webp",
       "width": 768,
       "height": 512,
-      "sourceSha256": "3f7f806bf82c2ba597f237c476e993bdae9a139eb51e9176c6bf76fea829203f",
-      "sha256": "72a10c8b0769eb3317cbd8f59c5b4419ebe92f7bde60887dc26189e2ce8580cf",
-      "bytes": 50028,
-      "caption": "Все добирают карты до шести. Рассказчиком становится сосед слева, по часовой стрелке."
+      "sourceSha256": "ccb32c631bbd6a2510e8b8b59cec100ec5e8dc52f7d560cd3c13cd310b65bc34",
+      "sha256": "d3e6dedb6ee84f16378cc1274b1303a22e381877950d03256c184f56bcb365e4",
+      "bytes": 63738,
+      "caption": "Все добирают карты до шести. Рассказчиком становится сосед слева, по часовой стрелке.",
+      "source": "dx_ref_next_v2_1798837007815.jpg"
     },
     {
       "key": "end",
       "file": "end.webp",
       "width": 768,
       "height": 512,
-      "sourceSha256": "a004571d009c5d8db5ca01da8304b37629c795e9ffe2948b3489a6a4c54c4a23",
-      "sha256": "6c664d8c04487a79fe0e22ebca5e238bfd6c61d47d6918204d4b3f30b4caf8b7",
-      "bytes": 62100,
-      "caption": "Зелёный кролик дошёл до 31: игра окончена."
+      "sourceSha256": "ccceb658490f71d1a0cafadba9af43f3086642a35ee278aaccd5a164bd11d0f6",
+      "sha256": "7168b5b6377562850e1319186fee3a14431bac7cb7a674fc65153c4c69b1d859",
+      "bytes": 68032,
+      "caption": "Зелёный кролик дошёл до 31: игра окончена.",
+      "source": "dx_ref_end_jpg_1798826974427.jpg"
     },
     {
       "key": "three",
       "file": "three.webp",
       "width": 768,
       "height": 512,
-      "sourceSha256": "9a41b22a6272d62ab1adc3a54aa777b79f27c2767f9197efb90fb96e80eb8385",
-      "sha256": "608466079e87a47ec84870997dd130856698b521e271a1ea98b57fef6c5b96f8",
-      "bytes": 73030,
-      "caption": "Втроём: по 7 карт в руке, каждый, кроме рассказчика, отдаёт 2 карты, на столе 5 карт."
+      "sourceSha256": "a84a38a2f50b1cdfbd527ce7c91d216a9f3eb4a04d1d3473d218b08202aa9866",
+      "sha256": "af4119fe921ebe3b33bf2d92d450d6e8ae1c0a14bf695d46040eb097617cd423",
+      "bytes": 79494,
+      "caption": "Втроём: по 7 карт в руке, каждый, кроме рассказчика, отдаёт 2 карты, на столе 5 карт.",
+      "source": "dx_ref_three_1798826978450.jpg"
     }
   ]
 }
