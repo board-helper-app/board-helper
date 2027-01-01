@@ -1,17 +1,17 @@
 {
   "game": "quoridor",
-  "version": "0.109.0",
-  "style": "Warm mahogany & maple tabletop photography style matching Gigamic Quoridor wood aesthetic; zero text.",
+  "version": "0.114.0",
+  "style": "Reference-matched Gigamic Quoridor Classic dark mahogany/walnut 9x9 wooden board, light-blonde maple 2-square fences, and 4 stained turned wooden pawns; zero text.",
   "scenes": [
     {
       "id": "start2",
       "file": "app/games/quoridor-art/start2.webp",
       "width": 768,
       "height": 512,
-      "source": "quoridor_start2_v2_refined_1798633945112.jpg",
-      "sourceSha256": "ab646f5191f8046806d88108287cf70a0999ecf6587834db32ad262118c1b09b",
-      "sha256": "9fb69acb0e5efcbb378d41eb6235dab25a2a7dcc2f98d4062204786f16b27a26",
-      "bytes": 55988,
+      "source": "q_ref_start2_1798822764636.jpg",
+      "sourceSha256": "0f4adf29f958c4aa7c08ce3ed5407ccca4ab981880a7d2660323a9dd8050e072",
+      "sha256": "e573724ad2bd6fbc27ee2dcb33c7d38f335697aed9bf8f06544d10efc196b2cc",
+      "bytes": 36386,
       "caption": "Двое: фишки на средних клетках своих первых рядов, у каждого по 10 перегородок."
     },
     {
@@ -19,10 +19,10 @@
       "file": "app/games/quoridor-art/start4.webp",
       "width": 768,
       "height": 512,
-      "source": "quoridor_start4_1798633811053.jpg",
-      "sourceSha256": "748b69c4b8de1bdb227c419106980b9ce391a6609bab9457ee0635581948073d",
-      "sha256": "eaa16384a682212f0ad3e375fdac1564b479633b0309d1bd37c8b121d53789a0",
-      "bytes": 56944,
+      "source": "q_ref_start4_jpg_1798822760479.jpg",
+      "sourceSha256": "c1ed3012e0e52e1e4709ed2110644a717a61278df016d69b6384b2fbd21c3efa",
+      "sha256": "463c72c34b7230b7a91d9ee4aa887f388c0f55f6216c234d56bf038bb9a8df08",
+      "bytes": 24236,
       "caption": "Четверо: фишки в середине каждой стороны поля, у каждого по 5 перегородок."
     },
     {
@@ -30,10 +30,10 @@
       "file": "app/games/quoridor-art/turn.webp",
       "width": 768,
       "height": 512,
-      "source": "quoridor_turn_v2_1798633963062.jpg",
-      "sourceSha256": "f4df79e1901365cdfae440589e4fe69987e50bf093782387724e057c2a364618",
-      "sha256": "46a56e08ed5b2e8e717d0e34dd0113c61e3b7ffa6d58f5e097ba7642ec20d533",
-      "bytes": 60778,
+      "source": "q_ref_turn_1798822797032.jpg",
+      "sourceSha256": "1a0bbf038ecdca176bd116cab66945e6f8eeed1c32240bd80efd3a16fb116c3c",
+      "sha256": "0395b0f79455eaf3e9cc81c0089bde52e6ad3a2e6548d3aca9e6fa6878187d58",
+      "bytes": 53530,
       "caption": "За ход передвиньте фишку или поставьте перегородку. Без перегородок ходят фишкой."
     },
     {
@@ -41,10 +41,10 @@
       "file": "app/games/quoridor-art/move.webp",
       "width": 768,
       "height": 512,
-      "source": "quoridor_move_v3_1798634060939.jpg",
-      "sourceSha256": "ccfc0d405fe4c0582852087dbd6312df54778a8dff24afedd04e025de55a3636",
-      "sha256": "9fa0a7121855e86f272b9f06423ee3c360a761c1159c4e9f192ed4bbf45a0028",
-      "bytes": 86908,
+      "source": "q_ref_move_1798822765358.jpg",
+      "sourceSha256": "b8c77268ab4152c69c5ae7e5133afc927f67ad0d1100792b9643e3871b99d370",
+      "sha256": "77b63d75d9f3da8687a8f58e293700e2d29607fb24056c8705c43ed406bb62b0",
+      "bytes": 83518,
       "caption": "Фишка ходит на одну клетку вперёд, назад, вправо или влево; по диагонали нельзя."
     },
     {
@@ -52,10 +52,10 @@
       "file": "app/games/quoridor-art/around.webp",
       "width": 768,
       "height": 512,
-      "source": "quoridor_around_1798634125610.jpg",
-      "sourceSha256": "dcf62128c8329982f53c626efaa7da9ca48738ca439ba9374affc58ad79e155c",
-      "sha256": "807cf69c5d2ed5ad863957e6a3e60fe8ae6076959433cc134d02cf1adc8dce66",
-      "bytes": 47326,
+      "source": "q_ref_around_1798822962144.jpg",
+      "sourceSha256": "dec282903345f4e00dc143f2c80c6eed48f7b0bea545b9467700b56b52804dc1",
+      "sha256": "8b9b143525be04c48fe5530bf8fa470ee59d819cb15d18eb4192f04d854fa5fd",
+      "bytes": 35382,
       "caption": "Перегородка перед фишкой: пройти прямо нельзя, фишка обходит её."
     },
     {
@@ -63,10 +63,10 @@
       "file": "app/games/quoridor-art/fence.webp",
       "width": 768,
       "height": 512,
-      "source": "quoridor_fence_1798634087225.jpg",
-      "sourceSha256": "0f8ea4347582c7a9d689d37b42e3f2af094d857c45de0f994cef69241bcb59a3",
-      "sha256": "1bcf21a677c227f063e33999d7235db7a5561807bd53d6cd9fdcaa3dae4e701b",
-      "bytes": 24996,
+      "source": "q_ref_fence_jpg_1798822904486.jpg",
+      "sourceSha256": "fca7b1ec3086ce9e463c63c2f9868abd73121ae584555179c27b16f789fdb5c1",
+      "sha256": "7420f7c765b67cccc8268eac8b75a6886b77dc92a47f202db52c41c0f2f676f7",
+      "bytes": 23236,
       "caption": "Перегородку ставят между клетками: она перекрывает два перехода между клетками."
     },
     {
@@ -74,10 +74,10 @@
       "file": "app/games/quoridor-art/open.webp",
       "width": 768,
       "height": 512,
-      "source": "quoridor_open_v2_1798634216715.jpg",
-      "sourceSha256": "090cd12687def11845ab127e7d095b044fc5b78a2067efeb7930069778ebc08b",
-      "sha256": "68e291dfcc158a234a3a91c67ac9965f20ccaf377c3eeb0ef327a082cf0e57a1",
-      "bytes": 67224,
+      "source": "q_ref_open_v3_1798822982870.jpg",
+      "sourceSha256": "8d64a760e2dbc07a734d6b9e0df8a6cebe665df7cbcd8873f7c3192b0fcac4f2",
+      "sha256": "f8221f60e47411d6a7e7c533d5ce3774ac4c8fffb5ac24e506b879805eff7120",
+      "bytes": 31300,
       "caption": "Слева перегородки закрыли выход к финишной линии — так нельзя. Справа проход остался — можно."
     },
     {
@@ -85,10 +85,10 @@
       "file": "app/games/quoridor-art/jump.webp",
       "width": 768,
       "height": 512,
-      "source": "quoridor_jump_1798634191414.jpg",
-      "sourceSha256": "d61175405e327f7a4cdc42bbdfd942eb506a19484af0eb7940cf1bc7480926de",
-      "sha256": "f838b2e39f205f5d1ed9a5e626f9074249644fb05a4d1fc0e4db0f4083bcd411",
-      "bytes": 52364,
+      "source": "q_ref_jump_jpg_1798823036294.jpg",
+      "sourceSha256": "c32f03d1ffcdd266e9637ff402e52dbc4a1521a77871cdb624d92d40820ac5ea",
+      "sha256": "386e7bc24e3fb1f446cd1a0ec9e4aae76d05309f54f58cebd4f65075cb9e5f30",
+      "bytes": 59436,
       "caption": "Фишки стоят лицом к лицу без перегородки: фишка перепрыгивает фишку соперника и встаёт за ней."
     },
     {
@@ -96,10 +96,10 @@
       "file": "app/games/quoridor-art/side.webp",
       "width": 768,
       "height": 512,
-      "source": "quoridor_side_1798634278047.jpg",
-      "sourceSha256": "1ab0917712ef0410546bc3d371eb20c4c82507d70ba08b006d6fb13d54b9f911",
-      "sha256": "b70d73e62068539d3218aeebd3927794dfff3fe34c948c40200e8fc25711ecdc",
-      "bytes": 72028,
+      "source": "q_ref_side_1798823020618.jpg",
+      "sourceSha256": "508d704b0a3a99911422af1efac07089325061371ec40d12a7f8a897c6fbdbcb",
+      "sha256": "92ea4742ef481852e40d17bce18f16371f9aead55d5bd5ba4618ad44bdc4da03",
+      "bytes": 62008,
       "caption": "За фишкой соперника перегородка: можно встать слева или справа от неё, если путь свободен."
     },
     {
@@ -107,10 +107,10 @@
       "file": "app/games/quoridor-art/side-one.webp",
       "width": 768,
       "height": 512,
-      "source": "quoridor_side_one_1798634304485.jpg",
-      "sourceSha256": "8854b7d26ceb4f7b7592bc54303bfc6c1cce5a4885d443ce7e2589479557a579",
-      "sha256": "e996f9f8624cb0ec2d505081540d29165d9a4fcc90cf247c8d6ee54e3b2e7fbd",
-      "bytes": 65310,
+      "source": "q_ref_side_one_jpg_1798823013613.jpg",
+      "sourceSha256": "7e26f4a632d4099ef8aed55d4eda86f1eb9f2fe669a9a687377d0f4d6acb8ade",
+      "sha256": "562ee381de7fbe104e841372611ffec0108646c2f14e967e4c86cefda1fbce22",
+      "bytes": 48634,
       "caption": "Перегородки за соседней фишкой и слева от неё. Прыгнуть можно только вправо."
     },
     {
@@ -118,10 +118,10 @@
       "file": "app/games/quoridor-art/jump4.webp",
       "width": 768,
       "height": 512,
-      "source": "quoridor_jump4_v2_1798634449226.jpg",
-      "sourceSha256": "c5a1ab0283f950df0a62b9191e46b0c64d81d47a975330866a96bfedbdf0ed86",
-      "sha256": "4325f6b9c789c38ed4df8705ffe37d699957200d0bd12da8c4154365a10603a4",
-      "bytes": 59758,
+      "source": "q_ref_jump4_1798823006564.jpg",
+      "sourceSha256": "db35e8b29bbe790a3851f9e3835ae112164421374de53442553c24d696f6a65c",
+      "sha256": "928e73ec3eea5a11f2b08556233f50d2b8a29c802393f7b5b739bd13f9d6ec25",
+      "bytes": 40300,
       "caption": "Вчетвером другая фишка за соперником блокирует прямой прыжок. Можно прыгнуть сбоку от соперника."
     },
     {
@@ -129,10 +129,10 @@
       "file": "app/games/quoridor-art/goal.webp",
       "width": 768,
       "height": 512,
-      "source": "quoridor_goal_1798634391033.jpg",
-      "sourceSha256": "e6e5f32ad6a6b8e3e5740b608882f8a6c916a0f11ed1a6c056601cde26d5ed11",
-      "sha256": "d81aa41987f313d0e60e34e856cb7b0719a36be481543c0b3358c51f783470c6",
-      "bytes": 72670,
+      "source": "q_ref_goal_1798823003317.jpg",
+      "sourceSha256": "5fc63841fa5134079488d5e19de0f31cecb12c8514738c244e6f6d97b6d011cb",
+      "sha256": "f0821f8f47a33ed3efe2d7023449e78ef1381e34f68f64f662113f56db063a29",
+      "bytes": 35790,
       "caption": "Финишная линия — 9 клеток на стороне поля напротив старта. Любая из них — победа."
     }
   ]
