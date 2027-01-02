@@ -7,7 +7,7 @@
    Flying Machines, Messengers, Ferries, Gold Mines, Mage & Witch, Robbers, Crop Circles — every expansion can be chosen.
    Source (sources/dl-carcassonne, not published): the Russian book of Hobby World (karkasson-big-box-rules.pdf from
    hobbygames.ru, 28 pages, text layer). Everything in the box (the user, 01.12.2026).
-   Our own diagrams: scripts/assets/carcassonne-compose.mjs; the cover — the Hobby World box from hobbygames.ru.
+   Our own illustrations: docs/carcassonne-illustrations.json (reference-matched tabletop scenes, 768×512 WebP); the cover — the Hobby World box from hobbygames.ru.
    A game scored at the end, turn after turn (rounds.turns): the score track counts during the game, the app adds the final
    scoring (endScore) — the goods are a majority row (x.majority). Every rule is in docs/rules-check.md. */
 (function () {

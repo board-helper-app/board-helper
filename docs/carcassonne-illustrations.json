@@ -1,0 +1,272 @@
+{
+  "version": "0.117.0",
+  "approved": "2027-01-02",
+  "outputDirectory": "app/games/carcassonne-art",
+  "quality": 86,
+  "scenes": [
+    {
+      "key": "start",
+      "file": "start.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "3e1e8ebb215fefa0756bb1720c42be5f6e478179c493490938937f4c40dd8d33",
+      "sha256": "1e5c3c2f473c657b1a7187feef7c509025503c7a244488a1423a71d1bb209e6a",
+      "bytes": 81028,
+      "caption": "Стартовый квадрат с тёмным оборотом лежит посередине стола; остальные квадраты — стопками лицом вниз.",
+      "source": "carc_ref_start_1798888321053.jpg"
+    },
+    {
+      "key": "meeples",
+      "file": "meeples.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "c95c61ae62bbf8c11e09a8472a03b8a5a2916e6db70f12f01c917c7339e1a487",
+      "sha256": "b23f0efc6467191ccff1dbf41d1a2a00fd7a68012ace8b67feeb2445efa038b6",
+      "bytes": 65696,
+      "caption": "У каждого 8 подданных своего цвета: 7 в запасе, восьмой на нулевом делении дорожки подсчёта очков.",
+      "source": "carc_ref_meeples_1798888387947.jpg"
+    },
+    {
+      "key": "place",
+      "file": "place.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "1f9959eedd78f89532995eee36125d8317c42033db70ec53c0fbc401fd2c4d5e",
+      "sha256": "0c776befcf9c49bc3cd73d0d481a80ed7374bb1d16ed506b4de4bb239c720ff8",
+      "bytes": 78180,
+      "caption": "Новый квадрат касается выложенных хотя бы одной стороной; дорога продолжает дорогу, город — город, поле — поле.",
+      "source": "carc_ref_place_1798888487431.jpg"
+    },
+    {
+      "key": "roles",
+      "file": "roles.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "7792da15ae8df01d667167a849ba89bed2abd636150069fe6bb719d91ee10066",
+      "sha256": "cc7a7121e43ac3e3f287a202f51c021638f45271054c41e2a32644f19d7b6ceb",
+      "bytes": 75158,
+      "caption": "Подданный на дороге — разбойник, в городе — рыцарь, в монастыре — монах, на поле — крестьянин (лежит плашмя).",
+      "source": "carc_ref_roles_1798888365936.jpg"
+    },
+    {
+      "key": "road",
+      "file": "road.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "96b6ea910a9fafef3771175f41f624dcd498dcda28750ddce54c1b727af7a1d2",
+      "sha256": "03181b3745a55ce6c32e8d0f3fe8fca93df061fcffb8c1804630aaf28fb2d272",
+      "bytes": 78332,
+      "caption": "Дорога от перекрёстка до деревушки у города завершена: 3 квадрата — 3 очка владельцу разбойника.",
+      "source": "carc_ref_road_1798888502090.jpg"
+    },
+    {
+      "key": "city",
+      "file": "city.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "66d7a9cbffd21148466739a600187c3e1433f9de5b468243a92ae75284584567",
+      "sha256": "0313e45b77ecae799ee29966f31eace169f4fa91d1ad2de91bb61b646946ae14",
+      "bytes": 77768,
+      "caption": "Город из 3 квадратов со щитом завершён: 3 × 2 + 2 = 8 очков владельцу рыцаря.",
+      "source": "carc_ref_city_v2_1798888526453.jpg"
+    },
+    {
+      "key": "cloister",
+      "file": "cloister.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "f0c7847f08e38913034c0d724470fd06fbdfd6641e8aa853bebee13f92ed4ab6",
+      "sha256": "93a970c21e747a442df36f904a1fcf79e3300fb47b46e4c65702daa4b7c24538",
+      "bytes": 86008,
+      "caption": "Монастырь окружён 8 квадратами — завершён: 9 очков владельцу монаха.",
+      "source": "carc_ref_cloister_1798888539601.jpg"
+    },
+    {
+      "key": "majority",
+      "file": "majority.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "205e6f995734b20f01269696fe80520b7d2a048bd25f8951a3009526f0e9e373",
+      "sha256": "1287d40ac9e222e55fa98aa9fe3acc70e3f0469b146fe06be9fea96b6e7f14f0",
+      "bytes": 72742,
+      "caption": "Две дороги соединились: на общей дороге два разбойника разных цветов — поровну, оба получают очки полностью.",
+      "source": "carc_ref_majority_1798888496787.jpg"
+    },
+    {
+      "key": "fields",
+      "file": "fields.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "991741b1ddb8276bff0b02664d955385de4a0af998f87d7bd76ae4c7eb738f4f",
+      "sha256": "dbd540c5d3f976a081ca4aa07208b28b82743d6d06c961bfd45e01e74bd3f288",
+      "bytes": 99404,
+      "caption": "Поле крестьянина граничит с тремя завершёнными городами — по 3 очка за каждый, всего 9. Незавершённый город не в счёт.",
+      "source": "carc_ref_fields_1798888744100.jpg"
+    },
+    {
+      "key": "final",
+      "file": "final.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "94840deef80a1ba80a3a0290876de0174c2026db17ddea0bc4bb74a4ec9a9dd3",
+      "sha256": "f037dabb2eca5093bd7837d1b13ea234d1f66ff956db3ab0aeaf94c9767ff64f",
+      "bytes": 80496,
+      "caption": "Финальный подсчёт: незавершённые дорога и город — по 1 очку за квадрат (и щит), монастырь — по 1 за себя и соседей, поле — по 3 за завершённый город.",
+      "source": "carc_ref_final_1798888771317.jpg"
+    },
+    {
+      "key": "river",
+      "file": "river.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "cac74a34dfc102dda4e95d519e48dced08fa29e86b66b63f86a8496363dc5491",
+      "sha256": "1df496b960385e6ab63c5ebc393f9a67795f0a7f2fc446fd64610f876fe3113a",
+      "bytes": 80630,
+      "caption": "Река: источник посередине стола, затем квадраты реки; озеро — последним. Русло не поворачивает дважды в одну сторону.",
+      "source": "carc_ref_river_1798888691042.jpg"
+    },
+    {
+      "key": "abbot",
+      "file": "abbot.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "c18a690e5d3b0254a1b377e17337d5eaf855d6f073e2731f5adfd24695bc6420",
+      "sha256": "e467ef349ff3670106b7799013bf9911cb9091faf26b0b66fe363fb45437992b",
+      "bytes": 83180,
+      "caption": "Аббат в саду или в монастыре: окружён 8 квадратами — 9 очков; можно забрать раньше и получить очки как в конце игры.",
+      "source": "carc_ref_abbot_v2_1798890026163.jpg"
+    },
+    {
+      "key": "inns",
+      "file": "inns.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "d88f45739849180fcf8077fb618ea41b961c5712c69c1385807c6e1b5c21a0e5",
+      "sha256": "a7ec67ed49bc3b1d979fa99716ac5581683465cfc6f12abebf4550aa4deb75e1",
+      "bytes": 88176,
+      "caption": "Таверна у озера: завершённая дорога — по 2 очка за квадрат. Собор: завершённый город — по 3 за квадрат и щит. Незавершённые — 0.",
+      "source": "carc_ref_inns_v2_1798889303842.jpg"
+    },
+    {
+      "key": "big",
+      "file": "big.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "925fcefc84617cf8a8b9c54e8ae22ec69e75c9136aa9f68a736d89fca504c65b",
+      "sha256": "df534ce3d32738682daab645d99753af43524c923d1959c3b550652434e27149",
+      "bytes": 78750,
+      "caption": "Крупный подданный считается за двоих: в городе с одним рыцарем соперника он один получает очки.",
+      "source": "carc_ref_big_1798888750221.jpg"
+    },
+    {
+      "key": "goods",
+      "file": "goods.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "73c22a71ed3e4f5000c8a4028bb67a3446b153061e13b9389efbd256a89dee25",
+      "sha256": "8e09eee8e35595ddbeae72ddf679937b0ba620300f9e2aacdf5e482b5b957661",
+      "bytes": 83328,
+      "caption": "Город с символами вина и пшеницы завершён: тот, кто выложил квадрат, берёт по жетону за символ. В конце — 10 очков за большинство каждого товара.",
+      "source": "carc_ref_goods_1798888796193.jpg"
+    },
+    {
+      "key": "builder",
+      "file": "builder.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "65ef6f955f0d8632265141933a00e0fbd1708fcde6153bb9267dd87d0ce60e64",
+      "sha256": "1a2bcf7e331bb664c9aed3a5673f8288f069577bdead2ad6d6821028e7137931",
+      "bytes": 70472,
+      "caption": "Зодчий стоит на дороге с вашим разбойником. Продолжили эту дорогу — делаете ещё один ход.",
+      "source": "carc_ref_builder_1798888820709.jpg"
+    },
+    {
+      "key": "pig",
+      "file": "pig.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "b2702d7f6a901bec155873e6e9ef1a11c32f6b373cf8b8bb27cd1ec8eccd41c0",
+      "sha256": "762d617b0da2d1ef3b7114fcadbc8d1257361d7c1ec88a3d26f32c8bfd09e4dc",
+      "bytes": 77698,
+      "caption": "Свинья на поле с вашим крестьянином: если поле ваше, каждый завершённый город у него — 4 очка вместо 3.",
+      "source": "carc_ref_pig_1798888939111.jpg"
+    },
+    {
+      "key": "flyer",
+      "file": "flyer.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "41ce3cd6eb6d17ab93f0f9e771dc386f7998cc0ab91944725895d56f8f7d6630",
+      "sha256": "0c37b8ae526df3d4085a348d580c6e13d9214352e1b1ddb673282d0a4e5e3490",
+      "bytes": 73354,
+      "caption": "Летательный аппарат: подданный на символе, бросок кубика 1–3 — полёт по стрелке на незавершённую дорогу, город или монастырь.",
+      "source": "carc_ref_flyer_1798888920476.jpg"
+    },
+    {
+      "key": "messenger",
+      "file": "messenger.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "7445402cce63669e21cf772400b06e8f0bea0739c2ab34dcec4afccd9fccd76b",
+      "sha256": "6d9d680ec5067a9f7bb5852b6dc79ba52e2c496cf0372a3c310e37d71e623402",
+      "bytes": 67576,
+      "caption": "Гонец на дорожке подсчёта: фишка закончила ход на тёмном делении (0, 5, 10…) — берите послание: действие или 2 очка.",
+      "source": "carc_ref_messenger_1798888945631.jpg"
+    },
+    {
+      "key": "ferry",
+      "file": "ferry.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "14484be8068676521f5dec479f325987436c2f60b7ad3865363e56b7088c62c7",
+      "sha256": "8cf1f440f3fdbe5d9c40d03736b8e20050f0665455f40597cdf7abc03126690c",
+      "bytes": 69136,
+      "caption": "Квадрат с озером: паром соединяет два участка дороги — получается одна дорога.",
+      "source": "carc_ref_ferry_1798889013891.jpg"
+    },
+    {
+      "key": "gold",
+      "file": "gold.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "f8180b5a78e448cb359ded9c9589c03f41e5aca663b9b3f598e2611973b385fd",
+      "sha256": "dc837c64a9ac8a615d740ecfc8a19d67988c48a4d8e08d0ed669a4b95f191c94",
+      "bytes": 70900,
+      "caption": "Квадрат со слитком: положите 2 слитка — на него и на соседний. Завершённый объект отдаёт владельцу все слитки со своих квадратов.",
+      "source": "carc_ref_gold_1798889010202.jpg"
+    },
+    {
+      "key": "magic",
+      "file": "magic.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "6b676c31fed44fe06a07020325d7a3708945262961f84fd8e978dcdffa4fe4d4",
+      "sha256": "deb58526d9136f797be69c4333865242f188d2441e7a3789ad1a09493e0ffb66",
+      "bytes": 78774,
+      "caption": "Маг на городе: +1 очко за каждый квадрат. Ведьма на дороге: очки за неё вдвое меньше, округление вверх.",
+      "source": "carc_ref_magic_v2_1798889174792.jpg"
+    },
+    {
+      "key": "robbers",
+      "file": "robbers.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "c288111e4e782e6cb03128ddcd1ed0a7a95f9580f812b5e322edd045662dcaa0",
+      "sha256": "05e6bab61d09295f826a1f15b05b7f0bbdb0138743387bc5978f0079fb1072d6",
+      "bytes": 66452,
+      "caption": "Грабитель стоит на делении дорожки с чужой фишкой; тот получает очки полностью, а владелец грабителя — ещё половину, с округлением вверх.",
+      "source": "carc_ref_robbers_1798889207439.jpg"
+    },
+    {
+      "key": "circles",
+      "file": "circles.webp",
+      "width": 768,
+      "height": 512,
+      "sourceSha256": "c5386fc7c3534270cf9ff0cc26ecb2d84d49219eb31fe967a367432191c0588f",
+      "sha256": "28ff46f3b89d48d463a26c03c4f6d1250efc08856ddbbe641aa5e22dafbe54eb",
+      "bytes": 80178,
+      "caption": "Круг на поле: «вилы» — крестьяне, «дубина» — разбойники, «щит» — рыцари. Действие А — поставить ещё одного, Б — забрать одного.",
+      "source": "carc_ref_circles_1798889047290.jpg"
+    }
+  ]
+}
