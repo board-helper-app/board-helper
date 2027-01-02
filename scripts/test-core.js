@@ -4440,6 +4440,18 @@ t("setup checklist mode: familiar games open as a list; brief and qty fit every 
     { gameId: "zoollywood", players: ["a", "b"], exp: [], opts: {}, first: "a", setupDone: {} },
     { gameId: "zoollywood", players: ["a", "b"], exp: [], opts: { free: true }, first: "a", setupDone: {} },
     { gameId: "zoollywood", players: ["a", "b", "c", "d"], exp: [], opts: {}, first: "a", setupDone: {} },
+    { gameId: "carcassonne", players: ["a", "b", "c"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "carcassonne", players: ["a", "b", "c"], exp: ["river", "abbot", "inns", "traders", "flyers", "messengers", "ferries", "gold", "magic", "robbers", "circles"], opts: {}, setupDone: {} },
+    { gameId: "industryduel", players: ["a", "b"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "industryduel", players: ["a", "b"], exp: [], opts: { baltic: true, noind: true }, setupDone: {} },
+    { gameId: "industryduel", players: ["a", "b"], exp: [], opts: { transc: true, randompairs: true }, setupDone: {} },
+    { gameId: "industryduel", players: ["a", "b"], exp: [], opts: { newengland: true }, setupDone: {} },
+    { gameId: "splendorduel", players: ["a", "b"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "catinbox", players: ["a", "b"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "catinbox", players: ["a", "b", "c"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "catinbox", players: ["a", "b", "c", "d"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "catinbox", players: ["a", "b", "c", "d", "e"], exp: [], opts: {}, setupDone: {} },
+    { gameId: "toyshop", players: ["a", "b", "c"], exp: [], opts: {}, setupDone: {} },
   ];
   for (const s of checks) {
     const g = BH.game(s.gameId), steps = BH.setupSteps(s);
@@ -4551,6 +4563,16 @@ t("round cheat card, round events, and endScore phone controls", () => {
     ["zoollywood", { players: 2, opt: id => id === "free", has: () => false, exp: new Set() }, [0]],
     ["zoollywood", { players: 4, opt: () => false, has: () => false, exp: new Set() }, [0]],
     ["zoollywood", { players: 2, opt: () => false, has: id => id === "exp", exp: new Set(["exp"]) }, [0]],
+    ["carcassonne", { players: 3, opt: () => false, has: () => false, exp: new Set() }, [0]],
+    ["carcassonne", { players: 3, opt: () => false, has: () => true, exp: new Set(["river", "abbot", "inns", "traders", "flyers", "messengers", "ferries", "gold", "magic", "robbers", "circles"]) }, [0]],
+    ["industryduel", { players: 2, opt: () => false, has: () => false, exp: new Set() }, [1, 4]],
+    ["industryduel", { players: 2, opt: id => id === "baltic" || id === "noind", has: () => false, exp: new Set() }, [1, 4]],
+    ["industryduel", { players: 2, opt: id => id === "newengland", has: () => false, exp: new Set() }, [1, 4]],
+    ["splendorduel", { players: 2, opt: () => false, has: () => false, exp: new Set() }, [0]],
+    ["catinbox", { players: 2, opt: () => false, has: () => false, exp: new Set() }, [1, 2]],
+    ["catinbox", { players: 3, opt: () => false, has: () => false, exp: new Set() }, [1, 3]],
+    ["catinbox", { players: 5, opt: () => false, has: () => false, exp: new Set() }, [1, 5]],
+    ["toyshop", { players: 3, opt: () => false, has: () => false, exp: new Set() }, [1, 15]],
   ]) {
     const gg = BH.game(gid);
     for (const r of rounds) {
@@ -4636,13 +4658,13 @@ t("readysetbet, thunderroad, zoollywood: reference tabs, events, and cached tile
   }
 });
 t("list & card views preserve expansion and mode rules (0.118.0)", () => {
-  // Carcassonne: «Список» and «Памятка» keep all expansion components & actions (no line truncation)
+  // Carcassonne «Список» and «Памятка» keep all expansion components & actions
   const carcS = { id: "c1", gameId: "carcassonne", players: ["a", "b", "c"], exp: ["river", "abbot", "inns", "traders", "messengers", "robbers"], opts: {}, rounds: [], first: "a", setupDone: {} };
   const cSteps = BH.setupSteps(carcS);
   const meeplesBrief = BH.setupBriefOf(cSteps.find(x => x.id === "meeples"));
-  for (const w of ["аббата", "крупного подданного", "зодчего", "свинью", "грабителя"]) assert.ok(meeplesBrief.includes(w), "missing in carcassonne meeples list: " + w);
-  assert.ok(BH.setupBriefOf(cSteps.find(x => x.id === "start")).includes("озером"));
-  assert.ok(BH.setupBriefOf(cSteps.find(x => x.id === "track")).includes("гонца"));
+  for (const w of ["аббата", "крупного", "зодчего", "свинью", "грабителя"]) assert.ok(meeplesBrief.includes(w), "missing in carcassonne meeples list: " + w);
+  assert.ok(BH.setupBriefOf(cSteps.find(x => x.id === "start")).includes("озеро"));
+  assert.ok(BH.setupBriefOf(cSteps.find(x => x.id === "track")).includes("гонцов"));
   const cStages = BH.stagesOf(BH.game("carcassonne"), BH.ctxOf(carcS), 1, 1);
   assert.ok(BH.stageBriefOf(cStages[1]).includes("аббата"));
   assert.ok(BH.stageBriefOf(cStages[2]).includes("таверна"));
@@ -4685,5 +4707,31 @@ t("list & card views preserve expansion and mode rules (0.118.0)", () => {
     assert.ok(src && fs.existsSync(path.join(__dirname, "../app", src[1])), "missing carcassonne card art: " + card.id);
     assert.ok(swText.includes('"' + path.basename(src[1], ".webp") + '"'), "carcassonne card art not in sw.js: " + card.id);
     for (const tid of BH.termsIn(card.does)) assert.ok(BH.termOf("carcassonne", tid), `unknown term ${tid} in carcassonne/${card.id}`);
+  }
+
+  // Batch 0.119.0: King of 12 «Карты» tab (7 starter / 12 base / 13 with promo) & Industry Duel «Эффекты» tab (6 base / 7 special board)
+  const k12 = BH.game("kingof12");
+  assert.strictEqual(k12.cardsTab, "Карты");
+  assert.strictEqual(BH.raceCards(k12, { gameId: "kingof12", players: ["a", "b"], exp: [], opts: { first: true } }).length, 7);
+  assert.strictEqual(BH.raceCards(k12, { gameId: "kingof12", players: ["a", "b"], exp: [], opts: {} }).length, 12);
+  assert.strictEqual(BH.raceCards(k12, { gameId: "kingof12", players: ["a", "b"], exp: [], opts: { collector: true } }).length, 13);
+  assert.strictEqual(BH.raceCards(k12, { gameId: "kingof12", players: ["a", "b"], exp: [], opts: { faun: true } }).length, 13);
+  const ind = BH.game("industryduel");
+  assert.strictEqual(ind.cardsTab, "Эффекты");
+  assert.strictEqual(BH.raceCards(ind, { gameId: "industryduel", players: ["a", "b"], exp: [], opts: {} }).length, 6);
+  assert.strictEqual(BH.raceCards(ind, { gameId: "industryduel", players: ["a", "b"], exp: [], opts: { baltic: true } }).length, 7);
+  assert.ok(BH.roundEventOf(ind, { players: 2, opt: id => id === "alps", has: () => false, exp: new Set() }, 1, 4).text.includes("Альпы"));
+  assert.ok(BH.roundEventOf(ind, { players: 2, opt: () => false, has: () => false, exp: new Set() }, 4, 4).text.includes("4-й"));
+  assert.strictEqual(BH.stagesOf(BH.game("splendorduel"), { players: 2, opt: () => false, has: () => false, exp: new Set() }, 0, 0)[1].or.length, 2);
+  assert.ok(BH.roundEventOf(BH.game("catinbox"), { players: 2, opt: () => false, has: () => false, exp: new Set() }, 1, 2).text.includes("4"));
+  assert.ok(BH.roundEventOf(BH.game("catinbox"), { players: 4, opt: () => false, has: () => false, exp: new Set() }, 4, 4).text.includes("Последний"));
+  assert.ok(BH.roundEventOf(BH.game("toyshop"), { players: 3, opt: () => false, has: () => false, exp: new Set() }, 15, 15).text.includes("15-й"));
+  for (const gg of [k12, ind]) {
+    for (const card of gg.cards) {
+      const src = card.art.match(/src="([^"]+)"/);
+      assert.ok(src && fs.existsSync(path.join(__dirname, "../app", src[1])), `missing ${gg.id} card art: ${card.id}`);
+      assert.ok(swText.includes('"' + path.basename(src[1], ".webp") + '"'), `${gg.id} card art not in sw.js: ${card.id}`);
+      for (const tid of BH.termsIn(card.does)) assert.ok(BH.termOf(gg.id, tid), `unknown term ${tid} in ${gg.id}/${card.id}`);
+    }
   }
 });

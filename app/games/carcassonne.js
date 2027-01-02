@@ -196,24 +196,56 @@
 
     // pp. 3, 9–23: the start, the tiles, the followers and the pieces of the chosen expansions
     setup: [
-      { id: "start", title: c => (has(c, "river") ? "Река" : "Стартовый квадрат"), art: c => picture(has(c, "river") ? "river" : "start", true),
+      { id: "start", title: c => (has(c, "river") ? "Река" : "Стартовый квадрат"),
+        qty: c => (has(c, "river") ? "12 кв. реки" : "1 стартовый"),
+        art: c => picture(has(c, "river") ? "river" : "start", true),
+        brief: c => (has(c, "river")
+          ? "Положите источник в центр, перемешайте [реку|river], озеро — под низ; старт базы уберите."
+          : "Положите стартовый квадрат базы (с тёмным оборотом) в центр лицом вверх; реку уберите."),
         text: c => (has(c, "river")
           ? "Стартовый квадрат базы уберите в коробку. Положите посередине стола квадрат с источником.\nОстальные квадраты [реки|river] перемешайте лицом вниз, квадрат с озером — под низ этой стопки."
           : "Квадраты реки уберите в коробку. Стартовый квадрат базы (у него тёмный оборот) положите посередине стола лицом вверх.") },
-      { id: "tiles", title: "Квадраты", art: picture("start", true),
+      { id: "tiles", title: "Квадраты",
+        qty: c => { const n = TILE_EXP.filter(id => has(c, id)).length; return n ? `база + ${n} доп.` : "71 квадрат"; },
+        art: picture("start", true),
+        brief: c => {
+          const n = TILE_EXP.filter(id => has(c, id)).length;
+          return n
+            ? "Перемешайте [квадраты|tile] базы и выбранных дополнений (по [значку|expmark]) стопками лицом вниз."
+            : "Перемешайте [квадраты|tile] базы стопками лицом вниз; квадраты дополнений уберите в коробку.";
+        },
         text: c => {
           const n = TILE_EXP.filter(id => has(c, id)).length;
           return `Тщательно перемешайте [квадраты|tile] базы${n ? " и выбранных дополнений (по [значку|expmark])" : ""} и сложите стопками лицом вниз.\nКвадраты невыбранных дополнений уберите в коробку.`;
         } },
-      { id: "meeples", title: "Подданные", art: picture("meeples", true),
+      { id: "meeples", title: "Подданные",
+        qty: c => {
+          const k = (has(c, "inns") ? 1 : 0) + (has(c, "abbot") ? 1 : 0) + (has(c, "traders") ? (fields(c) ? 2 : 1) : 0) + (has(c, "robbers") ? 1 : 0);
+          return k ? `8 + ${k} доп.` : "по 8 шт";
+        },
+        art: picture("meeples", true),
+        brief: c => {
+          const extra = [has(c, "inns") && "[крупного|big]", has(c, "abbot") && "[аббата|abbot]", has(c, "traders") && "[зодчего|builder]", has(c, "traders") && fields(c) && "[свинью|pig]", has(c, "robbers") && "[грабителя|robbers]"].filter(Boolean);
+          const and = extra.length < 2 ? extra.join("") : extra.slice(0, -1).join(", ") + " и " + extra[extra.length - 1];
+          return `По *8* [подданных|meeple] (*7* в запас, *1* на «0»)${extra.length ? `.\nЕщё каждому: ${and}.` : "; лишние цвета в коробку."}`;
+        },
         text: c => {
-          const extra = [has(c, "inns") && "[крупного подданного|big]", has(c, "abbot") && "[аббата|abbot]", has(c, "traders") && "[зодчего|builder]", has(c, "traders") && "[свинью|pig]", has(c, "robbers") && "[грабителя|robbers]"].filter(Boolean);
+          const extra = [has(c, "inns") && "[крупного подданного|big]", has(c, "abbot") && "[аббата|abbot]", has(c, "traders") && "[зодчего|builder]", has(c, "traders") && fields(c) && "[свинью|pig]", has(c, "robbers") && "[грабителя|robbers]"].filter(Boolean);
           const and = extra.length < 2 ? extra.join("") : extra.slice(0, -1).join(", ") + " и " + extra[extra.length - 1];
           return `Каждый берёт *8* [подданных|meeple] своего цвета: *7* в запас, восьмого — на «0» [дорожки|track]${extra.length ? `.\nЕщё каждому: ${and}` : ""}.\nЛишние цвета — в коробку.`;
         } },
-      { id: "track", title: "Дорожка подсчёта очков", art: picture("meeples", true),
+      { id: "track", title: "Дорожка подсчёта очков",
+        qty: c => (has(c, "messengers") ? "дорожка + гонцы" : "0–49 · 50/100"),
+        art: picture("meeples", true),
+        brief: c => (has(c, "messengers")
+          ? "Положите [дорожку|track], *8* квадратов 50/100, [гонцов|messenger] на «0» и стопку посланий."
+          : "Положите [дорожку подсчёта очков|track] и *8* квадратов 50/100 очков рядом с полем."),
         text: c => `Положите [дорожку подсчёта очков|track] рядом с игровой областью, а рядом — *8* квадратов 50/100 очков.${has(c, "messengers") ? "\nКаждый ставит своего гонца на «0»; [квадраты посланий|messenger] перемешайте и положите стопкой лицом вниз." : ""}` },
-      { id: "supply", title: "Общий запас", art: picture("goods", true), when: c => ["traders", "flyers", "ferries", "gold", "magic"].some(id => has(c, id)),
+      { id: "supply", title: "Общий запас", qty: "рядом с полем", art: picture("goods", true), when: c => ["traders", "flyers", "ferries", "gold", "magic"].some(id => has(c, id)),
+        brief: c => {
+          const items = [has(c, "traders") && "[товары|goods]", has(c, "flyers") && "[кубик|flyer]", has(c, "ferries") && "[паромы|ferry]", has(c, "gold") && "[слитки|gold]", has(c, "magic") && "[мага с ведьмой|magic]"].filter(Boolean);
+          return `Положите рядом с дорожкой: ${items.length < 2 ? items.join("") : items.slice(0, -1).join(", ") + " и " + items[items.length - 1]}.`;
+        },
         text: c => { const items = [has(c, "traders") && "[жетоны товаров|goods]", has(c, "flyers") && "[особый кубик|flyer]", has(c, "ferries") && "[паромы|ferry]", has(c, "gold") && "[золотые слитки|gold] с квадратом подсчёта", has(c, "magic") && "фишки [мага и ведьмы|magic]"].filter(Boolean);
           return `Рядом с дорожкой положите ${items.length < 2 ? items.join("") : items.slice(0, -1).join(", ") + " и " + items[items.length - 1]}.\nОни войдут в игру по ходу партии.`; } },
     ],
@@ -226,35 +258,54 @@
       turns: true,
       leader: false,
       art: picture("place"),
+      event: c => (has(c, "river")
+        ? { tone: "accent", icon: "cards", text: "Сначала выкладывайте квадраты [реки|river], пока не выйдет озеро; русло не поворачивает дважды в одну сторону." }
+        : null),
       // the steps of a turn (pp. 4–6 and the order of p. 28), at most 4 lines a stage; the expansions add their lines
       stages: c => {
         const before = [has(c, "gold") && "[слиток|gold]", has(c, "magic") && "[шляпа|magic]", has(c, "robbers") && "[мешок|robbers]"].filter(Boolean);
         const instead = [has(c, "abbot") && "[аббата|abbot]", has(c, "inns") && "[крупного подданного|big]", has(c, "traders") && "[зодчего|builder]", has(c, "traders") && fields(c) && "[свинью|pig]"].filter(Boolean);
+        const insteadShort = [has(c, "abbot") && "[аббата|abbot]", has(c, "inns") && "[крупного|big]", has(c, "traders") && "[зодчего|builder]", has(c, "traders") && fields(c) && "[свинью|pig]"].filter(Boolean);
         const extras = [has(c, "inns") && "[таверна|inn]", has(c, "inns") && "[собор|cathedral]", has(c, "magic") && "[маг и ведьма|magic]", has(c, "robbers") && "[ограбление|robbers]"].filter(Boolean);
         const after = [has(c, "traders") && "[Товары|goods] за завершённый город берёт тот, кто его завершил.",
           (has(c, "gold") || has(c, "messengers")) && [has(c, "gold") && "Раздай [слитки|gold] с завершённых объектов.", has(c, "messengers") && "Тёмное деление — возьми [послание|messenger]."].filter(Boolean).join(" "),
           has(c, "traders") && "Если квадрат продолжил объект с твоим [зодчим|builder], сделай ещё один ход.",
           has(c, "circles") && "Если на квадрате [круг на поле|circles], выбери действие А или Б для всех."].filter(Boolean);
+        const afterBriefParts = [
+          has(c, "traders") && "[товары|goods] за город и второй ход [зодчего|builder]",
+          has(c, "gold") && "раздай [слитки|gold]",
+          has(c, "messengers") && "на тёмном делении — [послание|messenger]",
+          has(c, "circles") && "[круг на поле|circles] (А или Б)",
+        ].filter(Boolean);
+        const afterBrief = afterBriefParts.length ? afterBriefParts.join("; ").replace(/^(?:\[)?(.)/, (m, ch) => m.slice(0, -1) + ch.toUpperCase()) + "." : "";
         return [
-          { title: "1. Квадрат", short: "Квадрат", page: 4, art: stagePicture("place"), steps: [
+          { title: "1. Квадрат", short: "Квадрат", qty: has(c, "river") ? "река → база" : "1 квадрат", page: 4, art: stagePicture("place"),
+            brief: `Открой [квадрат|tile]${has(c, "river") ? " (сначала из [реки|river])" : ""} и пристыкуй стороной по рисунку${before.length ? `; если на квадрате ${list(before)} — эффект.` : "."}`,
+            steps: [
             "Возьми закрытый [квадрат|tile], покажи всем и присоедини хотя бы одной стороной: рисунки на стыках продолжаются.",
             ...(has(c, "river") ? ["Пока не выложено озеро, бери квадраты из стопки [реки|river]."] : []),
             "Если квадрат некуда выложить, убери его в коробку и открой другой.",
             ...(before.length ? [`Если на квадрате ${list(before)}, выполни действие дополнения.`] : []),
           ] },
-          { title: "2. Подданный", short: "Подданный", page: 4, art: stagePicture("roles"), steps: [
+          { title: "2. Подданный", short: "Подданный", qty: "0 или 1 фишка", page: 4, art: stagePicture("roles"),
+            brief: `Поставь [подданного|meeple] на свободный объект${fields(c) ? "" : " (без полей)"}${insteadShort.length ? ` или ${list(insteadShort)}` : ""}${has(c, "abbot") ? " (или забери аббата)" : ""}${has(c, "flyers") || has(c, "ferries") ? `; ${[has(c, "flyers") && "[полёт|flyer]", has(c, "ferries") && "[паром|ferry]"].filter(Boolean).join(" и ")}` : ""}.`,
+            steps: [
             `Можешь поставить [подданного|meeple] на этот квадрат: на дорогу, в город, в монастырь${fields(c) ? " или на [поле|farmer]" : ""}.`,
             "Нельзя ставить на объект, где уже есть подданный — твой или чужой. Можно не ставить никого.",
             ...(instead.length ? [`Вместо подданного можно поставить ${list(instead)}${has(c, "abbot") ? " — или забрать аббата с очками" : ""}.`] : []),
             ...(has(c, "flyers") || has(c, "ferries") ? [[has(c, "flyers") && "Можно отправить подданного в полёт на [аппарате|flyer].", has(c, "ferries") && "На озеро «Паромов» положи [паром|ferry]."].filter(Boolean).join(" ")] : []),
           ] },
-          { title: "3. Очки", short: "Очки", page: 6, art: stagePicture("city"), steps: [
+          { title: "3. Очки", short: "Очки", qty: "1 / 2 / 9", page: 6, art: stagePicture("city"),
+            brief: `Завершённое: дорога — *1*, город — *2* за квадрат и щит, монастырь — *9*${extras.length ? `. Учитывай: ${extras.join(", ")}.` : "; фишки верни в запас."}`,
+            steps: [
             "За [завершённую|completed] дорогу — 1 очко за квадрат, за город — 2 за квадрат и щит.",
             "Завершённый монастырь — *9* очков. Очки сразу отметь на дорожке.",
             "Очки получает тот, чьих подданных больше; [поровну|majority] — все. Подданные возвращаются в запас.",
             ...(extras.length ? [`Очки меняют: ${extras.join(", ")} — нажми на слово.`] : []),
           ] },
-          ...(after.length ? [{ title: "4. После подсчёта", short: "После", page: 28, art: stagePicture(has(c, "traders") ? "builder" : has(c, "gold") ? "gold" : has(c, "messengers") ? "messenger" : "circles"), steps: after }] : []),
+          ...(after.length ? [{ title: "4. После подсчёта", short: "После", qty: "дополнения", page: 28,
+            brief: afterBrief,
+            art: stagePicture(has(c, "traders") ? "builder" : has(c, "gold") ? "gold" : has(c, "messengers") ? "messenger" : "circles"), steps: after }] : []),
         ];
       },
     },
