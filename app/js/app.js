@@ -968,7 +968,7 @@
               <div class="cl-head" data-act="setup-toggle" data-id="${esc(x.id)}"><span class="cl-t">${esc(x.title)}</span>${x.qty ? `<span class="cl-val">${esc(x.qty)}</span>` : ""}</div>
               ${x.art ? `<button type="button" class="cl-pic" data-act="setup-preview" data-i="${idx}" aria-label="Схема: ${esc(x.title)}" title="Показать схему">${IC.pic}</button>` : ""}
             </div>
-            ${brief ? `<div class="cl-s" data-act="setup-toggle" data-id="${esc(x.id)}">${fmtStep(brief, g.id)}</div>` : ""}
+            ${brief ? `<div class="cl-s" data-act="setup-toggle" data-id="${esc(x.id)}">${fmtBrief(brief, g.id)}</div>` : ""}
           </div>
         </div>`;
       };
@@ -1172,6 +1172,9 @@
     .replace(/\[([^\]|]+)\|([a-z0-9-]+)\]/g, (m, word, id) => (BH.termOf(gid, id)
       // a span, not a <button>: a button is an inline block, so a word of several words would not wrap inside a line
       ? `<span class="term" role="button" tabindex="0" data-act="term" data-game="${gid}" data-term="${id}" aria-haspopup="dialog" title="Что это?">${word}</span>` : word));
+  const fmtBrief = (t, gid) => String(t).includes("\n")
+    ? String(t).split("\n").map(l => l.trim()).filter(Boolean).map(l => `<div class="brief-line">${fmtStep(l, gid)}</div>`).join("")
+    : fmtStep(t, gid);
   const stepsHTML = (list, gid) => `<ul class="ph-steps">${list.map(t => `<li>${fmtStep(t, gid)}</li>`).join("")}</ul>`;
   // a text of a game: lines (\n) become a list of steps, one line stays a paragraph
   const textHTML = (t, gid) => String(t).includes("\n") ? stepsHTML(String(t).split("\n"), gid) : `<p>${fmtStep(t, gid)}</p>`;
@@ -1225,7 +1228,7 @@
           </div>`;
         }
         const brief = BH.stageBriefOf(p);
-        return `<div class="rc-row">${num}<div class="rc-body"><div class="rc-top"><div class="rc-head"><span class="rc-t">${title}</span>${qty}</div>${picBtn}</div>${brief ? `<div class="rc-s">${fmtStep(brief, g.id)}</div>` : ""}</div></div>`;
+        return `<div class="rc-row">${num}<div class="rc-body"><div class="rc-top"><div class="rc-head"><span class="rc-t">${title}</span>${qty}</div>${picBtn}</div>${brief ? `<div class="rc-s">${fmtBrief(brief, g.id)}</div>` : ""}</div></div>`;
       }).join("");
       const tail = o.after && o.after.length ? afterHTML(o.after, g.id)
         : o.end && o.end.length ? `<div class="ph-after"><span class="ph-after-h">Конец игры</span>${stepsHTML(o.end, g.id)}</div>` : "";
@@ -4157,7 +4160,7 @@
   }
 
   /* ---------- start ---------- */
-  BH.version = "0.117.0";
+  BH.version = "0.118.0";
   applyTheme();
   // reloaded while a sheet was open: step off its history entry; a fresh start has nothing before it
   if (history.state && history.state.ov) history.back();

@@ -4394,7 +4394,7 @@ t("setup checklist mode: familiar games open as a list; brief and qty fit every 
   assert.strictEqual(BH.setupAutoView([fin("azul"), fin("azul", "playing")], "azul"), "steps");
   assert.strictEqual(BH.setupAutoView([fin("azul"), fin("azul")], "azul"), "list");
   assert.strictEqual(BH.setupAutoView([fin("iki"), fin("iki")], "azul"), "steps");
-  assert.strictEqual(BH.setupBriefOf({ text: "Первая строка.\nВторая строка." }), "Первая строка.");
+  assert.strictEqual(BH.setupBriefOf({ text: "Первая строка.\nВторая строка." }), "Первая строка.\nВторая строка.");
   assert.strictEqual(BH.setupBriefOf({ brief: "Коротко", text: "Длинно" }), "Коротко");
   const checks = [
     { gameId: "azul", players: ["a", "b", "c"], exp: [], opts: {}, first: "a", setupDone: {} },
@@ -4460,7 +4460,7 @@ t("round cheat card, round events, and endScore phone controls", () => {
   assert.strictEqual(BH.roundAutoView([], "sagrada"), "stages");
   assert.strictEqual(BH.roundAutoView([fin("sagrada")], "sagrada"), "stages");
   assert.strictEqual(BH.roundAutoView([fin("sagrada"), fin("sagrada")], "sagrada"), "card");
-  assert.strictEqual(BH.stageBriefOf({ steps: ["Первая.", "Вторая."] }), "Первая.");
+  assert.strictEqual(BH.stageBriefOf({ steps: ["Первая.", "Вторая."] }), "Первая.\nВторая.");
   assert.strictEqual(BH.stageBriefOf({ brief: "Коротко", steps: ["Длинно"] }), "Коротко");
 
   // endControlOf auto-selects buttons (0..5), stepper (0..20), number (>20 or negative), check, picks
@@ -4610,7 +4610,8 @@ t("readysetbet, thunderroad, zoollywood: reference tabs, events, and cached tile
   assert.strictEqual(BH.raceCards(rsb, { gameId: "readysetbet", players: ["a", "b", "c"], exp: [], opts: {} }).length, 6);
   assert.strictEqual(BH.raceCards(rsb, { gameId: "readysetbet", players: ["a", "b", "c"], exp: [], opts: { noprop: true, noexotic: true } }).length, 4);
   const rsbRot = { players: 4, opt: id => id === "rotate", has: () => false, exp: new Set() };
-  assert.strictEqual(BH.roundEventOf(rsb, rsbRot, 1, 4), null);
+  assert.ok(BH.roundEventOf(rsb, rsbRot, 1, 4).text.includes("жетонов дилерских ставок"));
+  assert.strictEqual(BH.roundEventOf(rsb, { players: 4, opt: () => false, has: () => false, exp: new Set() }, 1, 4), null);
   assert.ok(BH.roundEventOf(rsb, rsbRot, 2, 4).text.includes("*3 $*"));
   assert.ok(BH.roundEventOf(rsb, rsbRot, 4, 4).text.includes("*9 $*"));
   assert.ok(BH.roundEventOf(rsb, { players: 4, opt: () => false, has: () => false, exp: new Set() }, 4, 4).text.includes("Последний забег"));
@@ -4632,5 +4633,57 @@ t("readysetbet, thunderroad, zoollywood: reference tabs, events, and cached tile
       assert.ok(sw.includes('"' + base + '"'), `tile not in sw.js: ${g.id}/${base}`);
       for (const tid of BH.termsIn(card.does)) assert.ok(BH.termOf(g.id, tid), `unknown term ${tid} in ${g.id}/${card.id}`);
     }
+  }
+});
+t("list & card views preserve expansion and mode rules (0.118.0)", () => {
+  // Carcassonne: «Список» and «Памятка» keep all expansion components & actions (no line truncation)
+  const carcS = { id: "c1", gameId: "carcassonne", players: ["a", "b", "c"], exp: ["river", "abbot", "inns", "traders", "messengers", "robbers"], opts: {}, rounds: [], first: "a", setupDone: {} };
+  const cSteps = BH.setupSteps(carcS);
+  const meeplesBrief = BH.setupBriefOf(cSteps.find(x => x.id === "meeples"));
+  for (const w of ["аббата", "крупного подданного", "зодчего", "свинью", "грабителя"]) assert.ok(meeplesBrief.includes(w), "missing in carcassonne meeples list: " + w);
+  assert.ok(BH.setupBriefOf(cSteps.find(x => x.id === "start")).includes("озером"));
+  assert.ok(BH.setupBriefOf(cSteps.find(x => x.id === "track")).includes("гонца"));
+  const cStages = BH.stagesOf(BH.game("carcassonne"), BH.ctxOf(carcS), 1, 1);
+  assert.ok(BH.stageBriefOf(cStages[1]).includes("аббата"));
+  assert.ok(BH.stageBriefOf(cStages[2]).includes("таверна"));
+
+  // Ready Set Bet: Race 1 dealer bets visible in both roundEvent and stage[0].brief for dealer/rotate/9p
+  const rsb = BH.game("readysetbet");
+  for (const [n, opts] of [[4, { dealer: true }], [5, { rotate: true }], [9, {}]]) {
+    const s = { id: "r1", gameId: "readysetbet", players: Array.from({ length: n }, (_, i) => "p" + i), exp: [], opts, rounds: [], first: "p0", setupDone: {} };
+    const c = BH.ctxOf(s);
+    assert.ok(BH.roundEventOf(rsb, c, 1, 4).text.includes("6"), `RSB ${n}p r1 event missing dealer bets`);
+    assert.ok(BH.stageBriefOf(BH.stagesOf(rsb, c, 1, 4)[0]).includes("6"), `RSB ${n}p r1 stage brief missing dealer bets`);
+  }
+  const rsbDealerS = { id: "r2", gameId: "readysetbet", players: ["p0", "p1", "p2"], exp: [], opts: { dealer: true }, rounds: [], first: "p0", setupDone: {} };
+  assert.ok(BH.setupBriefOf(BH.setupSteps(rsbDealerS).find(x => x.id === "tokens")).includes("кроме дилера"));
+
+  // Iki, Four Tails, Zoollywood, Tiwanaku explicit briefs reflect expansions/modes
+  const ikiS = { id: "i1", gameId: "iki", players: ["a", "b"], exp: ["akebono"], opts: { elder: true }, rounds: [], first: "a", setupDone: {} };
+  assert.ok(BH.setupBriefOf(BH.setupSteps(ikiS).find(x => x.id === "start")).includes("starttile"));
+  assert.ok(BH.stageBriefOf(BH.stagesOf(BH.game("iki"), BH.ctxOf(ikiS), 2, 13)[0]).includes("огнеупорности"));
+  const ftS = { id: "f1", gameId: "fourtails", players: ["a", "b"], exp: [], opts: { duel: true }, rounds: [], first: "a", setupDone: {} };
+  assert.ok(BH.stageBriefOf(BH.stagesOf(BH.game("fourtails"), BH.ctxOf(ftS), 1, 1)[3]).includes("светлячков"));
+  const zooExp = { id: "z1", gameId: "zoollywood", players: ["a", "b", "c", "d"], exp: ["exp"], opts: {}, rounds: [], first: "a", setupDone: {} };
+  assert.ok(BH.setupBriefOf(BH.setupSteps(zooExp).find(x => x.id === "deck")).includes("65"));
+  assert.ok(BH.stageBriefOf(BH.stagesOf(BH.game("zoollywood"), BH.ctxOf(zooExp), 1, 1)[0]).includes("партнёру"));
+  const tiwSolo = { id: "t1", gameId: "tiwanaku", players: ["a"], exp: [], opts: {}, rounds: [], first: "a", setupDone: {} };
+  assert.ok(BH.setupBriefOf(BH.setupSteps(tiwSolo).find(x => x.id === "board")).includes("Соло"));
+
+  // Carcassonne «Фишки» reference tab: 4 base roles (+ 14 expansion tiles filtered by chosen expansions & nofields)
+  const carc = BH.game("carcassonne");
+  assert.strictEqual(carc.cardsTab, "Фишки");
+  assert.strictEqual(carc.cards.length, 18);
+  assert.strictEqual(BH.raceCards(carc, { gameId: "carcassonne", players: ["a", "b"], exp: [], opts: {} }).length, 4);
+  assert.strictEqual(BH.raceCards(carc, { gameId: "carcassonne", players: ["a", "b"], exp: [], opts: { nofields: true } }).length, 3);
+  assert.strictEqual(BH.raceCards(carc, { gameId: "carcassonne", players: ["a", "b"], exp: ["abbot"], opts: {} }).length, 5);
+  assert.ok(BH.raceCards(carc, { gameId: "carcassonne", players: ["a", "b"], exp: ["abbot"], opts: {} }).some(x => x.id === "abbot" && x.does.includes("в сад или в монастырь")));
+  assert.strictEqual(BH.raceCards(carc, { gameId: "carcassonne", players: ["a", "b"], exp: carc.expansions.map(e => e.id), opts: {} }).length, 18);
+  const swText = fs.readFileSync(path.join(__dirname, "../app/sw.js"), "utf8");
+  for (const card of carc.cards) {
+    const src = card.art.match(/src="([^"]+)"/);
+    assert.ok(src && fs.existsSync(path.join(__dirname, "../app", src[1])), "missing carcassonne card art: " + card.id);
+    assert.ok(swText.includes('"' + path.basename(src[1], ".webp") + '"'), "carcassonne card art not in sw.js: " + card.id);
+    for (const tid of BH.termsIn(card.does)) assert.ok(BH.termOf("carcassonne", tid), `unknown term ${tid} in carcassonne/${card.id}`);
   }
 });

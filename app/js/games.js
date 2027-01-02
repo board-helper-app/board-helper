@@ -105,10 +105,11 @@
   };
   // familiar games (2+ finished sessions) open setup as a compact checklist; new ones — step by step
   BH.setupAutoView = (sessions, gameId) => ((sessions || []).filter(x => x && x.gameId === gameId && x.status === "finished").length >= 2 ? "list" : "steps");
-  BH.setupBriefOf = st => { if (!st) return ""; if (st.brief) return st.brief; return String(st.text || "").split("\n")[0].trim(); };
+  // keep all lines when a step has no explicit brief, so expansion/mode notes on lines 2+ are never lost in «Список»
+  BH.setupBriefOf = st => { if (!st) return ""; if (st.brief) return st.brief; return String(st.text || "").split("\n").map(s => s.trim()).filter(Boolean).join("\n"); };
   // familiar games (2+ finished sessions) open the round as a one-screen cheat card; new ones — stage by stage
   BH.roundAutoView = (sessions, gameId) => ((sessions || []).filter(x => x && x.gameId === gameId && x.status === "finished").length >= 2 ? "card" : "stages");
-  BH.stageBriefOf = p => { if (!p) return ""; if (p.brief) return p.brief; return String((p.steps && p.steps[0]) || "").trim(); };
+  BH.stageBriefOf = p => { if (!p) return ""; if (p.brief) return p.brief; return (p.steps || []).map(s => String(s || "").trim()).filter(Boolean).join("\n"); };
   BH.roundEventOf = (g, ctx, r, last) => {
     const ev = g && g.rounds && g.rounds.event;
     if (!ev) return null;
